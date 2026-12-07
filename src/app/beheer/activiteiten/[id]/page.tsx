@@ -100,6 +100,9 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
             uitleg="Leden zien deze activiteit. Een wijziging zien ze meteen en ze krijgen er een mail van (niet bij de notitie)."
             onderaan={
               <>
+                <Knop href={`/beheer/activiteiten/${activiteit.id}/aanwezigheid`} soort="tekst">
+                  Aanwezigheid bijhouden
+                </Knop>
                 {!zelfNiet && (
                   <Knop href={`/programma/${activiteit.id}`} soort="tekst">
                     Zo zien leden het

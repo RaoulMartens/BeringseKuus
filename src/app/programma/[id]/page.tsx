@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { Jouwstatus } from '@/components/jouwstatus/jouwstatus';
+import { Kaart } from '@/components/kaart/kaart';
+import { Knop } from '@/components/knop/knop';
 import { Melding } from '@/components/melding/melding';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { WieKomter } from '@/components/wiekomter/wiekomter';
@@ -97,6 +99,13 @@ export default async function ActiviteitVoorLid({
           </div>
         }
       />
+      {gebruiker.isBeheerder && activiteit.status !== 'geannuleerd' && (
+        <Kaart titel="Aanwezigheid" label>
+          <Knop href={`/beheer/activiteiten/${activiteit.id}/aanwezigheid`} soort="secundair">
+            Aanwezigheid bijhouden
+          </Knop>
+        </Kaart>
+      )}
       <div className={stijl.alleenMobiel}>{wieKomter}</div>
     </Schermkader>
   );

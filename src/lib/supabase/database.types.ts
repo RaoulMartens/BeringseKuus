@@ -6,6 +6,60 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      aanwezigheid: {
+        Row: {
+          aangevinkt_op: string;
+          activiteit_id: string;
+          door_lid_id: string | null;
+          lid_id: string;
+          moment: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          aangevinkt_op?: string;
+          activiteit_id: string;
+          door_lid_id?: string | null;
+          lid_id: string;
+          moment: string;
+        };
+        Update: {
+          aangevinkt_op?: string;
+          activiteit_id?: string;
+          door_lid_id?: string | null;
+          lid_id?: string;
+          moment?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'aanwezigheid_activiteit_id_fkey';
+            columns: ['activiteit_id'];
+            isOneToOne: false;
+            referencedRelation: 'activiteiten';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'aanwezigheid_activiteit_id_fkey';
+            columns: ['activiteit_id'];
+            isOneToOne: false;
+            referencedRelation: 'mijn_activiteiten';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'aanwezigheid_door_lid_id_fkey';
+            columns: ['door_lid_id'];
+            isOneToOne: false;
+            referencedRelation: 'leden';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'aanwezigheid_lid_id_fkey';
+            columns: ['lid_id'];
+            isOneToOne: false;
+            referencedRelation: 'leden';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       activiteit_groep: {
         Row: {
           activiteit_id: string;
@@ -872,6 +926,23 @@ export type Database = {
       };
     };
     Functions: {
+      aanwezig_zetten: {
+        Args: { p_aanwezig: boolean; p_activiteit_id: string; p_lid_id: string; p_moment: string };
+        Returns: undefined;
+      };
+      aanwezigheid_lezen: {
+        Args: { p_activiteit_id: string };
+        Returns: {
+          aanwezig: boolean;
+          achternaam: string;
+          extern: boolean;
+          heen: boolean;
+          lid_id: string;
+          rol: string;
+          terug: boolean;
+          voornaam: string;
+        }[];
+      };
       activiteit_opslaan: {
         Args: {
           p_activiteit_id?: string;
@@ -1061,6 +1132,7 @@ export type Database = {
       lid_uitnodiging_opnieuw: { Args: { p_lid_id: string }; Returns: Json };
       meld_af: { Args: { p_activiteit_id: string; p_toelichting?: string }; Returns: Json };
       oud_papier_aanmaken: { Args: { p_maanden?: number; p_vandaag?: string }; Returns: number };
+      oud_papier_schema_importeren: { Args: { p_proef?: boolean; p_regels: Json }; Returns: Json };
       ruil_dienst: { Args: { p_rol_slot_id: string; p_vervanger_id: string }; Returns: Json };
       trek_afmelding_in: { Args: { p_activiteit_id: string }; Returns: Json };
       uitnodiging_afronden: {

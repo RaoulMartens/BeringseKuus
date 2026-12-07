@@ -46,7 +46,7 @@
    `.wf-back` verliest daar van `a.wf-link`, dus zo is hij gemaakt en bedoeld. */
 .terug {
   margin: 0;
-  padding: 12px var(--marge);
+  padding: 0 var(--marge);
   background: var(--neutraal-vlak);
   font: 600 0.875rem/1.4286 var(--font-tekst);
 }
@@ -55,6 +55,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   color: var(--neutraal-tekst-zacht);
   text-decoration: none;
 }

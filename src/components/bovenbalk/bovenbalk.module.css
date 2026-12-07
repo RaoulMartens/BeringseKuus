@@ -237,7 +237,10 @@
   }
 
   .metBeheer .beheer {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding-inline: 14px;
     grid-area: beheer;
     margin-right: 4px;
   }
