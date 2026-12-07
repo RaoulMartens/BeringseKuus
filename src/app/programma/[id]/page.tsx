@@ -101,7 +101,7 @@ export default async function ActiviteitVoorLid({
       />
       {gebruiker.isBeheerder && activiteit.status !== 'geannuleerd' && (
         <Kaart titel="Aanwezigheid" label>
-          <Knop href={`/beheer/activiteiten/${activiteit.id}/aanwezigheid`} soort="secundair">
+          <Knop href={`/beheer/activiteiten/${activiteit.id}/aanwezigheid?van=programma`} soort="secundair">
             Aanwezigheid bijhouden
           </Knop>
         </Kaart>
