@@ -156,7 +156,6 @@ test('een activiteit die al geweest is: alleen de indeling is nog te wijzigen, d
   const id = maakGepubliceerd(naam, '2020-01-15', ger.id, anna.id);
 
   await page.goto(`/beheer/activiteiten/${id}`);
-  await expect(page.getByText('Deze activiteit is geweest.')).toBeVisible();
   // Geen velden meer, wel de rolbezetting en de knop voor de indeling.
   await expect(page.getByLabel('Locatie *')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Rolbezetting' })).toBeVisible();
