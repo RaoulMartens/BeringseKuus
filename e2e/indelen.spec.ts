@@ -116,8 +116,8 @@ test('iemand indelen, de eindverantwoordelijke kiezen, en daarna eraf halen: ope
   const ev = plek(page, 'Eindverantwoordelijke');
   await expect(ev.getByRole('option', { name: 'Plek openlaten' })).toHaveCount(1);
   await expect(ev.getByRole('option', { name: 'Plek weghalen' })).toHaveCount(0);
-  // Anna is niet aangemerkt als eindverantwoordelijke: een hint bij de naam, geen blokkade (R19).
-  await ev.selectOption({ label: `${anna.naam} — niet aangemerkt` });
+  // Anna is niet aangemerkt als eindverantwoordelijke: dat maakt niet uit, het bestuur bepaalt zelf wie het wordt.
+  await ev.selectOption({ label: anna.naam });
   await opslaan(page).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   expect(bezetters(id, 'eindverantwoordelijke')).toBe('Anna');
@@ -181,10 +181,9 @@ test('een externe helper kan tapper en BOB zijn maar geen eindverantwoordelijke;
     plek(page, 'Eindverantwoordelijke').getByRole('option', { name: 'Iemand van buiten de vereniging…' }),
   ).toHaveCount(0);
 
-  // Een hulp bij het kiezen, geen blokkade (R19).
-  const hint = `${gewoon.naam} — niet aangemerkt`;
-  await expect(plek(page, 'BOB 1').getByRole('option', { name: hint })).toHaveCount(1);
-  await plek(page, 'BOB 1').selectOption({ label: hint });
+  // Wie niet is aangemerkt als BOB staat er gewoon tussen, zonder aantekening.
+  await expect(plek(page, 'BOB 1').getByRole('option', { name: gewoon.naam, exact: true })).toHaveCount(1);
+  await plek(page, 'BOB 1').selectOption({ label: gewoon.naam });
   await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: 'Iemand van buiten de vereniging…' });
   await page
     .getByLabel('Naam van iemand van buiten de vereniging, nieuwe plek 1 van tapper', { exact: true })

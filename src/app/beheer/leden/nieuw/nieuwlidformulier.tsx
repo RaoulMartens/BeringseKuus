@@ -98,7 +98,7 @@ export function Nieuwlidformulier({ groepen }: { groepen: Groep[] }) {
         <Aankruislijst
           naam="aanmerking"
           legenda="Bijzondere rollen"
-          uitleg="Wie dit niet mag, kun je bij het indelen toch kiezen. Er staat dan “nog niet aangemerkt” bij de naam."
+          uitleg="Een aantekening voor het bestuur. Bij het indelen kun je altijd iedereen kiezen."
           opties={AANMERKINGEN.map((a) => ({ waarde: a.waarde, label: a.label }))}
           gekozen={waarden.aanmerkingen}
           vast
