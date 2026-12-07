@@ -292,6 +292,9 @@ test('de rollen komen uit de lijst; iemand van buiten de vereniging zet je erop 
     'Bonnenkassa',
     'Drankhaler',
     'Fotograaf',
+    'Opruimer',
+    'Oud papier ophalen',
+    'Eten verzorgen',
     'BOB',
   ]);
 

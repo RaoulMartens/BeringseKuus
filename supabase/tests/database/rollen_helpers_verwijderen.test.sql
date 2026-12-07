@@ -66,8 +66,8 @@ select set_config('test.truus', (select lid::text from pg_temp.gebruikers where 
 
 -- ===== 1. De rollen =====
 select is((select array_agg(code order by volgorde) from public.roltypen where toevoegbaar),
-  array['tapper', 'buffet', 'ober', 'bonnenkassa', 'drankhaler', 'fotograaf', 'bob'],
-  'toe te voegen rollen: tapper, buffet, ober, bonnenkassa, drankhaler, fotograaf en BOB, in die volgorde');
+  array['tapper', 'buffet', 'ober', 'bonnenkassa', 'drankhaler', 'fotograaf', 'opruimer', 'oud_papier_ophalen', 'eten_verzorgen', 'bob'],
+  'toe te voegen rollen: tapper, buffet, ober, bonnenkassa, drankhaler, fotograaf, opruimer, oud papier ophalen, eten verzorgen en BOB, in die volgorde');
 select ok(not (select toevoegbaar from public.roltypen where code = 'werker'), 'werker kan niet meer worden toegevoegd');
 select ok((select bool_and(ruilbaar_door_lid and not alleen_admin) from public.roltypen
             where code in ('tapper', 'buffet', 'ober', 'bonnenkassa')),

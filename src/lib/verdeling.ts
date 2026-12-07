@@ -2,11 +2,28 @@
 // nog niet is geweest en die kan invullen. Het systeem telt en laat zien; het bestuur beslist. Zuivere logica zonder netwerk en zonder
 // database; de pagina en het formulier lezen de plekken en de leden.
 //
-// Wat telt: elke bezette plek van een lid bij een concept of gepubliceerde activiteit van het seizoen, behalve de bak (geen dienst, R23).
+// Wat telt: elke bezette werkplek (WERKDIENSTEN) van een lid bij een concept of gepubliceerde activiteit van het seizoen; de bak, de eindverantwoordelijke, de BOB
+// en eten verzorgen niet (bestuur, 7-12-2026; de bak ook R23).
 // Een geannuleerde activiteit telt niet mee (BG 5.4). Puur aantallen, geen weging naar zwaarte, oud papier telt mee (FO 9.2). Externe
 // helpers staan er niet in (BG 9): dit overzicht is voor de leden.
 
 import { initialen } from './wiekomter';
+
+/**
+ * Wat meetelt als dienst in "Wie is aan de beurt?" (bestuur, 7-12-2026): het werk. Niet de eindverantwoordelijke en de BOB (die hebben bijvoorbeeld bij elke
+ * bestuursvergadering een plek), niet de bak en niet eten verzorgen. Werker staat erbij omdat oud papier tot nu toe met werkers is ingedeeld.
+ */
+export const WERKDIENSTEN: readonly string[] = [
+  'tapper',
+  'buffet',
+  'ober',
+  'bonnenkassa',
+  'fotograaf',
+  'drankhaler',
+  'opruimer',
+  'oud_papier_ophalen',
+  'werker',
+];
 
 /** Een bezette plek van een lid bij een activiteit van het seizoen. */
 export interface Dienst {

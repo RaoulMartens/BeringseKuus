@@ -50,14 +50,8 @@ test('een uitgeschakelde knop is uitgeschakeld voor het toetsenbord en de scherm
 test('de bovenbalk past: elk onderdeel en het rondje zijn volledig zichtbaar', async ({ page }) => {
   await page.goto('/ontwerp');
   const venster = page.viewportSize()?.width ?? 0;
-  // Beheer is een knop naast je naam en staat op een telefoon niet in de balk (smaller dan 700 px).
-  const namen = [
-    'Start',
-    'Programma',
-    'Mijn diensten',
-    /Mijn account \(\s*Sam\s*\)/,
-    ...(venster > 700 ? ['Beheer'] : []),
-  ];
+  // Beheer is een knop naast je naam, op een telefoon (smaller dan 700 px) op een tweede rij onder het logo.
+  const namen = ['Start', 'Programma', 'Mijn diensten', /Mijn account \(\s*Sam\s*\)/, 'Beheer'];
   for (const naam of namen) {
     const vak = await page.getByRole('link', { name: naam }).first().boundingBox();
     const label = String(naam);

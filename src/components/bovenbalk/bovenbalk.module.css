@@ -202,9 +202,48 @@
     justify-content: space-between;
   }
 
-  /* op een telefoon staat Beheer niet in de balk (te krap): een beheerder komt erbij via het rondje, op Mijn account */
+  /* Beheer staat alleen in de balk voor een beheerder, op een tweede rij (zie .metBeheer); zonder die klasse is er geen knop */
   .beheer {
     display: none;
+  }
+
+  /* Een beheerder: twee rijen. Boven het logo en het rondje, eronder het menu met Beheer als pil aan het einde (7-12-2026). */
+  .metBeheer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'merk account'
+      'nav beheer';
+    align-items: center;
+    height: auto;
+    padding-block: 4px 6px;
+    row-gap: 0;
+  }
+
+  .metBeheer .merk {
+    grid-area: merk;
+  }
+
+  .metBeheer .account {
+    grid-area: account;
+    /* Het rondje staat aan de rechterrand, boven de pil Beheer: de kolom is zo breed als die pil en het rondje stond er links in. */
+    justify-self: end;
+    margin-right: 4px;
+  }
+
+  .metBeheer .navigatie {
+    grid-area: nav;
+    min-width: 0;
+  }
+
+  .metBeheer .beheer {
+    display: inline-block;
+    grid-area: beheer;
+    margin-right: 4px;
+  }
+
+  .metBeheer .menu {
+    justify-content: flex-start;
   }
 
   .onderdeel {
