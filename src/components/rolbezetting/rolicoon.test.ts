@@ -14,6 +14,9 @@ describe('rolIcoon', () => {
       'buffet',
       'ober',
       'bonnenkassa',
+      'opruimer',
+      'oud_papier_ophalen',
+      'eten_verzorgen',
     ];
     const iconen = rollen.map((rol) => rolIcoon(rol));
     expect(new Set(iconen).size).toBe(rollen.length);

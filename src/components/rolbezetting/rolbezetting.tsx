@@ -20,6 +20,9 @@ const ICOON: Partial<Record<string, IcoonNaam>> = {
   buffet: 'rol-buffet',
   ober: 'rol-ober',
   bonnenkassa: 'rol-bonnenkassa',
+  opruimer: 'rol-opruimer',
+  oud_papier_ophalen: 'rol-oud-papier-ophalen',
+  eten_verzorgen: 'rol-eten-verzorgen',
 };
 
 /** Het icoon van een rol. Een rol die hier niet staat (een eigen rol) is werk: het icoon van de werker. */
