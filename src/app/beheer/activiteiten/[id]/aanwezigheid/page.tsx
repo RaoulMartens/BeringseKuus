@@ -34,7 +34,8 @@ export default async function Aanwezigheid({
     .eq('id', id.data)
     .maybeSingle();
   if (error) throw new Error(`activiteit niet te lezen: ${error.code ?? error.message}`);
-  if (!activiteit) notFound();
+  // Zonder bus is er geen lijst: de kaart is er dan ook niet.
+  if (!activiteit?.bus_vertrektijd) notFound();
 
   const { data, error: leesFout } = await supabase.rpc('aanwezigheid_lezen', {
     p_activiteit_id: activiteit.id,
