@@ -32,7 +32,10 @@ export interface Maand {
 }
 
 export interface Programma {
+  /** De komende activiteiten die gepubliceerd (of geannuleerd) zijn, per maand. */
   komende: Maand[];
+  /** De komende concepten, per maand: alleen het bestuur ziet ze, en ze staan onder het definitieve programma. */
+  concepten: Maand[];
   geweest: Maand[];
   aantalKomende: number;
 }
@@ -257,14 +260,19 @@ export function isGeweest(activiteit: Pick<ProgrammaActiviteit, 'eindigtOm'>, nu
 }
 
 /**
- * Deelt het programma in: de komende (nog niet voorbij, op volgorde) en wat geweest is (het laatste eerst, zoals in het
+ * Deelt het programma in: de komende (nog niet voorbij, op volgorde; de definitieve bovenaan, de concepten apart eronder) en wat geweest is (het laatste eerst, zoals in het
  * ontwerp). Een geannuleerde activiteit blijft zichtbaar met zijn label. Wat geweest is, beslist het eindmoment (R16).
  */
 export function maakProgramma(activiteiten: ProgrammaActiviteit[], nu: Date): Programma {
   const gesorteerd = [...activiteiten].sort(vergelijk);
   const komende = gesorteerd.filter((a) => !isGeweest(a, nu));
   const geweest = gesorteerd.filter((a) => isGeweest(a, nu)).reverse();
-  return { komende: perMaand(komende), geweest: perMaand(geweest), aantalKomende: komende.length };
+  return {
+    komende: perMaand(komende.filter((a) => a.status !== 'concept')),
+    concepten: perMaand(komende.filter((a) => a.status === 'concept')),
+    geweest: perMaand(geweest),
+    aantalKomende: komende.length,
+  };
 }
 
 /**
