@@ -19,11 +19,11 @@ export async function Aanwezigheidkaart({
     supabase.from('activiteiten').select('bus_vertrektijd').eq('id', activiteitId).maybeSingle(),
     supabase.rpc('aanwezigheid_lezen', { p_activiteit_id: activiteitId }),
   ]);
+  // Alleen bij een bus is er iets af te vinken (wie zit er in de bus); een vergadering of bal zonder bus heeft geen lijst (bestuur, 7-12-2026).
+  if (!activiteit?.bus_vertrektijd) return null;
   if (error) console.error(`aanwezigheid niet te lezen: ${error.code ?? error.message}`);
 
-  const regels = error
-    ? []
-    : samenvatting(leesAanwezigheid(data), momentenVoor(activiteit?.bus_vertrektijd ?? null));
+  const regels = error ? [] : samenvatting(leesAanwezigheid(data), momentenVoor(activiteit.bus_vertrektijd));
   const href = `/beheer/activiteiten/${activiteitId}/aanwezigheid${vanProgramma ? '?van=programma' : ''}`;
 
   return (
