@@ -189,8 +189,8 @@ reset role;
 select pg_temp.als('t_mark', 'aal2');
 set local role authenticated;
 select is((select count(*)::int from public.activiteiten where naam like 'T %'), 6, 'beheerder: ziet alle activiteiten, ook het concept');
-select is((select count(*)::int from public.rol_slots where activiteit_id = (select id from public.activiteiten where naam = 'T Gepubliceerd')), 2,
-  'beheerder: ziet ook de lege plek');
+select is((select count(*)::int from public.rol_slots where activiteit_id = (select id from public.activiteiten where naam = 'T Gepubliceerd')), 3,
+  'beheerder: ziet ook de lege plek (en de vaste BOB-plek)');
 select is((select count(*)::int from public.mijn_activiteiten where naam = 'T Concept'), 0,
   'beheerder: ziet in mijn_activiteiten (het welkomscherm) geen concept (DM-03)');
 select is((select count(*)::int from public.mijn_activiteiten where naam like 'T %'), 2,

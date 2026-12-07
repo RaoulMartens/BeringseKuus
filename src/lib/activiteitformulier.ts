@@ -157,13 +157,14 @@ function leesPlekken(formulier: FormData, fouten: Record<string, string>): Wijzi
   };
   const toevoegen: Wijziging[] = [];
   const tijdelijk = new Set<string>();
-  // "tapper:n1": de rol en de tijdelijke naam van de plek. De eindverantwoordelijke is er altijd en de bak komt later.
+  // "tapper:n1": de rol en de tijdelijke naam van de plek. De eindverantwoordelijke en de BOB zijn er altijd en de bak komt later.
   for (const waarde of formulier.getAll('plek_toevoegen')) {
     const [rol = '', naam = '', ...rest] = typeof waarde === 'string' ? waarde.split(':') : [];
     if (
       rest.length > 0 ||
       !ROLCODE.test(rol) ||
       rol === 'eindverantwoordelijke' ||
+      rol === 'bob' ||
       rol === 'bak' ||
       !TIJDELIJK.test(naam) ||
       tijdelijk.has(naam)
@@ -227,7 +228,8 @@ function leesPlekken(formulier: FormData, fouten: Record<string, string>): Wijzi
     // Een nieuwe plek, of de eindverantwoordelijke van een nieuwe activiteit: er is nog geen id, alleen een naam.
     const nieuw = NIEUWE_PLEK.exec(naam);
     const naamVanPlek =
-      nieuw?.[1] ?? (naam === 'plek_eindverantwoordelijke' ? 'eindverantwoordelijke' : null);
+      nieuw?.[1] ??
+      (naam === 'plek_eindverantwoordelijke' ? 'eindverantwoordelijke' : naam === 'plek_bob' ? 'bob' : null);
     if (naamVanPlek !== null) {
       const lid = z.union([z.literal(''), z.literal(PLEK_HELPER), z.uuid()]).safeParse(waarde);
       if (!lid.success || (nieuw && !tijdelijk.has(naamVanPlek))) {
@@ -236,7 +238,7 @@ function leesPlekken(formulier: FormData, fouten: Record<string, string>): Wijzi
       }
       if (lid.data === PLEK_HELPER) {
         // Een externe helper kan geen eindverantwoordelijke zijn (R17); het formulier biedt het daar niet aan.
-        if (!nieuw) {
+        if (naamVanPlek === 'eindverantwoordelijke') {
           mis();
           continue;
         }

@@ -254,6 +254,7 @@ export function Activiteitformulier({
           eindverantwoordelijke={eindverantwoordelijke}
           gepubliceerd={gepubliceerd}
           oudPapier={oudPapier}
+          nieuweActiviteit={activiteitId === null}
           fout={fouten.plekken}
         />
       </Kaart>

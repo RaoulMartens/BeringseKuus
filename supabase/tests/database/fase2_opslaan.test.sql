@@ -174,12 +174,12 @@ select pg_temp.als('t_mark', 'aal2');
 set local role authenticated;
 select set_config('test.r', public.t_os(current_setting('test.act')::uuid, '{}',
   '[{"handeling": "plek_toevoegen", "rol_type": "werker", "tijdelijk_id": "w1"},
-    {"handeling": "plek_toevoegen", "rol_type": "werker", "tijdelijk_id": "w2"},
-    {"handeling": "plek_toevoegen", "rol_type": "bob", "tijdelijk_id": "b1"}]')::text, true);
+    {"handeling": "plek_toevoegen", "rol_type": "werker", "tijdelijk_id": "w2"}]')::text, true);
 reset role;
 select set_config('test.w1', current_setting('test.r')::jsonb -> 'plekken' ->> 'w1', true);
 select set_config('test.w2', current_setting('test.r')::jsonb -> 'plekken' ->> 'w2', true);
-select set_config('test.b1', current_setting('test.r')::jsonb -> 'plekken' ->> 'b1', true);
+-- De BOB-plek is er al sinds het aanmaken (vaste plek, 7-12-2026).
+select set_config('test.b1', (select id::text from public.rol_slots where activiteit_id = current_setting('test.act')::uuid and rol_type = 'bob'), true);
 select is(public.t_v(current_setting('test.act')::uuid), 3, 'plekken erbij: de versie gaat één keer omhoog, niet per plek');
 select is((select bijgewerkt::text from public.activiteiten where id = current_setting('test.act')::uuid),
   current_setting('test.bijgewerkt'), 'en bijgewerkt blijft staan');
@@ -524,7 +524,7 @@ select is(public.t_oz('a2000000-0000-4000-8000-000000000003', '{"notitie": "x"}'
   'een afgelopen concept mag nog worden gewijzigd');
 select alike(public.t_oz('a2000000-0000-4000-8000-000000000003', '{"starttijd": "20:00", "eindtijd": "23:00", "locatie": "De Kuus"}',
   format('[{"handeling": "toewijzen", "rol_slot_id": "%s", "lid_id": "%s", "verwachte_bezetter": null}]',
-         (select id from public.rol_slots where activiteit_id = 'a2000000-0000-4000-8000-000000000003'), current_setting('test.l_ev')), true),
+         (select id from public.rol_slots where activiteit_id = 'a2000000-0000-4000-8000-000000000003' and rol_type = 'eindverantwoordelijke'), current_setting('test.l_ev')), true),
   'activiteit_niet_open%afgelopen%', 'een afgelopen concept publiceren: activiteit_niet_open');
 select alike(public.t_oz(current_setting('test.pact')::uuid, '{"datum": "2020-01-03"}', '[]'), 'activiteit_niet_open%afgelopen%',
   'een gepubliceerde activiteit naar het verleden verplaatsen: activiteit_niet_open');
@@ -602,8 +602,8 @@ select is(
       and p.prosrc ~* '(rol_slots|activiteit_groep)'
       and (p.prosrc ~* '(insert\s+into|update|delete\s+from|merge\s+into|truncate)\s+(only\s+)?(public\.)?(rol_slots|activiteit_groep)'
            or p.prosrc ~* '\mexecute\M')),
-  array['activiteit_opslaan', 'activiteiten_bulk_aanmaken', 'bak_zetten', 'dienst_overnemen', 'lid_inactief_zetten', 'oud_papier_aanmaken', 'oud_papier_aanvullen', 'oud_papier_dag', 'oud_papier_gegevens_overnemen', 'oud_papier_schema_importeren', 'ruil_dienst'],
-  'alleen activiteit_opslaan, activiteiten_bulk_aanmaken, bak_zetten, lid_inactief_zetten, oud_papier_aanmaken, oud_papier_aanvullen, oud_papier_dag, oud_papier_gegevens_overnemen, oud_papier_schema_importeren, ruil_dienst en dienst_overnemen schrijven in rol_slots en activiteit_groep');
+  array['activiteit_opslaan', 'activiteiten_bulk_aanmaken', 'bak_zetten', 'bob_plek_bij_nieuwe_activiteit', 'dienst_overnemen', 'lid_inactief_zetten', 'oud_papier_aanmaken', 'oud_papier_aanvullen', 'oud_papier_dag', 'oud_papier_gegevens_overnemen', 'oud_papier_schema_importeren', 'ruil_dienst'],
+  'alleen activiteit_opslaan, activiteiten_bulk_aanmaken, bak_zetten, bob_plek_bij_nieuwe_activiteit, lid_inactief_zetten, oud_papier_aanmaken, oud_papier_aanvullen, oud_papier_dag, oud_papier_gegevens_overnemen, oud_papier_schema_importeren, ruil_dienst en dienst_overnemen schrijven in rol_slots en activiteit_groep');
 
 select * from finish();
 rollback;

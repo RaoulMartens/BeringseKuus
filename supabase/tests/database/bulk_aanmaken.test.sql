@@ -107,9 +107,9 @@ select is((select eindtijd::text || '|' || verzameltijd::text || '|' || notitie 
 select is((select count(*)::int from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id
             where a.naam like 'T Bulk %' and s.rol_type = 'eindverantwoordelijke' and s.bezetter_id is null), 3,
   'elke activiteit heeft precies één lege eindverantwoordelijke-plek');
-select is((select array_agg(s.rol_type order by s.volgorde) from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id
-            where a.naam = 'T Bulk drie'), array['eindverantwoordelijke', 'tapper', 'tapper', 'ober'],
-  'de gevraagde plekken per rol zijn er, leeg, achter de eindverantwoordelijke');
+select is((select array_agg(s.rol_type order by s.volgorde, s.rol_type) from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id
+            where a.naam = 'T Bulk drie'), array['bob', 'eindverantwoordelijke', 'tapper', 'tapper', 'ober'],
+  'de vaste BOB-plek en eindverantwoordelijke zijn er, en de gevraagde plekken per rol, leeg, erachter');
 select is((select count(*)::int from public.activiteit_groep g join public.activiteiten a on a.id = g.activiteit_id
             where a.naam = 'T Bulk twee' and g.groep_id = current_setting('test.groep')::uuid), 1,
   'de doelgroep is gekoppeld');

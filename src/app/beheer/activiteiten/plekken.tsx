@@ -76,6 +76,8 @@ interface Eigenschappen {
   gepubliceerd?: boolean;
   /** Oud papier: de eindverantwoordelijke is niet verplicht. */
   oudPapier?: boolean;
+  /** Een activiteit die nog moet worden aangemaakt: de vaste BOB-plek is er dan nog niet en komt mee bij het opslaan. */
+  nieuweActiviteit?: boolean;
 }
 
 interface NieuwePlek {
@@ -232,6 +234,7 @@ export function Plekken({
   fout,
   gepubliceerd = false,
   oudPapier = false,
+  nieuweActiviteit = false,
 }: Eigenschappen) {
   const [weggehaald, zetWeggehaald] = useState<string[]>(beginWeggehaald);
   const [nieuw, zetNieuw] = useState<NieuwePlek[]>(() => leesNieuwePlekken(beginToegevoegd));
@@ -244,10 +247,12 @@ export function Plekken({
     ? `plek_${eindverantwoordelijke.slotId}`
     : 'plek_eindverantwoordelijke';
   const beginWaarde = (naam: string, standaard: string): string => beginKeuzes?.[naam] ?? standaard;
+  const BOB_NIEUW = 'plek_bob';
   const [keuzes, zetKeuzes] = useState<Record<string, string>>(() => {
     const start: Record<string, string> = {
       [evNaam]: beginWaarde(evNaam, eindverantwoordelijke.bezetterId ?? ''),
     };
+    if (nieuweActiviteit) start[BOB_NIEUW] = beginWaarde(BOB_NIEUW, '');
     for (const plek of bestaand)
       start[`plek_${plek.id}`] = beginWaarde(`plek_${plek.id}`, plek.bezetterId ?? '');
     for (const plek of leesNieuwePlekken(beginToegevoegd)) {
@@ -304,6 +309,8 @@ export function Plekken({
   // De rollen met plekken, in de volgorde van de lijst; een rol die er niet (meer) in staat, zoals werker, erachter.
   const plaats = (rol: string): number => {
     const index = rollen.findIndex((r) => r.code === rol);
+    // BOB staat niet in de lijst van toe te voegen rollen maar hoort bij de vaste plekken: onderaan, vlak boven de eindverantwoordelijke.
+    if (rol === 'bob') return rollen.length + 1;
     return index === -1 ? rollen.length : index;
   };
   const zichtbareRollen = [
@@ -328,6 +335,8 @@ export function Plekken({
         const toegevoegd = nieuw.filter((plek) => plek.rol === rol);
         // Werker is te algemeen en kan er niet meer bij; een bestaande werker-plek blijft wel te zien en in te delen.
         const toevoegbaar = rollen.some((r) => r.code === rol);
+        // De laatste BOB-plek is vast: alleen leeg te maken, niet weg te halen (net als de eindverantwoordelijke).
+        const laatsteBob = rol === 'bob' && vast.length <= 1;
         return (
           <section key={rol} aria-labelledby={kopId} className={stijl.rol}>
             <h3 id={kopId} className={stijl.rolkop}>
@@ -352,9 +361,10 @@ export function Plekken({
                       bezetterId={plek.bezetterId}
                       bezetterNaam={plek.bezetter}
                       eraf={bezet}
+                      alleenOpenlaten={laatsteBob}
                       onWijzig={(waarde) => wijzig(naam, waarde)}
                     />
-                    {!bezet && (
+                    {!bezet && !laatsteBob && (
                       <button
                         type="button"
                         className={stijl.weg}
@@ -415,6 +425,35 @@ export function Plekken({
           </section>
         );
       })}
+
+      {nieuweActiviteit && (
+        <section aria-labelledby="rol-bob-nieuw" className={stijl.rol}>
+          <h3 id="rol-bob-nieuw" className={stijl.rolkop}>
+            <Icoon naam={rolIcoon('bob')} />
+            BOB
+          </h3>
+          <ul className={stijl.lijst}>
+            <li className={stijl.plek}>
+              <Keuzelijst
+                naam={BOB_NIEUW}
+                label="BOB 1"
+                rol="bob"
+                kandidaten={kandidaten}
+                afgemeld={afgemeld}
+                elders={elders(BOB_NIEUW)}
+                waarde={keuzes[BOB_NIEUW] ?? ''}
+                bezetterId={null}
+                bezetterNaam={null}
+                eraf={false}
+                onWijzig={(waarde) => wijzig(BOB_NIEUW, waarde)}
+              />
+              {keuzes[BOB_NIEUW] === PLEK_HELPER && (
+                <HelperNaam veld={BOB_NIEUW} label="BOB 1" begin={beginKeuzes} />
+              )}
+            </li>
+          </ul>
+        </section>
+      )}
 
       <div className={stijl.toevoegen}>
         <label htmlFor={`${basis}-nieuwe-rol`} className={stijl.rolkop}>

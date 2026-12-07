@@ -66,8 +66,8 @@ select set_config('test.truus', (select lid::text from pg_temp.gebruikers where 
 
 -- ===== 1. De rollen =====
 select is((select array_agg(code order by volgorde) from public.roltypen where toevoegbaar),
-  array['tapper', 'buffet', 'ober', 'bonnenkassa', 'drankhaler', 'fotograaf', 'opruimer', 'oud_papier_ophalen', 'eten_verzorgen', 'bob'],
-  'toe te voegen rollen: tapper, buffet, ober, bonnenkassa, drankhaler, fotograaf, opruimer, oud papier ophalen, eten verzorgen en BOB, in die volgorde');
+  array['tapper', 'buffet', 'ober', 'bonnenkassa', 'drankhaler', 'fotograaf', 'opruimer', 'oud_papier_ophalen', 'eten_verzorgen'],
+  'toe te voegen rollen: tapper, buffet, ober, bonnenkassa, drankhaler, fotograaf, opruimer, oud papier ophalen en eten verzorgen, in die volgorde (BOB is een vaste plek)');
 select ok(not (select toevoegbaar from public.roltypen where code = 'werker'), 'werker kan niet meer worden toegevoegd');
 select ok((select bool_and(ruilbaar_door_lid and not alleen_admin) from public.roltypen
             where code in ('tapper', 'buffet', 'ober', 'bonnenkassa')),
@@ -83,7 +83,7 @@ select set_config('test.a',
        {"handeling": "plek_toevoegen", "rol_type": "bonnenkassa", "tijdelijk_id": "n4"}]') ->> 'activiteit_id'), true);
 reset role;
 select is((select array_agg(rol_type order by volgorde) from public.rol_slots
-            where activiteit_id = current_setting('test.a')::uuid and rol_type <> 'eindverantwoordelijke'),
+            where activiteit_id = current_setting('test.a')::uuid and rol_type not in ('eindverantwoordelijke', 'bob')),
   array['tapper', 'buffet', 'ober', 'bonnenkassa'], 'de nieuwe rollen zijn toe te voegen');
 
 select pg_temp.als('t_mark', 'aal2');
@@ -144,9 +144,8 @@ select is(public.t_rz($$ select public.activiteit_opslaan('$$ || current_setting
   (select versie from public.activiteiten where id = '$$ || current_setting('test.b') || $$')) $$),
   'veld_ongeldig', 'een naam van meer dan 100 tekens kan niet');
 select is(public.t_rz($$ select public.activiteit_opslaan('$$ || current_setting('test.b') || $$', '{}',
-  '[{"handeling": "plek_toevoegen", "rol_type": "bob", "tijdelijk_id": "n9"},
-    {"handeling": "toewijzen", "tijdelijk_id": "n9", "verwachte_bezetter": null,
-     "nieuwe_helper": "Wel Bob"}]', false,
+  '[{"handeling": "toewijzen", "rol_slot_id": "$$ || (select id::text from public.rol_slots where activiteit_id = current_setting('test.b')::uuid and rol_type = 'bob') || $$",
+     "verwachte_bezetter": null, "nieuwe_helper": "Wel Bob"}]', false,
   (select versie from public.activiteiten where id = '$$ || current_setting('test.b') || $$')) $$),
   'geen fout', 'iemand van buiten de vereniging mag BOB zijn (09-11-2026)');
 select is(public.t_rz($$ select public.activiteit_opslaan('$$ || current_setting('test.b') || $$', '{}',

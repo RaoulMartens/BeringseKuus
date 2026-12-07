@@ -245,3 +245,7 @@ geeft het `geen_lid`; controleer dus met de pagina zelf. De statussen:
   dashboard van het project heeft: die kan het spoor ook wissen. Wie het dashboard heeft, wordt dus vertrouwd. Bij een
   wijziging in het dashboard of met de sleutel van een script is ook niet te zien wie het deed (`door_lid_id` is dan
   leeg).
+
+## Vaste BOB-plek (7-12-2026)
+
+Elke activiteit heeft één BOB-plek, net als de eindverantwoordelijke: een trigger (`bob_plek_bij_nieuwe_activiteit`) maakt hem aan bij het aanmaken, behalve bij oud papier. Hij is leeg tot iemand wordt ingedeeld en hoeft niet gevuld te zijn om te publiceren. BOB is geen rol meer die je toevoegt (`roltypen.toevoegbaar`); de laatste BOB-plek kan niet worden weggehaald, alleen leeggemaakt. Bestaande komende concepten en gepubliceerde activiteiten (niet oud papier) kregen er met migratie `20261207170000` een. In het formulier staat BOB vlak boven de eindverantwoordelijke; bij een nieuwe activiteit komt de keuze mee bij het eerste opslaan.

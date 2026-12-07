@@ -91,7 +91,7 @@ describe('leesFormulier: indelen', () => {
 
   it('zet de handelingen in een volgorde die klopt: toevoegen, leegmaken, weghalen, indelen', () => {
     const uit = plekken({
-      plek_toevoegen: 'bob:n1',
+      plek_toevoegen: 'ober:n1',
       plek_nieuw_n1: LID,
       [`plek_${SLOT}`]: '__weg',
       [`plek_was_${SLOT}`]: OUD_LID,
@@ -105,6 +105,14 @@ describe('leesFormulier: indelen', () => {
       'toewijzen',
       'toewijzen',
     ]);
+  });
+
+  it('deelt de vaste BOB-plek van een nieuwe activiteit in met plek_bob, en laat geen tweede BOB toevoegen', () => {
+    const uit = plekken({ plek_bob: LID });
+    expect(uit.ok && uit.wijzigingen).toEqual([
+      { handeling: 'toewijzen', tijdelijk_id: 'bob', lid_id: LID, verwachte_bezetter: null },
+    ]);
+    expect(plekken({ plek_toevoegen: 'bob:n1' }).ok).toBe(false);
   });
 
   it('weigert wat niet van ons formulier komt', () => {
