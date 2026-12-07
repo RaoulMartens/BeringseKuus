@@ -226,6 +226,9 @@
 
   .metBeheer .account {
     grid-area: account;
+    /* Het rondje staat aan de rechterrand, boven de pil Beheer: de kolom is zo breed als die pil en het rondje stond er links in. */
+    justify-self: end;
+    margin-right: 4px;
   }
 
   .metBeheer .navigatie {
