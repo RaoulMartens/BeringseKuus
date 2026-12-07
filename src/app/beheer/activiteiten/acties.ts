@@ -5,9 +5,11 @@ import { z } from 'zod';
 
 import {
   leesDetail,
+  leesAantalDagen,
   leesFormulier,
   leesOpslagDoel,
   leesWaarden,
+  maakReeksRegels,
   vertaalOpslagfout,
   type Waarden,
 } from '@/lib/activiteitformulier';
@@ -77,6 +79,29 @@ export async function slaActiviteitOp(_vorige: FormulierStaat, formulier: FormDa
       waarden,
       bakTerug,
     );
+  }
+
+  // Meer dan één dag bij een nieuwe activiteit: dezelfde activiteit op opeenvolgende dagen, als concepten, in één keer.
+  if (doel.soort === 'nieuw') {
+    const dagen = leesAantalDagen(formulier);
+    if (!dagen.ok) return antwoord({ aantal_dagen: dagen.fout }, null, waarden, bakTerug);
+    if (dagen.aantal > 1) {
+      const reeks = maakReeksRegels(uitkomst.velden, uitkomst.wijzigingen, dagen.aantal);
+      if (!reeks.ok) return antwoord(reeks.fouten, null, waarden, bakTerug);
+      const supabase = await maakSupabase();
+      const { error } = await supabase.rpc('activiteiten_bulk_aanmaken', {
+        p_aanmaak_id: crypto.randomUUID(),
+        p_regels: reeks.regels as unknown as Json,
+      });
+      if (error) {
+        console.error(`reeks niet aangemaakt: ${error.code ?? error.message}`);
+        if (error.code !== 'BK001') return antwoord({}, vertaalOpslagfout('', {}).melding, waarden, bakTerug);
+        if (error.message === 'geen_admin') redirect('/beheer');
+        const tekst = vertaalOpslagfout(error.message, leesDetail(error.details));
+        return antwoord(tekst.fouten, tekst.melding, waarden, bakTerug);
+      }
+      redirect(`/beheer?aangemaakt=${dagen.aantal}`);
+    }
   }
 
   const supabase = await maakSupabase();

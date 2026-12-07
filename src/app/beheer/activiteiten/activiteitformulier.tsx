@@ -179,6 +179,20 @@ export function Activiteitformulier({
               fout={fouten.eindtijd}
             />
           </div>
+          {activiteitId === null && (
+            <Veld
+              id="aantal_dagen"
+              name="aantal_dagen"
+              label="Aantal dagen"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={14}
+              hulp="1 is één dag. Meer: dezelfde activiteit op opeenvolgende dagen vanaf deze datum, als concepten. Je kunt ze daarna samen wijzigen en publiceren."
+              defaultValue={waarde('aantal_dagen') || '1'}
+              fout={fouten.aantal_dagen}
+            />
+          )}
           <Veld
             id="locatie"
             name="locatie"
