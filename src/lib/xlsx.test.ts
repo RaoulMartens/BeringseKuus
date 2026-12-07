@@ -120,8 +120,19 @@ describe('leesXlsx', () => {
       'eindtijd',
       'locatie',
       'busvertrek',
+      'andere_vertrekplaats',
       'notitie',
       'voor_wie',
+      'afmeld_deadline',
+      'minimaal_aanwezig',
+      'tapper',
+      'buffet',
+      'ober',
+      'bonnenkassa',
+      'drankhaler',
+      'fotograaf',
+      'opruimer',
+      'eten_verzorgen',
     ]);
     // Twee voorbeeldregels; een lege cel (voor_wie, busvertrek) is null.
     expect(rijen).toHaveLength(3);

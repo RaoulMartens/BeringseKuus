@@ -23,11 +23,14 @@ import {
   leesRegels,
   leesTijd,
   naarServerregels,
+  plekkenTekst,
+  ROLKOLOMMEN,
   samenvatting,
   vertaalImportfout,
   type Groep,
   type ImportFout,
   type ImportRegel,
+  type PlekVeld,
   type RegelVeld,
 } from '@/lib/activiteitenimport';
 import { dagTekst } from '@/lib/programma';
@@ -46,8 +49,17 @@ const VELD: Record<RegelVeld, { label: string; hulp?: string }> = {
   eindtijd: { label: 'Eindtijd', hulp: 'Bijvoorbeeld 23:00' },
   locatie: { label: 'Locatie' },
   busvertrek: { label: 'Busvertrek', hulp: 'Bijvoorbeeld 17:00' },
+  andereVertrekplaats: { label: 'Andere vertrekplaats' },
   notitie: { label: 'Belangrijk om te weten' },
   voorWie: { label: 'Voor wie', hulp: 'Groepen gescheiden door een puntkomma' },
+  afmeldDeadline: { label: 'Afmeld-deadline', hulp: 'Bijvoorbeeld 05-02-2028 18:00' },
+  minimaalAanwezig: { label: 'Minimaal aanwezig', hulp: 'Een heel getal, bijvoorbeeld 13' },
+  ...(Object.fromEntries(
+    ROLKOLOMMEN.map((rol) => [
+      `plek_${rol.code}`,
+      { label: `${rol.label}: aantal plekken`, hulp: 'Van 0 tot 20' },
+    ]),
+  ) as Record<PlekVeld, { label: string; hulp?: string }>),
 };
 
 export function Importeren({ groepen, seizoen }: { groepen: Groep[]; seizoen: number }) {
@@ -189,9 +201,9 @@ export function Importeren({ groepen, seizoen }: { groepen: Groep[]; seizoen: nu
                         {regel.naam || 'Naam ontbreekt'}
                         {tijd && <span className={stijl.tijd}> — {tijd}</span>}
                       </strong>
-                      {(regel.locatie || regel.voorWie) && (
+                      {(regel.locatie || regel.voorWie || plekkenTekst(regel)) && (
                         <span className={stijl.meta}>
-                          {[regel.locatie, regel.voorWie].filter(Boolean).join(' · ')}
+                          {[regel.locatie, regel.voorWie, plekkenTekst(regel)].filter(Boolean).join(' · ')}
                         </span>
                       )}
                     </span>
