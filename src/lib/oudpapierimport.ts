@@ -15,6 +15,13 @@ export interface SchemaRegel {
   achternaam: string;
 }
 
+/** Wat in de kop van het rooster staat: "Ophalen Oud papier Aanvang 9.00 uur bij Kesselke (Van der Linden)". */
+export interface SchemaStandaard {
+  /** "09:00", of null als de kop geen tijd noemt. */
+  starttijd: string | null;
+  locatie: string | null;
+}
+
 export interface SchemaFout {
   code: 'geen_datums' | 'geen_regels' | 'te_veel_regels';
 }
@@ -68,6 +75,25 @@ export function leesKop(cel: Cel | undefined): { dag: number; maand: number } | 
   return { dag, maand };
 }
 
+/** De starttijd en locatie uit de kop boven de datums (rij 1 of 2), als daar "Aanvang 9.00 uur bij Kesselke" staat. */
+export function leesStandaard(rijen: Cel[][]): SchemaStandaard {
+  for (const rij of rijen.slice(0, 2)) {
+    for (const cel of rij) {
+      const m = /aanvang\s+(\d{1,2})[.:](\d{2})\s*uur(?:\s+bij\s+(.+))?$/i.exec(tekst(cel));
+      if (!m) continue;
+      const uur = Number.parseInt(m[1] ?? '', 10);
+      const minuut = Number.parseInt(m[2] ?? '', 10);
+      const geldig = uur >= 0 && uur < 24 && minuut >= 0 && minuut < 60;
+      const locatie = (m[3] ?? '').trim();
+      return {
+        starttijd: geldig ? `${tweecijferig(uur)}:${tweecijferig(minuut)}` : null,
+        locatie: locatie !== '' && locatie.length <= 200 ? locatie : null,
+      };
+    }
+  }
+  return { starttijd: null, locatie: null };
+}
+
 /**
  * De regels uit het eerste tabblad dat je geeft. Het jaar staat in A2 (bij een tabblad zonder jaar het jaar van `nu`); loopt de volgorde van de maanden terug (december, daarna januari),
  * dan is het volgende jaar begonnen. Een persoon met een x onder een datum geeft één regel. Lege rijen, rijen zonder naam en kolommen zonder datum tellen niet mee.
@@ -75,7 +101,7 @@ export function leesKop(cel: Cel | undefined): { dag: number; maand: number } | 
 export function leesSchema(
   rijen: Cel[][],
   nu: Date,
-): { regels: SchemaRegel[]; datums: string[] } | SchemaFout {
+): { regels: SchemaRegel[]; datums: string[]; standaard: SchemaStandaard } | SchemaFout {
   const kop = rijen[1] ?? [];
   const jaarCel = Number.parseInt(tekst(kop[0]), 10);
   let jaar = Number.isFinite(jaarCel) && jaarCel > 2000 && jaarCel < 2100 ? jaarCel : nu.getFullYear();
@@ -103,7 +129,7 @@ export function leesSchema(
   });
   if (regels.length === 0) return { code: 'geen_regels' };
   if (regels.length > MAX_SCHEMAREGELS) return { code: 'te_veel_regels' };
-  return { regels, datums: [...new Set(kolommen.values())] };
+  return { regels, datums: [...new Set(kolommen.values())], standaard: leesStandaard(rijen) };
 }
 
 export function isSchemaFout(u: { regels: SchemaRegel[] } | SchemaFout): u is SchemaFout {
@@ -213,6 +239,8 @@ export interface Aanvullen {
   aantal: number;
   /** Plekken waar geen lid voor past; die blijven leeg. */
   zonderLid: number;
+  /** Kale concepten die tijden, locatie, doelgroep en plekken van een volledige dag krijgen. */
+  gegevens: number;
   regels: AanvulVoorstel[];
 }
 
@@ -220,7 +248,12 @@ export interface Aanvullen {
 export function leesAanvullen(json: unknown): Aanvullen | null {
   if (typeof json !== 'object' || json === null) return null;
   const x = json as Record<string, unknown>;
-  if (!Array.isArray(x.regels) || typeof x.aantal !== 'number' || typeof x.zonder_lid !== 'number')
+  if (
+    !Array.isArray(x.regels) ||
+    typeof x.aantal !== 'number' ||
+    typeof x.zonder_lid !== 'number' ||
+    typeof x.gegevens !== 'number'
+  )
     return null;
   const regels: AanvulVoorstel[] = [];
   for (const r of x.regels as unknown[]) {
@@ -230,5 +263,5 @@ export function leesAanvullen(json: unknown): Aanvullen | null {
       return null;
     regels.push({ datum: y.datum, activiteitId: y.activiteit_id, naam: y.naam });
   }
-  return { aantal: x.aantal, zonderLid: x.zonder_lid, regels };
+  return { aantal: x.aantal, zonderLid: x.zonder_lid, gegevens: x.gegevens, regels };
 }

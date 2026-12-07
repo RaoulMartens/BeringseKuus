@@ -4,6 +4,7 @@ import {
   isSchemaFout,
   leesAanvullen,
   leesKop,
+  leesStandaard,
   leesSchema,
   leesSchemaControle,
   schemaDatumTekst,
@@ -106,18 +107,38 @@ describe('leesAanvullen', () => {
         proef: true,
         aantal: 1,
         zonder_lid: 2,
+        gegevens: 3,
         regels: [{ datum: '2027-01-02', activiteit_id: 'a1', naam: 'Anouk Vermeulen' }],
       }),
     ).toEqual({
       aantal: 1,
       zonderLid: 2,
+      gegevens: 3,
       regels: [{ datum: '2027-01-02', activiteitId: 'a1', naam: 'Anouk Vermeulen' }],
     });
   });
 
   it('geeft null bij een antwoord dat niet klopt', () => {
     expect(leesAanvullen(null)).toBeNull();
-    expect(leesAanvullen({ aantal: 1, zonder_lid: 0, regels: [{ datum: 1 }] })).toBeNull();
-    expect(leesAanvullen({ aantal: 'een', zonder_lid: 0, regels: [] })).toBeNull();
+    expect(leesAanvullen({ aantal: 1, zonder_lid: 0, gegevens: 0, regels: [{ datum: 1 }] })).toBeNull();
+    expect(leesAanvullen({ aantal: 'een', zonder_lid: 0, gegevens: 0, regels: [] })).toBeNull();
+  });
+});
+
+describe('leesStandaard', () => {
+  it('leest de starttijd en locatie uit de kop van het rooster', () => {
+    const kop = ['', '', '', 'Ophalen Oud papier Aanvang 9.00 uur bij Kesselke (Van der Linden)'];
+    expect(leesStandaard([kop, ['2026']])).toEqual({
+      starttijd: '09:00',
+      locatie: 'Kesselke (Van der Linden)',
+    });
+  });
+
+  it('geeft niets terug als er geen aanvang in de kop staat', () => {
+    expect(leesStandaard([['Oud papier'], ['2026']])).toEqual({ starttijd: null, locatie: null });
+  });
+
+  it('laat een tijd die niet bestaat vallen', () => {
+    expect(leesStandaard([['Aanvang 25.00 uur bij Kesselke']]).starttijd).toBeNull();
   });
 });

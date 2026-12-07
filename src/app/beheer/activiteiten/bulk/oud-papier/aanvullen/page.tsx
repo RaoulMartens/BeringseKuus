@@ -49,7 +49,7 @@ export default async function OudPapierAanvullen({
             Het is niet gelukt. Probeer het nog eens; blijft het misgaan, laat het dan weten.
           </Melding>
         )}
-        {voorstel.aantal === 0 ? (
+        {voorstel.aantal === 0 && voorstel.gegevens === 0 ? (
           <Melding soort="info">
             <strong>Er is niets om aan te vullen.</strong> Alle komende oud-papierdagen die nog een concept
             zijn, hebben al iemand op elke plek
@@ -60,11 +60,25 @@ export default async function OudPapierAanvullen({
         ) : (
           <>
             <Melding soort="info">
-              <strong>
-                {voorstel.aantal === 1 ? '1 plek wordt' : `${voorstel.aantal} plekken worden`} aangevuld.
-              </strong>{' '}
-              Per plek komt het lid dat dit seizoen de minste diensten heeft; niemand krijgt de dag voor of na
-              een andere oud-papierdag. Je kunt het daarna per activiteit nog aanpassen.
+              {voorstel.gegevens > 0 && (
+                <>
+                  <strong>
+                    {voorstel.gegevens === 1 ? '1 dag krijgt' : `${voorstel.gegevens} dagen krijgen`} tijden,
+                    locatie en plekken
+                  </strong>{' '}
+                  van de dichtstbijzijnde oud-papierdag met tijd en locatie op dezelfde weekdag.{' '}
+                </>
+              )}
+              {voorstel.aantal > 0 && (
+                <>
+                  <strong>
+                    {voorstel.aantal === 1 ? '1 plek wordt' : `${voorstel.aantal} plekken worden`} aangevuld.
+                  </strong>{' '}
+                  Per plek komt het lid dat dit seizoen de minste diensten heeft; niemand krijgt de dag voor
+                  of na een andere oud-papierdag.
+                </>
+              )}{' '}
+              Je kunt het daarna per activiteit nog aanpassen.
               {voorstel.zonderLid > 0 &&
                 ` ${voorstel.zonderLid === 1 ? '1 plek blijft leeg' : `${voorstel.zonderLid} plekken blijven leeg`}: er is geen lid dat past.`}
             </Melding>
@@ -81,7 +95,11 @@ export default async function OudPapierAanvullen({
               ))}
             <form action={vulPlekkenAan} className={stijl.voet}>
               <p className={stijl.aantal}>
-                <strong>{voorstel.aantal === 1 ? '1 plek' : `${voorstel.aantal} plekken`}</strong>
+                <strong>
+                  {voorstel.aantal === 1 ? '1 plek' : `${voorstel.aantal} plekken`}
+                  {voorstel.gegevens > 0 &&
+                    `, ${voorstel.gegevens === 1 ? '1 dag' : `${voorstel.gegevens} dagen`} met gegevens`}
+                </strong>
                 <span>Leden zien niets zolang de activiteit een concept is.</span>
               </p>
               <Knop type="submit" soort="positief">
