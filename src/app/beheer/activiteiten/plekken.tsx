@@ -9,7 +9,7 @@
 // Elke plek is een keuzelijst (`plek_<id>`) met, verborgen, wie er stond toen het scherm werd getoond (`plek_was_<id>`):
 // dat gaat mee als `verwachte_bezetter`. De eindverantwoordelijke is vast: precies één plek, geen kruisje en geen plus
 // (R21), en alleen een lid. Wie al op een andere plek staat of zich heeft afgemeld, kun je niet kiezen; wie nog niet is
-// aangemerkt als geschikt voor BOB of eindverantwoordelijke, staat er met een hint (R19: een hulp, geen blokkade).
+// aangemerkt als geschikt voor BOB of eindverantwoordelijke, staat er gewoon tussen: het bestuur bepaalt zelf wie het wordt (7-12-2026).
 //
 // Wie nog niet aan de beurt is geweest (UC-012): in de keuzelijst staan leden zonder dienst dit seizoen bovenaan in een eigen groep. Het
 // overzicht van alle leden met hun aantal diensten staat op het beheeroverzicht; dit is een hulp, geen regel.
@@ -115,18 +115,13 @@ function HelperNaam({ veld, label, begin }: { veld: string; label: string; begin
 }
 
 /**
- * Het label van een keuze: de naam, en alleen als het nodig is een korte aantekening erachter: waarom iemand niet te kiezen is, of dat
- * hij niet is aangemerkt voor deze rol. De lijst is die van de browser (op elk apparaat bekend en toegankelijk), dus één regel per
+ * Het label van een keuze: de naam, en alleen als het nodig is een korte aantekening erachter: waarom iemand niet te kiezen is. De lijst is die van de browser (op elk apparaat bekend en toegankelijk), dus één regel per
  * naam en zo kort mogelijk; het aantal diensten staat niet in de lijst maar in de kaart "Wie is aan de beurt?" op het beheeroverzicht.
  */
-function optieLabel(kandidaat: Kandidaat, rol: string, reden: string | null): string {
+function optieLabel(kandidaat: Kandidaat, reden: string | null): string {
   const delen = [kandidaat.naam];
   if (kandidaat.extern) delen.push('(extern)');
   if (reden) delen.push(`— ${reden}`);
-  else if (rol === 'bob' && !kandidaat.magBob) delen.push('— niet aangemerkt');
-  else if (rol === 'eindverantwoordelijke' && !kandidaat.magEindverantwoordelijke) {
-    delen.push('— niet aangemerkt');
-  }
   return delen.join(' ');
 }
 
@@ -183,7 +178,7 @@ function Keuzelijst({
         : null;
     return (
       <option key={kandidaat.id} value={kandidaat.id} disabled={reden !== null && kandidaat.id !== waarde}>
-        {optieLabel(kandidaat, rol, reden)}
+        {optieLabel(kandidaat, reden)}
       </option>
     );
   };
