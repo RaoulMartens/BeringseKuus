@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   leesDetail,
   leesFormulier,
+  leesIndeling,
   leesOpslagDoel,
   leesWaarden,
   nogNodigOmTePubliceren,
@@ -168,6 +169,22 @@ describe('leesFormulier: de plekken', () => {
       expect(uit.ok, JSON.stringify(velden)).toBe(false);
       if (!uit.ok) expect(uit.fouten.plekken, JSON.stringify(velden)).toBeTruthy();
     }
+  });
+});
+
+describe('leesIndeling (afgelopen activiteit)', () => {
+  it('leest alleen de plekken, ook als de velden ontbreken', () => {
+    const uit = leesIndeling(formulier({ plek_toevoegen: 'tapper:n1', plek_weghalen: [UUID] }));
+    expect(uit.ok && uit.wijzigingen).toEqual([
+      { handeling: 'plek_toevoegen', rol_type: 'tapper', tijdelijk_id: 'n1' },
+      { handeling: 'plek_weghalen', rol_slot_id: UUID },
+    ]);
+    expect(uit.ok && uit.velden).toBeUndefined();
+  });
+
+  it('weigert een ongeldige plek', () => {
+    const uit = leesIndeling(formulier({ plek_weghalen: 'niet-een-uuid' }));
+    expect(uit.ok).toBe(false);
   });
 });
 

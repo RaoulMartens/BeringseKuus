@@ -71,6 +71,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
     );
   }
   const gepubliceerd = activiteit.status === 'gepubliceerd';
+  const afgelopen = activiteit.afgelopen;
 
   const gebruiker = await huidigeGebruiker();
   const [{ groepen, aantalLeden }, kandidaten, rollen, afgemeld, eigenGroepen, raadsleden] =
@@ -94,7 +95,29 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
       datum={datum}
       terug={terug}
       zijkolom={
-        gepubliceerd ? (
+        afgelopen ? (
+          <Statuspaneel
+            status="Geweest"
+            stip="vol"
+            uitleg="Deze activiteit is geweest. De indeling en de aanwezigheid kun je nog aanpassen, de rest staat vast."
+            onderaan={
+              <Knop href={`/programma/${activiteit.id}`} soort="tekst">
+                Zo zien leden het
+              </Knop>
+            }
+          >
+            <Knop
+              type="submit"
+              soort="positief"
+              icoon="opslaan"
+              formulier={FORMULIER_ID}
+              naam="actie"
+              waarde="opslaan"
+            >
+              Indeling opslaan
+            </Knop>
+          </Statuspaneel>
+        ) : gepubliceerd ? (
           <Statuspaneel
             status="Gepubliceerd"
             stip="vol"
@@ -159,7 +182,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
         )
       }
     >
-      {zelfNiet && <Melding soort="info">{zelfNiet}</Melding>}
+      {zelfNiet && !afgelopen && <Melding soort="info">{zelfNiet}</Melding>}
       <Activiteitformulier
         activiteitId={activiteit.id}
         versie={activiteit.versie}
@@ -175,6 +198,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
         raadsleden={raadsleden}
         gepubliceerd={gepubliceerd}
         oudPapier={activiteit.oudPapier}
+        afgelopen={afgelopen}
       />
       {gepubliceerd && <Aanwezigheidkaart activiteitId={activiteit.id} />}
       <div className={stijl.verwijderMobiel}>

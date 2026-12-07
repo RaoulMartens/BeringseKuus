@@ -7,6 +7,7 @@ import {
   leesDetail,
   leesFormulier,
   leesOpslagDoel,
+  leesIndeling,
   leesWaarden,
   vertaalOpslagfout,
   type Waarden,
@@ -66,7 +67,9 @@ export async function slaActiviteitOp(_vorige: FormulierStaat, formulier: FormDa
     return antwoord({}, vertaalOpslagfout(code, {}).melding, waarden, bakTerug);
   }
 
-  const uitkomst = leesFormulier(formulier);
+  // Een afgelopen activiteit: alleen de indeling; de velden blijven zoals ze zijn (de database weigert ze ook).
+  const alleenIndeling = formulier.get('afgelopen') === '1';
+  const uitkomst = alleenIndeling ? leesIndeling(formulier) : leesFormulier(formulier);
   if (!uitkomst.ok) {
     return antwoord(uitkomst.fouten, null, waarden, bakTerug);
   }

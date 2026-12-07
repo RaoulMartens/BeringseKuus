@@ -115,6 +115,8 @@ export interface ActiviteitGegevens {
   nogNodig: string[];
   /** Oud papier: geen eindtijd en eindverantwoordelijke nodig. */
   oudPapier: boolean;
+  /** Gepubliceerd en al geweest: alleen de indeling en de aanwezigheid zijn nog te wijzigen. */
+  afgelopen: boolean;
 }
 
 /** Een activiteit met zijn plekken, bezetters en doelgroep; leeg als hij er niet is of de beheerder hem niet mag lezen. */
@@ -122,7 +124,7 @@ export async function leesActiviteit(supabase: Supabase, id: string): Promise<Ac
   const { data: a, error } = await supabase
     .from('activiteiten')
     .select(
-      'id, naam, datum, verzameltijd, starttijd, eindtijd, locatie, bus_vertrektijd, bus_locatie, notitie, afmeld_deadline, min_aanwezigen, status, versie, bak_actief, type',
+      'id, naam, datum, verzameltijd, starttijd, eindtijd, locatie, bus_vertrektijd, bus_locatie, notitie, afmeld_deadline, min_aanwezigen, status, versie, bak_actief, type, eindigt_om',
     )
     .eq('id', id)
     .maybeSingle();
@@ -163,6 +165,7 @@ export async function leesActiviteit(supabase: Supabase, id: string): Promise<Ac
     id: a.id,
     versie: a.versie,
     status: a.status,
+    afgelopen: a.status === 'gepubliceerd' && a.eindigt_om !== null && new Date(a.eindigt_om) <= new Date(),
     naam: a.naam,
     datum: a.datum,
     tekst: {
