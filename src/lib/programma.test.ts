@@ -124,6 +124,23 @@ describe('maakProgramma', () => {
     activiteit('Oud papier', '2026-12-04'),
   ];
 
+  it('zet komende concepten apart, onder het definitieve programma', () => {
+    const p = maakProgramma(
+      [
+        activiteit('Concept vroeg', '2027-01-25', { status: 'concept' }),
+        activiteit('Definitief laat', '2027-02-20'),
+        activiteit('Concept laat', '2027-02-21', { status: 'concept' }),
+      ],
+      NU,
+    );
+    expect(p.komende.flatMap((m) => m.activiteiten.map((a) => a.naam))).toEqual(['Definitief laat']);
+    expect(p.concepten.flatMap((m) => m.activiteiten.map((a) => a.naam))).toEqual([
+      'Concept vroeg',
+      'Concept laat',
+    ]);
+    expect(p.aantalKomende).toBe(3);
+  });
+
   it('zet de komende op volgorde per maand, en het geweest dat het laatst was eerst', () => {
     const programma = maakProgramma(lijst, NU);
     expect(programma.komende.map((m) => [m.titel, m.activiteiten.map((a) => a.naam)])).toEqual([
@@ -157,7 +174,7 @@ describe('maakProgramma', () => {
   });
 
   it('is leeg zonder activiteiten', () => {
-    expect(maakProgramma([], NU)).toEqual({ komende: [], geweest: [], aantalKomende: 0 });
+    expect(maakProgramma([], NU)).toEqual({ komende: [], concepten: [], geweest: [], aantalKomende: 0 });
   });
 
   it('zet een activiteit zonder tijd na die met een tijd op dezelfde dag, en is stabiel op naam', () => {
