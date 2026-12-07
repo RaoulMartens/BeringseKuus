@@ -16,7 +16,13 @@ export const metadata: Metadata = { title: 'Aanwezigheid – Ledenplatform' };
  * Aanwezigheid bijhouden (bestuur, 7-12-2026): per activiteit vinkt het bestuur af wie er is, bij het vertrek van de bus naar de activiteit toe en bij het vertrek terug (zonder bus één
  * keer). Gemaakt voor een telefoon, met een tik per persoon; wat is aangevinkt gaat meteen naar de database (aanwezig_zetten).
  */
-export default async function Aanwezigheid({ params }: { params: Promise<{ id: string }> }) {
+export default async function Aanwezigheid({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ van?: string }>;
+}) {
   await eisBeheer();
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
@@ -40,12 +46,17 @@ export default async function Aanwezigheid({ params }: { params: Promise<{ id: s
   }
 
   const dag = langeDag(activiteit.datum);
+  // Terug naar waar je vandaan kwam: de activiteit zoals een lid die ziet, of het bewerkscherm van het bestuur.
+  const vanProgramma = (await searchParams).van === 'programma';
   return (
     <Schermkader
       actief="beheer"
       titel={`Aanwezigheid: ${activiteit.naam}`}
       datum={dag.charAt(0).toUpperCase() + dag.slice(1)}
-      terug={{ href: `/beheer/activiteiten/${activiteit.id}`, tekst: `Terug naar ${activiteit.naam}` }}
+      terug={{
+        href: vanProgramma ? `/programma/${activiteit.id}` : `/beheer/activiteiten/${activiteit.id}`,
+        tekst: `Terug naar ${activiteit.naam}`,
+      }}
     >
       <Aanwezigheidslijst
         activiteitId={activiteit.id}
