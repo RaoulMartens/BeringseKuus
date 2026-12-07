@@ -5,8 +5,9 @@
 // Beheer is geen onderdeel van het menu maar een knop naast je naam (24-11-2026), voor wie beheerder is of kan worden. Naam en
 // rondje zijn samen één link naar Mijn account.
 //
-// Op een telefoon (smaller dan 700 px) vervalt de naam van de vereniging en van de gebruiker (ontwerpbesluit) en ook de knop
-// Beheer (te krap; Beheer staat dan op Mijn account): alleen het menu en het rondje blijven.
+// Op een telefoon (smaller dan 700 px) vervalt de naam van de vereniging en van de gebruiker (ontwerpbesluit): het menu en het rondje blijven.
+// Voor een beheerder krijgt de balk een tweede rij (7-12-2026, bestuur): bovenaan het logo en het rondje, eronder het menu met Beheer als
+// pil aan het einde. Zo staan alle vier de ingangen op één tik, met hun eigen naam; leden houden de balk met één rij.
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -38,7 +39,7 @@ const STIP: Record<1 | 2 | 3, string | undefined> = { 1: stijl.stip1, 2: stijl.s
 
 export function Bovenbalk({ merk, logo, onderdelen, beheer, gebruiker }: Eigenschappen) {
   return (
-    <header className={stijl.balk}>
+    <header className={[stijl.balk, beheer ? stijl.metBeheer : undefined].filter(Boolean).join(' ')}>
       <div className={stijl.merk}>
         {logo && (
           // een svg: niets te optimaliseren (next/image zou hem anders door de beeldverwerking halen)
