@@ -8,8 +8,10 @@ import {
   leesDatum,
   leesRegels,
   leesTijd,
+  leesTijdstip,
   MAX_REGELS,
   naarServerregels,
+  plekkenTekst,
   samenvatting,
   vertaalBulkfout,
   vertaalImportfout,
@@ -118,6 +120,21 @@ describe('leesTijd', () => {
   });
 });
 
+/** De nieuwe velden van een regel, leeg. */
+const LEEG = {
+  andereVertrekplaats: '',
+  afmeldDeadline: '',
+  minimaalAanwezig: '',
+  plek_tapper: '',
+  plek_buffet: '',
+  plek_ober: '',
+  plek_bonnenkassa: '',
+  plek_drankhaler: '',
+  plek_fotograaf: '',
+  plek_opruimer: '',
+  plek_eten_verzorgen: '',
+};
+
 const KOP: Cel[] = [
   'naam',
   'datum',
@@ -130,7 +147,93 @@ const KOP: Cel[] = [
   'voor_wie',
 ];
 
+describe('het sjabloon van de vereniging', () => {
+  it('past bij de importer: elke kolom wordt gelezen en de voorbeeldregels kloppen met de controle', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { leesXlsx } = await import('./xlsx');
+    const rijen = await leesXlsx(new Uint8Array(readFileSync('public/activiteiten-sjabloon.xlsx')));
+    // Zoals gedownload bestaat het bestand alleen uit voorbeeldregels: die worden overgeslagen.
+    expect(leesRegels(rijen, SEIZOEN)).toEqual({ code: 'geen_regels' });
+    // Zonder het voorvoegsel zijn het gewone regels.
+    const zonder = rijen.map((rij, i) =>
+      i === 0 ? rij : rij.map((c) => (typeof c === 'string' ? c.replace(/^Voorbeeld: /, '') : c)),
+    );
+    const echt = leesRegels(zonder, SEIZOEN);
+    if (isImportFout(echt)) throw new Error(echt.code);
+    for (const r of echt.regels) expect(controleerRegel(r, GROEPEN), r.naam).toEqual({});
+    expect(echt.regels[0]).toMatchObject({ plek_tapper: '3', plek_buffet: '2', plek_fotograaf: '1' });
+    expect(echt.regels[1]).toMatchObject({
+      busvertrek: '11:30',
+      andereVertrekplaats: 'Dorpsplein',
+      afmeldDeadline: '2028-02-20T18:00',
+      minimaalAanwezig: '20',
+      plek_opruimer: '3',
+    });
+  });
+});
+
+describe('leesTijdstip', () => {
+  it('leest een dag met een tijd in tekst of als getal van Excel', () => {
+    expect(leesTijdstip('05-02-2028 18:00', SEIZOEN)).toBe('2028-02-05T18:00');
+    expect(leesTijdstip('2028-02-05T18:30', SEIZOEN)).toBe('2028-02-05T18:30');
+    expect(leesTijdstip('vr 4 feb 18.30', SEIZOEN)).toBe('2027-02-04T18:30');
+    expect(leesTijdstip(serie('2028-02-05') + 0.75, SEIZOEN)).toBe('2028-02-05T18:00');
+  });
+
+  it('weigert wat geen dag met een tijd is', () => {
+    for (const cel of [null, '', 'morgen', '05-02-2028', '18:00', 'x 18:00', Number.NaN]) {
+      expect(leesTijdstip(cel, SEIZOEN), String(cel)).toBeNull();
+    }
+  });
+});
+
 describe('leesRegels', () => {
+  it('leest de kolommen van het volledige sjabloon: andere vertrekplaats, deadline, minimum en plekken per rol', () => {
+    const uit = leesRegels(
+      [
+        [
+          ...KOP,
+          'andere_vertrekplaats',
+          'afmeld_deadline',
+          'minimaal_aanwezig',
+          'tapper',
+          'buffet',
+          'ober',
+          'eten verzorgen',
+        ],
+        [
+          'Bonte Avond',
+          '11-02-2028',
+          '18:30',
+          '19:00',
+          '23:00',
+          'De Kuus',
+          '17:00',
+          null,
+          null,
+          'Dorpsplein',
+          '05-02-2028 18:00',
+          15,
+          2,
+          1,
+          null,
+          '2',
+        ],
+      ],
+      SEIZOEN,
+    );
+    if (isImportFout(uit)) throw new Error(uit.code);
+    expect(uit.regels[0]).toMatchObject({
+      andereVertrekplaats: 'Dorpsplein',
+      afmeldDeadline: '2028-02-05T18:00',
+      minimaalAanwezig: '15',
+      plek_tapper: '2',
+      plek_buffet: '1',
+      plek_ober: '',
+      plek_eten_verzorgen: '2',
+    });
+  });
+
   it('maakt regels uit de rijen, met rijnummers van het bestand', () => {
     const uit = leesRegels(
       [
@@ -164,6 +267,7 @@ describe('leesRegels', () => {
       notitie: 'Let op',
       voorWie: 'Bestuur; Raad van Elf',
       meenemen: true,
+      ...LEEG,
     });
     expect(uit.regels[1]).toMatchObject({ nr: 3, datum: '2028-02-27', busvertrek: '12:00', voorWie: '' });
   });
@@ -267,6 +371,7 @@ function regel(rest: Partial<ImportRegel> = {}): ImportRegel {
     notitie: '',
     voorWie: '',
     meenemen: true,
+    ...LEEG,
     ...rest,
   };
 }
@@ -308,6 +413,59 @@ describe('controleerRegel', () => {
 
   it('let niet op een regel die niet wordt meegenomen', () => {
     expect(controleerRegel(regel({ meenemen: false, naam: '', datum: 'nee' }), GROEPEN)).toEqual({});
+  });
+});
+
+describe('de nieuwe velden: controle, plekkenTekst en naar de database', () => {
+  it('weigert een deadline, een minimum of een aantal plekken dat niet klopt', () => {
+    const fouten = controleerRegel(
+      regel({
+        afmeldDeadline: 'morgen',
+        minimaalAanwezig: '0',
+        plek_tapper: '-1',
+        plek_ober: '21',
+        plek_buffet: 'veel',
+      }),
+      GROEPEN,
+    );
+    expect(Object.keys(fouten).sort()).toEqual(
+      ['afmeldDeadline', 'minimaalAanwezig', 'plek_buffet', 'plek_ober', 'plek_tapper'].sort(),
+    );
+    expect(
+      controleerRegel(regel({ plek_tapper: '0', plek_ober: '20', minimaalAanwezig: '13' }), GROEPEN),
+    ).toEqual({});
+  });
+
+  it('zegt in woorden hoeveel plekken van welke rol een regel heeft', () => {
+    expect(plekkenTekst(regel())).toBe('');
+    expect(plekkenTekst(regel({ plek_tapper: '2', plek_eten_verzorgen: '1', plek_ober: '0' }))).toBe(
+      '2 tapper, 1 eten verzorgen',
+    );
+  });
+
+  it('geeft de database de deadline, het minimum, de vertrekplaats en de plekken per rol', () => {
+    const uit = naarServerregels(
+      [
+        regel({
+          andereVertrekplaats: ' Dorpsplein ',
+          afmeldDeadline: '2028-02-05T18:00',
+          minimaalAanwezig: '13',
+          plek_tapper: '2',
+          plek_buffet: '1',
+          plek_ober: '0',
+        }),
+      ],
+      GROEPEN,
+    );
+    expect(uit.regels[0]).toMatchObject({
+      bus_locatie: 'Dorpsplein',
+      afmeld_deadline: '2028-02-05T18:00',
+      min_aanwezigen: 13,
+      plekken: [
+        { rol_type: 'tapper', aantal: 2 },
+        { rol_type: 'buffet', aantal: 1 },
+      ],
+    });
   });
 });
 

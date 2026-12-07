@@ -152,6 +152,21 @@ export default async function Programma() {
               zichtbaarAlsLid={zichtbaarAlsLid}
             />
           ))}
+          {programma.concepten.length > 0 && (
+            <>
+              <h2 className={stijl.geweest}>Concepten</h2>
+              {programma.concepten.map((maand) => (
+                <Maandkaart
+                  key={maand.sleutel}
+                  maand={maand}
+                  vandaag={vandaag}
+                  geweest={false}
+                  kop="h3"
+                  zichtbaarAlsLid={zichtbaarAlsLid}
+                />
+              ))}
+            </>
+          )}
           {programma.geweest.length > 0 && (
             <>
               <h2 className={stijl.geweest}>Geweest dit seizoen</h2>

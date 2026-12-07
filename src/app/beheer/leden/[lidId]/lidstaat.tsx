@@ -116,7 +116,7 @@ export function Lidformulier({
         <Aankruislijst
           naam="aanmerking"
           legenda="Bijzondere rollen"
-          uitleg="Wie dit niet mag, kun je bij het indelen toch kiezen. Er staat dan “niet aangemerkt” bij de naam."
+          uitleg="Een aantekening voor het bestuur. Bij het indelen kun je altijd iedereen kiezen."
           opties={AANMERKINGEN.map((a) => ({ waarde: a.waarde, label: a.label }))}
           gekozen={begin.aanmerkingen}
           vast

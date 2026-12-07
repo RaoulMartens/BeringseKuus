@@ -97,6 +97,31 @@ test('een nieuw concept aanmaken met een doelgroep en plekken, en terug in het o
   ).toBe('1');
 });
 
+test('meerdere dagen in één keer: dezelfde activiteit op opeenvolgende dagen, als concepten', async ({
+  page,
+}) => {
+  aangemaakt.push(await logInAlsBeheerder(page));
+  const naam = maakNaam('reeks');
+
+  await page.goto('/beheer/activiteiten/nieuw');
+  await vulIn(page, naam, '2099-03-05');
+  await page.getByLabel('Aantal dagen').fill('3');
+  await opslaan(page).click();
+
+  await expect(page).toHaveURL(/\/beheer\?aangemaakt=3$/);
+  expect(
+    psql(
+      `select string_agg(datum::text || ' ' || status, ', ' order by datum) from public.activiteiten where naam = '${naam}';`,
+    ).trim(),
+  ).toBe('2099-03-05 concept, 2099-03-06 concept, 2099-03-07 concept');
+  // Elke dag heeft zijn eigen BOB en eindverantwoordelijke, en dezelfde tijden.
+  expect(
+    psql(
+      `select count(*) from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id where a.naam = '${naam}' and s.rol_type in ('bob', 'eindverantwoordelijke');`,
+    ).trim(),
+  ).toBe('6');
+});
+
 test('opslaan als concept kan halfaf, met alleen een naam en een datum', async ({ page }) => {
   aangemaakt.push(await logInAlsBeheerder(page));
   const naam = maakNaam('halfaf');
