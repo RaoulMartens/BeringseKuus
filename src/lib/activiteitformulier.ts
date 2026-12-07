@@ -276,6 +276,97 @@ function tekstVan(formulier: FormData, naam: string): string {
 }
 
 /** Leest het formulier. Een fout komt per veld terug (de eerste per veld), met de tekst voor bij het veld. */
+/** Hoeveel opeenvolgende dagen één nieuwe activiteit hooguit beslaat (een week of twee, bijvoorbeeld de donateurskaarten). */
+export const MAX_DAGEN = 14;
+
+/** Het aantal dagen uit het formulier van een nieuwe activiteit: leeg is 1. Een fout is de tekst bij het veld. */
+export function leesAantalDagen(
+  formulier: FormData,
+): { ok: true; aantal: number } | { ok: false; fout: string } {
+  const ruw = tekstVan(formulier, 'aantal_dagen').trim();
+  if (ruw === '') return { ok: true, aantal: 1 };
+  if (!/^\d{1,3}$/.test(ruw) || Number(ruw) < 1)
+    return { ok: false, fout: 'Vul een heel getal in van 1 of meer.' };
+  const aantal = Number(ruw);
+  if (aantal > MAX_DAGEN) return { ok: false, fout: `Hooguit ${MAX_DAGEN} dagen in één keer.` };
+  return { ok: true, aantal };
+}
+
+/** Een datum een aantal dagen verder: YYYY-MM-DD. */
+export function verschuifDatum(datum: string, dagen: number): string {
+  const [jaar = 0, maand = 1, dag = 1] = datum.split('-').map(Number);
+  return new Date(Date.UTC(jaar, maand - 1, dag + dagen)).toISOString().slice(0, 10);
+}
+
+/** Eén dag van een reeks, zoals activiteiten_bulk_aanmaken hem verwacht. */
+export interface ReeksRegel {
+  naam?: string;
+  datum?: string;
+  verzameltijd?: string;
+  starttijd?: string;
+  eindtijd?: string;
+  locatie?: string;
+  bus_vertrektijd?: string;
+  bus_locatie?: string;
+  notitie?: string;
+  afmeld_deadline?: string;
+  min_aanwezigen?: number;
+  groepen?: string[];
+  plekken?: { rol_type: string; aantal: number }[];
+}
+
+/**
+ * De dagen van een nieuwe reeks: dezelfde activiteit op opeenvolgende dagen vanaf de gekozen datum, met dezelfde tijden, plaats,
+ * notitie, doelgroep en lege plekken per rol. Een afmeld-deadline schuift per dag mee. Wie op een plek is gezet, kan niet mee:
+ * de plekken van elke dag deel je na het aanmaken apart in. De BOB en de eindverantwoordelijke zet de database zelf.
+ */
+export function maakReeksRegels(
+  velden: ActiviteitVelden,
+  wijzigingen: Wijziging[],
+  aantal: number,
+): { ok: true; regels: ReeksRegel[] } | { ok: false; fouten: Record<string, string> } {
+  if (wijzigingen.some((wijziging) => wijziging.handeling !== 'plek_toevoegen')) {
+    return {
+      ok: false,
+      fouten: {
+        plekken:
+          'Bij meerdere dagen deel je de plekken per dag in, nadat ze zijn aangemaakt. Haal de namen hier weg of kies 1 dag.',
+      },
+    };
+  }
+  const aantallen = new Map<string, number>();
+  for (const wijziging of wijzigingen) {
+    if (wijziging.handeling === 'plek_toevoegen') {
+      aantallen.set(wijziging.rol_type, (aantallen.get(wijziging.rol_type) ?? 0) + 1);
+    }
+  }
+  const plekken = [...aantallen].map(([rol_type, n]) => ({ rol_type, aantal: n }));
+  if (plekken.some((plek) => plek.aantal > 20)) {
+    return { ok: false, fouten: { plekken: 'Hooguit 20 plekken per rol.' } };
+  }
+  const regels: ReeksRegel[] = [];
+  for (let i = 0; i < aantal; i += 1) {
+    const regel: ReeksRegel = {};
+    if (velden.naam) regel.naam = velden.naam;
+    if (velden.datum) regel.datum = verschuifDatum(velden.datum, i);
+    if (velden.verzameltijd) regel.verzameltijd = velden.verzameltijd;
+    if (velden.starttijd) regel.starttijd = velden.starttijd;
+    if (velden.eindtijd) regel.eindtijd = velden.eindtijd;
+    if (velden.locatie) regel.locatie = velden.locatie;
+    if (velden.bus_vertrektijd) regel.bus_vertrektijd = velden.bus_vertrektijd;
+    if (velden.bus_locatie) regel.bus_locatie = velden.bus_locatie;
+    if (velden.notitie) regel.notitie = velden.notitie;
+    if (velden.afmeld_deadline) {
+      regel.afmeld_deadline = `${verschuifDatum(velden.afmeld_deadline.slice(0, 10), i)}${velden.afmeld_deadline.slice(10)}`;
+    }
+    if (velden.min_aanwezigen !== null) regel.min_aanwezigen = velden.min_aanwezigen;
+    if (velden.groepen.length > 0) regel.groepen = velden.groepen;
+    if (plekken.length > 0) regel.plekken = plekken;
+    regels.push(regel);
+  }
+  return { ok: true, regels };
+}
+
 export function leesFormulier(formulier: FormData): Uitkomst {
   const invoer = {
     naam: tekstVan(formulier, 'naam'),
@@ -545,6 +636,7 @@ export const TEKSTVELDEN = [
   'notitie',
   'afmeld_deadline',
   'min_aanwezigen',
+  'aantal_dagen',
 ] as const;
 
 /** Wat de beheerder had ingevuld, zodat het na een fout terugkomt in het formulier (React leegt het anders). */

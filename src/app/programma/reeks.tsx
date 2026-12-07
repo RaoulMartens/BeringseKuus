@@ -55,6 +55,18 @@ export function Reeksrij({
           <Icoon naam="chevron-omlaag" className={stijl.chevron} />
         </summary>
         <ul className={stijl.dagen}>
+          {/* Concepten ziet alleen het bestuur: alle dagen tegelijk wijzigen kan dan vanaf hier. */}
+          {reeks.status === 'concept' && (
+            <li>
+              <Link
+                href={`/beheer/activiteiten/reeks?ids=${reeks.activiteiten.map((activiteit) => activiteit.id).join(',')}`}
+                className={stijl.dag}
+              >
+                <span>Alle {reeks.activiteiten.length} dagen bewerken</span>
+                <Icoon naam="chevron-rechts" className={stijl.chevronRechts} />
+              </Link>
+            </li>
+          )}
           {reeks.activiteiten.map((activiteit) => (
             <li key={activiteit.id}>
               <Link
