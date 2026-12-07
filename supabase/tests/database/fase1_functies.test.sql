@@ -92,7 +92,7 @@ select id, 'werker' from public.activiteiten where naam = 'T Ander';
 insert into public.activiteiten (naam, datum, starttijd, eindtijd, locatie, status) values
   ('T Pub', '2099-04-02', '20:00', '23:00', 'De Kuus', 'gepubliceerd'),
   ('T Weg', '2099-04-03', '20:00', '23:00', 'De Kuus', 'geannuleerd');
-select set_config('test.ander_slot', (select s.id::text from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id where a.naam = 'T Ander'), true);
+select set_config('test.ander_slot', (select s.id::text from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id where a.naam = 'T Ander' and s.rol_type = 'werker'), true);
 select set_config('test.groep_bestuur', (select id::text from public.groepen where naam = 'Bestuur'), true);
 select set_config('test.log_voor', (select count(*)::text from public.wijzigingen_log), true);
 
@@ -115,8 +115,8 @@ select set_config('test.nieuw',
 reset role;
 select is((select (a.status, a.type, a.min_aanwezigen, a.seizoen)::text from public.activiteiten a where a.id = current_setting('test.nieuw')::uuid),
   '(concept,seizoen,13,2026)', 'aanmaken met alleen naam en datum: concept, seizoen, minimum 13, seizoen 2026');
-select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid), 1,
-  'aanmaken: precies één plek');
+select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid), 2,
+  'aanmaken: precies twee plekken, de eindverantwoordelijke en de BOB');
 select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid
             and rol_type = 'eindverantwoordelijke' and bezetter_id is null), 1,
   'aanmaken: die plek is een lege eindverantwoordelijke (Bouwbesluiten 4.4)');
@@ -157,8 +157,8 @@ select set_config('test.plekken', public.t_os(current_setting('test.nieuw')::uui
   '[{"handeling": "plek_toevoegen", "rol_type": "werker", "tijdelijk_id": "a"},
     {"handeling": "plek_toevoegen", "rol_type": "drankhaler", "tijdelijk_id": "b"}]')::text, true);
 reset role;
-select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid), 3,
-  'twee plekken toegevoegd in één aanroep: nu drie');
+select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid), 4,
+  'twee plekken toegevoegd in één aanroep: nu vier');
 select ok((current_setting('test.plekken')::jsonb -> 'plekken' ->> 'a')::uuid in (select id from public.rol_slots)
       and (current_setting('test.plekken')::jsonb -> 'plekken' ->> 'b')::uuid in (select id from public.rol_slots),
   'het antwoord geeft bij elk tijdelijk_id het echte id van de nieuwe plek');
@@ -204,7 +204,7 @@ select lives_ok($$ select public.t_os(current_setting('test.nieuw')::uuid, '{}',
   format('[{"handeling": "plek_weghalen", "rol_slot_id": "%s"}]', current_setting('test.werker'))::jsonb) $$,
   'een lege plek weghalen lukt');
 reset role;
-select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid), 2, 'daarna zijn er twee plekken');
+select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.nieuw')::uuid), 3, 'daarna zijn er drie plekken');
 select is((select count(*)::int from public.wijzigingen_log where actie = 'plek_weggehaald' and omschrijving like '%T Avond%'), 1, 'het weghalen is gelogd');
 
 -- ===== Wijzigen van een concept: gedeeltelijk, alles of niets =====
@@ -395,7 +395,7 @@ select pg_temp.als('t_mark', 'aal2');
 set local role authenticated;
 select is((select (starttijd_ontbreekt, eindtijd_ontbreekt, locatie_ontbreekt, eindverantwoordelijke_ontbreekt, lege_plekken)::text
              from public.beheeroverzicht() where naam = 'T Ander'),
-  '(t,t,t,f,1)', 'het overzicht toont per activiteit wat ontbreekt: T Ander heeft een lege werker en geen eindverantwoordelijke-plek');
+  '(t,t,t,f,2)', 'het overzicht toont per activiteit wat ontbreekt: T Ander heeft een lege werker en een lege BOB-plek');
 select is((select (select coalesce(sum(lege_plekken), 0) from public.beheeroverzicht())::text), (
   select count(*)::text from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id
    where s.bezetter_id is null and s.rol_type <> 'bak' and a.eindigt_om > now() and a.status <> 'geannuleerd'),
@@ -403,7 +403,7 @@ select is((select (select coalesce(sum(lege_plekken), 0) from public.beheeroverz
 select is((select count(*)::int from public.beheeroverzicht() where naam = 'T Weg'), 0, 'een geannuleerde activiteit staat er niet in');
 select is((select alleen_groepen from public.beheeroverzicht() where naam = 'T Groepsavond'), true, 'een groepsactiviteit is herkenbaar');
 select is((select aanwezigen from public.beheeroverzicht() where naam = 'T Groepsavond'), 2, 'het overzicht gebruikt dezelfde aantallen aanwezigen');
-select is((select lege_plekken_per_rol::text from public.beheeroverzicht() where naam = 'T Ander'), '{"werker": 1}', 'lege plekken per rol');
+select is((select lege_plekken_per_rol::text from public.beheeroverzicht() where naam = 'T Ander'), '{"bob": 1, "werker": 1}', 'lege plekken per rol');
 
 select * from finish();
 rollback;

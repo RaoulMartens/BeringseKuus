@@ -472,8 +472,8 @@ select is((select bezetter_id::text from public.rol_slots where id = current_set
   'ruil_dienst: de vervanger staat op het slot');
 select is((select count(*)::text from public.rol_slots where activiteit_id = current_setting('test.t_f3_open')::uuid), current_setting('test.slots'),
   'ruil_dienst: geen lege plek erbij, geen slot weg');
-select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.t_f3_open')::uuid and bezetter_id is null), 1,
-  'ruil_dienst: alleen de lege plek die er al was');
+select is((select count(*)::int from public.rol_slots where activiteit_id = current_setting('test.t_f3_open')::uuid and bezetter_id is null), 2,
+  'ruil_dienst: alleen de lege plekken die er al waren (de vaste BOB-plek erbij)');
 select is((select versie::text from public.activiteiten where id = current_setting('test.t_f3_open')::uuid), current_setting('test.versie'),
   'ruil_dienst verandert de versie niet (fase 2, besluit 1)');
 select isnt((select bijgewerkt::text from public.activiteiten where id = current_setting('test.t_f3_open')::uuid), current_setting('test.bijgewerkt'),
