@@ -18,6 +18,7 @@ import {
   vertaalSchemafout,
   type SchemaControle,
   type SchemaRegel,
+  type SchemaStandaard,
 } from '@/lib/oudpapierimport';
 import { leesXlsx, MAX_BESTAND, XlsxFout } from '@/lib/xlsx';
 
@@ -31,6 +32,7 @@ export function Oudpapierimport() {
   const [bestandsnaam, setBestandsnaam] = useState('');
   const [regels, setRegels] = useState<SchemaRegel[] | null>(null);
   const [controle, setControle] = useState<SchemaControle | null>(null);
+  const [standaard, setStandaard] = useState<SchemaStandaard | null>(null);
   const [bezig, start] = useTransition();
   const [staat, voerUit] = useActionState<SchemaStaat, FormData>(deelSchemaIn, START);
 
@@ -48,6 +50,7 @@ export function Oudpapierimport() {
         const antwoord = await controleerSchema(uitkomst.regels);
         if (!antwoord.controle) return setLeesFout(antwoord.melding);
         setRegels(uitkomst.regels);
+        setStandaard(uitkomst.standaard);
         setControle(antwoord.controle);
         setBestandsnaam(bestand.name);
       });
@@ -115,6 +118,7 @@ export function Oudpapierimport() {
   return (
     <form action={voerUit} className={stijl.stap}>
       <input type="hidden" name="regels" value={JSON.stringify(regels)} />
+      <input type="hidden" name="standaard" value={JSON.stringify(standaard)} />
       <p className={stijl.bestandsnaam}>
         <strong>{bestandsnaam}</strong>
         <Knop soort="tekst" onClick={terug}>
@@ -136,6 +140,21 @@ export function Oudpapierimport() {
         {controle.nieuweHelpers.length > 0 &&
           `${controle.nieuweHelpers.length} ${controle.nieuweHelpers.length === 1 ? 'naam is' : 'namen zijn'} geen lid en ${controle.nieuweHelpers.length === 1 ? 'wordt een externe helper' : 'worden externe helpers'}.`}
       </Melding>
+
+      {standaard && (standaard.starttijd || standaard.locatie) && (
+        <Melding soort="info">
+          Uit de kop van het bestand:{' '}
+          <strong>
+            {[
+              standaard.starttijd && `aanvang ${standaard.starttijd}`,
+              standaard.locatie && `bij ${standaard.locatie}`,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </strong>
+          . Dat wordt ingevuld bij komende oud-papierconcepten die het nog missen.
+        </Melding>
+      )}
 
       {[...perDatum.entries()]
         .sort(([a], [b]) => a.localeCompare(b))

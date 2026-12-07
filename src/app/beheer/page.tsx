@@ -174,6 +174,7 @@ export default async function Beheer({
     reekspubliceerd?: string | string[];
     schemaingedeeld?: string | string[];
     aangevuld?: string | string[];
+    gegevens?: string | string[];
     /** Voor de browsertests: het beginjaar van een ander seizoen voor "Wie is aan de beurt?"; staat niet in het scherm. */
     seizoen?: string | string[];
   }>;
@@ -192,7 +193,8 @@ export default async function Beheer({
   // Na het importeren van het oud papier-schema: het aantal indelingen.
   const schemaingedeeld = z.coerce.number().int().min(1).max(500).safeParse(parameters.schemaingedeeld);
   // Na het aanvullen van lege oud-papierplekken: het aantal plekken.
-  const aangevuld = z.coerce.number().int().min(1).max(500).safeParse(parameters.aangevuld);
+  const aangevuld = z.coerce.number().int().min(0).max(500).safeParse(parameters.aangevuld);
+  const aangevuldGegevens = z.coerce.number().int().min(0).max(500).safeParse(parameters.gegevens);
   const reekspubliceerd = z.coerce.number().int().min(1).max(50).safeParse(parameters.reekspubliceerd);
   const supabase = await maakSupabase();
   const teBevestigen = aantalTeBevestigen(await leesBeheerderslijst(supabase));
@@ -323,11 +325,14 @@ export default async function Beheer({
           Dagen zonder activiteit zijn aangemaakt als concept; leden zien niets tot je publiceert.
         </Melding>
       )}
-      {aangevuld.success && (
+      {aangevuld.success && aangevuldGegevens.success && aangevuld.data + aangevuldGegevens.data > 0 && (
         <Melding soort="succes">
           <strong>
-            {aangevuld.data === 1 ? '1 plek aangevuld' : `${aangevuld.data} plekken aangevuld`} bij oud
-            papier.
+            {aangevuld.data > 0 &&
+              `${aangevuld.data === 1 ? '1 plek' : `${aangevuld.data} plekken`} aangevuld bij oud papier.`}
+            {aangevuld.data > 0 && aangevuldGegevens.data > 0 && ' '}
+            {aangevuldGegevens.data > 0 &&
+              `${aangevuldGegevens.data === 1 ? '1 dag kreeg' : `${aangevuldGegevens.data} dagen kregen`} tijden en locatie.`}
           </strong>{' '}
           Het zijn nog concepten; leden zien niets tot je publiceert.
         </Melding>

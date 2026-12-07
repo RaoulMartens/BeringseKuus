@@ -20,6 +20,15 @@ const REGEL = z
   })
   .strict();
 const REGELS = z.array(REGEL).min(1).max(500);
+const STANDAARD = z
+  .object({
+    starttijd: z
+      .string()
+      .regex(/^\d{2}:\d{2}$/)
+      .nullable(),
+    locatie: z.string().max(200).nullable(),
+  })
+  .strict();
 
 export interface SchemaControleStaat {
   controle: SchemaControle | null;
@@ -80,6 +89,24 @@ export async function deelSchemaIn(_vorige: SchemaStaat, formulier: FormData): P
     return { melding: ALGEMEEN };
   }
   const controle = leesSchemaControle(data);
+
+  // De starttijd en locatie uit de kop van het rooster bij de concepten die die nog missen. Mislukt dit, dan staat de indeling er al: dat is te herstellen op het scherm van de activiteit.
+  let standaard: unknown = null;
+  try {
+    standaard = JSON.parse(String(formulier.get('standaard') ?? 'null'));
+  } catch {
+    standaard = null;
+  }
+  const gelezenStandaard = STANDAARD.safeParse(standaard);
+  if (gelezenStandaard.success && (gelezenStandaard.data.starttijd || gelezenStandaard.data.locatie)) {
+    const { error: standaardFout } = await (
+      await maakSupabase()
+    ).rpc('oud_papier_standaard_zetten', {
+      p_starttijd: gelezenStandaard.data.starttijd ?? undefined,
+      p_locatie: gelezenStandaard.data.locatie ?? undefined,
+    });
+    if (standaardFout) console.error(`standaard niet gezet: ${standaardFout.code ?? standaardFout.message}`);
+  }
   redirect(`/beheer?schemaingedeeld=${Math.max(controle?.toevoegen ?? 0, 0)}`);
 }
 
@@ -95,5 +122,7 @@ export async function vulPlekkenAan(): Promise<void> {
     redirect(`${AANVULLEN}?mislukt=1`);
   }
   const uitkomst = leesAanvullen(data);
-  redirect(`/beheer?aangevuld=${Math.min(Math.max(uitkomst?.aantal ?? 0, 1), 500)}`);
+  redirect(
+    `/beheer?aangevuld=${Math.min(uitkomst?.aantal ?? 0, 500)}&gegevens=${Math.min(uitkomst?.gegevens ?? 0, 500)}`,
+  );
 }

@@ -4,7 +4,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(11);
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -64,6 +64,7 @@ select pg_temp.maak('t_beheer', true);
 select pg_temp.maak('t_a');
 select pg_temp.maak('t_b');
 select pg_temp.maak('t_c');
+select pg_temp.maak('t_d');
 
 -- Alleen onze eigen leden doen mee.
 update public.leden set actief = false where voornaam not like 't\_%';
@@ -77,6 +78,11 @@ insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, 
   ('00000000-0000-4000-8000-0000000000b3', 'Oud papier', date '2099-06-19', '09:00', '12:00', 'T Kesselke', 'oud_papier', 'concept');
 insert into public.rol_slots (activiteit_id, rol_type, volgorde)
 select id, 'oud_papier_ophalen', 1 from public.activiteiten where type = 'oud_papier';
+
+-- Een kaal concept (geen tijden, geen locatie, alleen de eindverantwoordelijke) op een vrijdag; de volledige vrijdag van 5 juni is het voorbeeld.
+insert into public.activiteiten (id, naam, datum, type, status)
+values ('00000000-0000-4000-8000-0000000000b4', 'Oud papier', date '2099-06-12', 'oud_papier', 'concept');
+insert into public.rol_slots (activiteit_id, rol_type, volgorde) values ('00000000-0000-4000-8000-0000000000b4', 'eindverantwoordelijke', 0);
 
 -- t_c heeft dit seizoen al drie diensten: die komt als laatste aan de beurt.
 insert into public.activiteiten (id, naam, datum, status) values
@@ -97,7 +103,9 @@ select pg_temp.als('t_beheer', 'aal2');
 set local role authenticated;
 select set_config('test.proef', public.oud_papier_aanvullen()::text, true);
 reset role;
-select is((current_setting('test.proef')::jsonb ->> 'aantal')::int, 3, 'de proef stelt drie plekken voor');
+select is((current_setting('test.proef')::jsonb ->> 'aantal')::int, 4, 'de proef stelt vier plekken voor, ook voor het kale concept dat plekken krijgt van het voorbeeld');
+select is((current_setting('test.proef')::jsonb ->> 'gegevens')::int, 1, 'en meldt dat één kaal concept de gegevens van het voorbeeld krijgt');
+select is((select locatie from public.activiteiten where id = '00000000-0000-4000-8000-0000000000b4'), null, 'maar een proef schrijft niets, ook de gegevens niet');
 select is((select count(*)::int from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id
             where a.type = 'oud_papier' and s.bezetter_id is not null), 0, 'en schrijft niets');
 
@@ -106,13 +114,15 @@ set local role authenticated;
 select public.oud_papier_aanvullen(false);
 reset role;
 select is((select count(*)::int from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id
-            where a.type = 'oud_papier' and s.rol_type = 'oud_papier_ophalen' and s.bezetter_id is not null), 3, 'alle drie de plekken zijn gevuld');
+            where a.type = 'oud_papier' and s.rol_type = 'oud_papier_ophalen' and s.bezetter_id is not null), 4, 'alle vier de plekken zijn gevuld');
 select isnt((select bezetter_id from public.rol_slots where activiteit_id = '00000000-0000-4000-8000-0000000000b1' and rol_type = 'oud_papier_ophalen'),
             (select bezetter_id from public.rol_slots where activiteit_id = '00000000-0000-4000-8000-0000000000b2' and rol_type = 'oud_papier_ophalen'),
   'de vrijdag en de zaterdag erna gaan naar verschillende mensen');
 select is((select count(*)::int from public.rol_slots where bezetter_id = (select lid from pg_temp.gebruikers where naam = 't_c')
             and rol_type = 'oud_papier_ophalen'), 0, 'wie dit seizoen al drie diensten heeft, komt niet aan de beurt zolang anderen minder hebben');
-select is((select count(*)::int from public.wijzigingen_log where actie = 'oud_papier_aanvullen'), 3, 'één logregel per activiteit');
+select is((select count(*)::int from public.wijzigingen_log where actie = 'oud_papier_aanvullen'), 5, 'een logregel per activiteit en één voor het overnemen van de gegevens');
+
+select is((select locatie || ' ' || starttijd::text from public.activiteiten where id = '00000000-0000-4000-8000-0000000000b4'), 'T Kesselke 09:00:00', 'het kale concept heeft nu locatie en tijden van het voorbeeld');
 
 -- Nog een keer: er is niets meer leeg.
 set local role authenticated;
