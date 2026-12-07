@@ -84,6 +84,26 @@ export function telAangevinkt(personen: readonly Persoon[], moment: Moment): num
   return personen.filter((p) => p.aangevinkt[moment]).length;
 }
 
+export interface MomentSamenvatting {
+  moment: Moment;
+  label: string;
+  aangevinkt: number;
+  totaal: number;
+}
+
+/** Per moment hoeveel mensen er zijn aangevinkt van de mensen die komen: "Heen 24 van 26". */
+export function samenvatting(
+  personen: readonly Persoon[],
+  momenten: readonly Moment[],
+): MomentSamenvatting[] {
+  return momenten.map((moment) => ({
+    moment,
+    label: MOMENT_LABEL[moment],
+    aangevinkt: telAangevinkt(personen, moment),
+    totaal: personen.length,
+  }));
+}
+
 /** De foutcode van de database in woorden. */
 export function vertaalAanwezigheidsfout(code: string): string {
   switch (code) {

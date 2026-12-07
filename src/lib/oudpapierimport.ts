@@ -199,3 +199,36 @@ export function schemaDatumTekst(iso: string): string {
     timeZone: 'UTC',
   }).format(d);
 }
+
+// ===== Lege plekken aanvullen =====
+
+export interface AanvulVoorstel {
+  datum: string;
+  activiteitId: string;
+  naam: string;
+}
+
+export interface Aanvullen {
+  /** Hoeveel plekken er zijn (voorgesteld) of waren (na het aanvullen) gevuld. */
+  aantal: number;
+  /** Plekken waar geen lid voor past; die blijven leeg. */
+  zonderLid: number;
+  regels: AanvulVoorstel[];
+}
+
+/** Leest het antwoord van oud_papier_aanvullen; null als het niet de verwachte vorm heeft. */
+export function leesAanvullen(json: unknown): Aanvullen | null {
+  if (typeof json !== 'object' || json === null) return null;
+  const x = json as Record<string, unknown>;
+  if (!Array.isArray(x.regels) || typeof x.aantal !== 'number' || typeof x.zonder_lid !== 'number')
+    return null;
+  const regels: AanvulVoorstel[] = [];
+  for (const r of x.regels as unknown[]) {
+    if (typeof r !== 'object' || r === null) return null;
+    const y = r as Record<string, unknown>;
+    if (typeof y.datum !== 'string' || typeof y.activiteit_id !== 'string' || typeof y.naam !== 'string')
+      return null;
+    regels.push({ datum: y.datum, activiteitId: y.activiteit_id, naam: y.naam });
+  }
+  return { aantal: x.aantal, zonderLid: x.zonder_lid, regels };
+}

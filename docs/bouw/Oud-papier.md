@@ -47,3 +47,14 @@ Het bestuur houdt een Excel-rooster bij met per datum wie er aan de beurt is. Da
   De rol is **oud papier ophalen**: een lege plek van die rol wordt gevuld, anders komt er een plek bij. Namen zoeken gaat op voor- en achternaam, zonder te letten op hoofdletters en spaties; een lid gaat voor een externe helper.
 - **Log:** één regel per activiteit ("N uit het oud papier-schema ingedeeld"); het wijzigingenlog toont ze bij Activiteiten.
 - Migratie `20261207120000_oud_papier_schema.sql`; tests `supabase/tests/database/oud_papier_schema.test.sql`, `src/lib/oudpapierimport.test.ts` en `e2e/bestuur.spec.ts`.
+
+## Lege plekken aanvullen (bestuur, 7-12-2026)
+
+Wat na het rooster nog leeg is (dagen die niet in het bestand staan), kan het systeem vullen: Beheer, Meerdere aanmaken, Oud papier-schema importeren, **Lege plekken aanvullen**
+(`/beheer/activiteiten/bulk/oud-papier/aanvullen`). Het scherm toont eerst het voorstel; pas "Aanvullen" schrijft.
+
+- **Wat:** lege plekken van de rol oud papier ophalen (of werker, zoals de nachtelijke taak die kopieert) bij concepten van vandaag of later. Een gepubliceerde activiteit blijft ongemoeid (een wijziging daar geeft een mail).
+- **Wie:** per plek, in volgorde van datum, het lid met de minste werkdiensten dit seizoen (dezelfde teller als "Wie is aan de beurt?", inclusief wat in deze ronde al is gekozen); bij gelijk de volgorde van de naam.
+- **Wie niet:** externe helpers en het beheeraccount, leden buiten de doelgroep van de activiteit, wie al bij die activiteit staat, en wie de dag ervoor of erna ook oud papier heeft (een vrijdag en zaterdag gaan niet naar dezelfde persoon). Past er niemand, dan blijft de plek leeg en wordt dat gemeld.
+- **Volgorde:** eerst het rooster importeren, dan aanvullen; zo staat wie in het rooster zit er al, en telt dat mee voor wie het minst aan de beurt is.
+- Migratie `20261207130000_oud_papier_aanvullen.sql` (`oud_papier_aanvullen(p_proef)`); tests `supabase/tests/database/oud_papier_aanvullen.test.sql`; één logregel per activiteit ("N plekken automatisch aangevuld").

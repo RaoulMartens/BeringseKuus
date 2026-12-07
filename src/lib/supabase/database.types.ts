@@ -1132,6 +1132,7 @@ export type Database = {
       lid_uitnodiging_opnieuw: { Args: { p_lid_id: string }; Returns: Json };
       meld_af: { Args: { p_activiteit_id: string; p_toelichting?: string }; Returns: Json };
       oud_papier_aanmaken: { Args: { p_maanden?: number; p_vandaag?: string }; Returns: number };
+      oud_papier_aanvullen: { Args: { p_proef?: boolean }; Returns: Json };
       oud_papier_schema_importeren: { Args: { p_proef?: boolean; p_regels: Json }; Returns: Json };
       ruil_dienst: { Args: { p_rol_slot_id: string; p_vervanger_id: string }; Returns: Json };
       trek_afmelding_in: { Args: { p_activiteit_id: string }; Returns: Json };
