@@ -174,6 +174,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
         bak={activiteit.bak}
         raadsleden={raadsleden}
         gepubliceerd={gepubliceerd}
+        oudPapier={activiteit.oudPapier}
       />
       {gepubliceerd && <Aanwezigheidkaart activiteitId={activiteit.id} />}
       <div className={stijl.verwijderMobiel}>

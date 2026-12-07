@@ -263,6 +263,19 @@ describe('nogNodigOmTePubliceren', () => {
     ).toEqual(['Starttijd', 'Eindtijd', 'Locatie', 'Eindverantwoordelijke']);
   });
 
+  it('vraagt bij oud papier niet om een eindtijd en eindverantwoordelijke', () => {
+    expect(
+      nogNodigOmTePubliceren({
+        starttijd: null,
+        eindtijd: null,
+        locatie: null,
+        heeftEindverantwoordelijke: false,
+        eindverantwoordelijkeHeeftTelefoon: false,
+        oudPapier: true,
+      }),
+    ).toEqual(['Starttijd', 'Locatie']);
+  });
+
   it('vraagt om een telefoonnummer als de eindverantwoordelijke er is maar geen nummer heeft', () => {
     expect(nogNodigOmTePubliceren({ ...compleet, eindverantwoordelijkeHeeftTelefoon: false })).toEqual([
       'Telefoonnummer van de eindverantwoordelijke',

@@ -113,6 +113,8 @@ export interface ActiviteitGegevens {
   bak: { actief: boolean; plekken: BakPlek[] };
   /** Wat er nog nodig is om te publiceren. */
   nogNodig: string[];
+  /** Oud papier: geen eindtijd en eindverantwoordelijke nodig. */
+  oudPapier: boolean;
 }
 
 /** Een activiteit met zijn plekken, bezetters en doelgroep; leeg als hij er niet is of de beheerder hem niet mag lezen. */
@@ -120,7 +122,7 @@ export async function leesActiviteit(supabase: Supabase, id: string): Promise<Ac
   const { data: a, error } = await supabase
     .from('activiteiten')
     .select(
-      'id, naam, datum, verzameltijd, starttijd, eindtijd, locatie, bus_vertrektijd, bus_locatie, notitie, afmeld_deadline, min_aanwezigen, status, versie, bak_actief',
+      'id, naam, datum, verzameltijd, starttijd, eindtijd, locatie, bus_vertrektijd, bus_locatie, notitie, afmeld_deadline, min_aanwezigen, status, versie, bak_actief, type',
     )
     .eq('id', id)
     .maybeSingle();
@@ -213,7 +215,9 @@ export async function leesActiviteit(supabase: Supabase, id: string): Promise<Ac
       locatie: a.locatie,
       heeftEindverantwoordelijke: evNaam !== null,
       eindverantwoordelijkeHeeftTelefoon: evTelefoon !== null,
+      oudPapier: a.type === 'oud_papier',
     }),
+    oudPapier: a.type === 'oud_papier',
   };
 }
 
