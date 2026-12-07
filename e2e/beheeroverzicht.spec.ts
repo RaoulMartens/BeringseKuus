@@ -49,6 +49,10 @@ function maakActiviteiten(lid: string): Naam {
     insert into public.rol_slots (activiteit_id, rol_type, volgorde, bezetter_id)
     select id, 'eindverantwoordelijke', 0, '${lid}' from public.activiteiten where naam = '${naam('orde')}';
 
+    -- De BOB-plek maakt de database zelf aan; bij orde en dienst is hij ook bezet (door een ander dan de eindverantwoordelijke).
+    update public.rol_slots set bezetter_id = (select id from public.leden where actief and type = 'lid' and id <> '${lid}' limit 1)
+     where rol_type = 'bob' and activiteit_id in (select id from public.activiteiten where naam in ('${naam('orde')}', '${naam('dienst')}'));
+
     -- Dienst: de eindverantwoordelijke is bezet, en er is één lege werker.
     insert into public.rol_slots (activiteit_id, rol_type, volgorde, bezetter_id)
     select id, 'eindverantwoordelijke', 0, '${lid}' from public.activiteiten where naam = '${naam('dienst')}';
@@ -88,7 +92,7 @@ test('het overzicht zegt per regel wat er te doen is, en verdeelt in aandacht en
   await expect(dienst).toContainText('— 18:00');
   const concept = aandacht.getByRole('listitem').filter({ hasText: naam('concept') });
   await expect(concept).toContainText(
-    'Starttijd, eindtijd, locatie en eindverantwoordelijke invullen, 2 werkers indelen',
+    'Starttijd, eindtijd, locatie en eindverantwoordelijke invullen, 3 plekken indelen',
   );
   await expect(concept).toContainText('concept');
   const orde = opOrde.getByRole('listitem').filter({ hasText: naam('orde') });

@@ -162,7 +162,6 @@ test('een externe helper kan tapper en BOB zijn maar geen eindverantwoordelijke;
 
   await begin(page, naam, '2099-04-07');
   await voegPlekToe(page, 'tapper');
-  await voegPlekToe(page, 'bob');
   // Een externe helper is eenmalig: een eerdere helper staat niet in de keuzelijst, je zet hem erop met zijn naam.
   await expect(
     plek(page, 'Nieuwe plek 1 van tapper').getByRole('option', { name: new RegExp(extern.naam) }),
@@ -171,11 +170,9 @@ test('een externe helper kan tapper en BOB zijn maar geen eindverantwoordelijke;
     plek(page, 'Nieuwe plek 1 van tapper').getByRole('option', { name: 'Iemand van buiten de vereniging…' }),
   ).toHaveCount(1);
   // BOB mag ook iemand van buiten de vereniging zijn (09-11-2026); de eindverantwoordelijke niet.
+  await expect(plek(page, 'BOB 1').getByRole('option', { name: new RegExp(extern.naam) })).toHaveCount(0);
   await expect(
-    plek(page, 'Nieuwe plek 1 van BOB').getByRole('option', { name: new RegExp(extern.naam) }),
-  ).toHaveCount(0);
-  await expect(
-    plek(page, 'Nieuwe plek 1 van BOB').getByRole('option', { name: 'Iemand van buiten de vereniging…' }),
+    plek(page, 'BOB 1').getByRole('option', { name: 'Iemand van buiten de vereniging…' }),
   ).toHaveCount(1);
   await expect(
     plek(page, 'Eindverantwoordelijke').getByRole('option', { name: new RegExp(extern.naam) }),
@@ -186,8 +183,8 @@ test('een externe helper kan tapper en BOB zijn maar geen eindverantwoordelijke;
 
   // Een hulp bij het kiezen, geen blokkade (R19).
   const hint = `${gewoon.naam} — niet aangemerkt`;
-  await expect(plek(page, 'Nieuwe plek 1 van BOB').getByRole('option', { name: hint })).toHaveCount(1);
-  await plek(page, 'Nieuwe plek 1 van BOB').selectOption({ label: hint });
+  await expect(plek(page, 'BOB 1').getByRole('option', { name: hint })).toHaveCount(1);
+  await plek(page, 'BOB 1').selectOption({ label: hint });
   await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: 'Iemand van buiten de vereniging…' });
   await page
     .getByLabel('Naam van iemand van buiten de vereniging, nieuwe plek 1 van tapper', { exact: true })
@@ -295,7 +292,6 @@ test('de rollen komen uit de lijst; iemand van buiten de vereniging zet je erop 
     'Opruimer',
     'Oud papier ophalen',
     'Eten verzorgen',
-    'BOB',
   ]);
 
   await voegPlekToe(page, 'bonnenkassa');

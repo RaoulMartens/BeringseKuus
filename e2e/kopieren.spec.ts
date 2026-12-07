@@ -128,7 +128,7 @@ test('een seizoen kopiëren: alles schuift mee, 11 november blijft staan, en het
     )
       .trim()
       .split('\n'),
-  ).toEqual(['drankhaler:1', 'eindverantwoordelijke:1', 'tapper:2']);
+  ).toEqual(['bob:1', 'drankhaler:1', 'eindverantwoordelijke:1', 'tapper:2']);
   expect(
     psql(
       `select g.naam from public.activiteit_groep ag join public.groepen g on g.id = ag.groep_id where ag.activiteit_id = ${nieuweAvond};`,
