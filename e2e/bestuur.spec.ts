@@ -22,14 +22,17 @@ const aangemaakt: string[] = [];
 const JAAR = 2080 + Math.floor(Math.random() * 18);
 const DAG1 = `${JAAR}-06-06`;
 const DAG2 = `${JAAR}-07-04`;
+const DAG3 = `${JAAR}-08-01`;
 
 test.afterAll(async () => {
   psql(
     `delete from public.wijzigingen_log where omschrijving like '%${kenmerk}%' or omschrijving like '%Oud papier (%${JAAR})%';`,
   );
   ruimActiviteitenOp(`%${kenmerk}`);
-  psql(`delete from public.activiteiten where type = 'oud_papier' and datum in ('${DAG1}', '${DAG2}');`);
-  psql(`delete from public.oud_papier_aangemaakt where datum in ('${DAG1}', '${DAG2}');`);
+  psql(
+    `delete from public.activiteiten where type = 'oud_papier' and datum in ('${DAG1}', '${DAG2}', '${DAG3}');`,
+  );
+  psql(`delete from public.oud_papier_aangemaakt where datum in ('${DAG1}', '${DAG2}', '${DAG3}');`);
   ruimTestledenOp(kenmerk);
   for (const uid of aangemaakt.splice(0)) {
     psql(
@@ -124,4 +127,24 @@ test('het oud papier-schema gaat in één keer in de concepten', async ({ page }
     ).trim(),
   ).toBe('1');
   expect(psql(`select count(*) from public.rol_slots where bezetter_id = '${lid.id}';`).trim()).toBe('1');
+});
+
+test('het oud papier-schema gaat zonder knop in als alle namen leden zijn', async ({ page }) => {
+  aangemaakt.push(await logInAlsBeheerder(page));
+  const lid = maakTestlid('Rob', kenmerk);
+
+  await page.goto('/beheer/activiteiten/bulk/oud-papier');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'oud-papier.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: maakXlsx([[null, null, null], [String(JAAR), null, 'za 1 aug'], [], ['Rob', kenmerk, 'x']]),
+  });
+
+  // Geen controlescherm en geen knop: de indeling staat er meteen.
+  await expect(page).toHaveURL(/\/beheer\?schemaingedeeld=1$/);
+  expect(
+    psql(
+      `select count(*) from public.rol_slots s join public.activiteiten a on a.id = s.activiteit_id where a.type = 'oud_papier' and a.datum = '${DAG3}' and s.bezetter_id = '${lid.id}';`,
+    ).trim(),
+  ).toBe('1');
 });
