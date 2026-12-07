@@ -14,9 +14,9 @@
     },
     {
       "pad": "public/activiteiten-sjabloon.xlsx",
-      "sha256": "32f782bc7da0e0fb7250c133bda953a0ec0de051d4a4a9dcb254e8bdd2db31cc",
+      "sha256": "1b54681b1aae4dc2d5c7ad1666af21d1f674957dddade6c32fd241972af0314b",
       "reden": "Het Excel-sjabloon voor de import van activiteiten (eigen werk): één tabblad met de kolomnamen, twee voorbeeldregels met verzonnen gegevens ('Voorbeeld: ...') en een tabblad met uitleg. De inhoud (xl/worksheets) is nagelopen: geen echte namen, e-mailadressen of telefoonnummers",
-      "gecontroleerd": "2026-11-13"
+      "gecontroleerd": "2026-12-07"
     },
     {
       "pad": "public/lid-sjabloon.xlsx",

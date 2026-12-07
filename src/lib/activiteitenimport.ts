@@ -2,15 +2,33 @@
 // controlescherm kan nalopen, en van die regels naar wat activiteiten_bulk_aanmaken verwacht. Alles hier is zuivere logica zonder
 // browser of database. De browser keurt nooit definitief goed of af: de database controleert elke regel opnieuw.
 //
-// Het sjabloon heeft vaste kolommen: naam, datum, verzameltijd, starttijd, eindtijd, locatie, busvertrek, notitie en voor_wie. Plekken
-// per rol staan er niet in: een geïmporteerde activiteit krijgt één lege eindverantwoordelijke (de database zet die zelf).
+// Het sjabloon heeft de kolommen van het formulier van één activiteit: naam, datum, verzameltijd, starttijd, eindtijd, locatie,
+// busvertrek, andere_vertrekplaats, notitie, voor_wie, afmeld_deadline, minimaal_aanwezig en een kolom per rol met het aantal
+// plekken (tapper, buffet, ober, bonnenkassa, drankhaler, fotograaf, opruimer, eten_verzorgen). De BOB en de eindverantwoordelijke
+// staan er niet in: elke activiteit heeft die altijd, de database zet ze zelf. Oud papier staat er ook niet in: dat maakt het
+// systeem zelf aan.
 
 import type { Cel, XlsxFoutCode } from '@/lib/xlsx';
 
 export const MAX_REGELS = 200;
 
+/** De rollen waarvan het sjabloon een kolom met het aantal plekken heeft: de code in de database en de naam in een kop. */
+export const ROLKOLOMMEN = [
+  { code: 'tapper', label: 'Tapper' },
+  { code: 'buffet', label: 'Buffet' },
+  { code: 'ober', label: 'Ober' },
+  { code: 'bonnenkassa', label: 'Bonnenkassa' },
+  { code: 'drankhaler', label: 'Drankhaler' },
+  { code: 'fotograaf', label: 'Fotograaf' },
+  { code: 'opruimer', label: 'Opruimer' },
+  { code: 'eten_verzorgen', label: 'Eten verzorgen' },
+] as const;
+
+export type PlekVeld = `plek_${(typeof ROLKOLOMMEN)[number]['code']}`;
+const MAX_PLEKKEN = 20;
+
 /** Wat de beheerder op het controlescherm ziet en kan aanpassen. Alles als tekst, zoals in een invulveld. */
-export interface ImportRegel {
+export interface ImportRegel extends Record<PlekVeld, string> {
   /** Het rijnummer in het Excel-bestand (de kopregel is rij 1), voor meldingen. */
   nr: number;
   naam: string;
@@ -22,7 +40,13 @@ export interface ImportRegel {
   eindtijd: string;
   locatie: string;
   busvertrek: string;
+  /** Een andere vertrekplaats dan de vaste plek van de vereniging, als tekst. */
+  andereVertrekplaats: string;
   notitie: string;
+  /** De laatste dag en tijd om je af te melden: YYYY-MM-DDTHH:MM, of leeg (vrij afmelden tot het einde). */
+  afmeldDeadline: string;
+  /** Het minimum aantal aanwezigen, als tekst; leeg is de standaard. */
+  minimaalAanwezig: string;
   /** De groepen zoals in Excel ("Bestuur; Raad van Elf"); leeg is iedereen. */
   voorWie: string;
   /** "Niet meenemen" zet dit uit; een weggelaten regel telt niet mee en hoeft niet te kloppen. */
@@ -37,8 +61,12 @@ export type RegelVeld =
   | 'eindtijd'
   | 'locatie'
   | 'busvertrek'
+  | 'andereVertrekplaats'
   | 'notitie'
-  | 'voorWie';
+  | 'voorWie'
+  | 'afmeldDeadline'
+  | 'minimaalAanwezig'
+  | PlekVeld;
 
 export interface Groep {
   id: string;
@@ -191,6 +219,27 @@ export function leesTijd(cel: Cel): string | null {
   return uur <= 23 && minuut <= 59 ? `${pad(uur)}:${pad(minuut)}` : null;
 }
 
+/**
+ * Een dag en een tijd uit een cel: een serienummer van Excel met een deel van een dag, of tekst als "05-02-2028 18:00",
+ * "5 feb 18:00" of "2028-02-05T18:00". Geeft YYYY-MM-DDTHH:MM (Amsterdamse tijd), of null als er niets van te maken is.
+ */
+export function leesTijdstip(cel: Cel, seizoen: number): string | null {
+  if (cel === null) return null;
+  if (typeof cel === 'number') {
+    if (!Number.isFinite(cel)) return null;
+    const dag = Math.floor(cel);
+    const datum = leesDatum(dag, seizoen);
+    const tijd = leesTijd(Math.round((cel - dag) * 1440) / 1440);
+    return datum && tijd ? `${datum}T${tijd}` : null;
+  }
+  const tekst = cel.trim().replace(/^(\d{4}-\d{1,2}-\d{1,2})T/, '$1 ');
+  const m = /^(.+?)\s+(\d{1,2}[:.]\d{2})$/.exec(tekst);
+  if (!m?.[1] || !m[2]) return null;
+  const datum = leesDatum(m[1], seizoen);
+  const tijd = leesTijd(m[2]);
+  return datum && tijd ? `${datum}T${tijd}` : null;
+}
+
 // ===== De regels uit het bestand =====
 
 function celTekst(cel: Cel | undefined): string {
@@ -198,7 +247,7 @@ function celTekst(cel: Cel | undefined): string {
   return typeof cel === 'number' ? String(cel) : cel.trim();
 }
 
-const KOLOMMEN = [
+const KOLOMMEN: readonly string[] = [
   'naam',
   'datum',
   'verzameltijd',
@@ -206,9 +255,13 @@ const KOLOMMEN = [
   'eindtijd',
   'locatie',
   'busvertrek',
+  'andere_vertrekplaats',
   'notitie',
   'voor_wie',
-] as const;
+  'afmeld_deadline',
+  'minimaal_aanwezig',
+  ...ROLKOLOMMEN.map((rol) => rol.code),
+];
 /** Zonder deze kolommen heeft het bestand geen zin; de rest mag ontbreken. */
 const VERPLICHTE_KOLOMMEN = ['naam', 'datum', 'starttijd', 'locatie'] as const;
 
@@ -226,12 +279,12 @@ export function leesRegels(rijen: Cel[][], seizoen: number): ImportUitkomst | Im
   const index = new Map<string, number>();
   kop.forEach((cel, i) => {
     const naam = kolomNaam(cel);
-    if ((KOLOMMEN as readonly string[]).includes(naam) && !index.has(naam)) index.set(naam, i);
+    if (KOLOMMEN.includes(naam) && !index.has(naam)) index.set(naam, i);
   });
   const ontbreekt = VERPLICHTE_KOLOMMEN.filter((k) => !index.has(k));
   if (ontbreekt.length > 0) return { code: 'kolom_ontbreekt', kolommen: [...ontbreekt] };
 
-  const cel = (rij: Cel[], kolom: (typeof KOLOMMEN)[number]): Cel | undefined => {
+  const cel = (rij: Cel[], kolom: string): Cel | undefined => {
     const i = index.get(kolom);
     return i === undefined ? undefined : rij[i];
   };
@@ -246,6 +299,9 @@ export function leesRegels(rijen: Cel[][], seizoen: number): ImportUitkomst | Im
       voorbeelden.push(nr);
       return;
     }
+    const plekken = Object.fromEntries(
+      ROLKOLOMMEN.map((rol) => [`plek_${rol.code}`, celTekst(cel(rij, rol.code))]),
+    ) as Record<PlekVeld, string>;
     // Een datum of tijd die we niet kunnen lezen blijft leeg, zodat de beheerder hem op de regel kan invullen.
     const tijd = (kolom: 'verzameltijd' | 'starttijd' | 'eindtijd' | 'busvertrek') =>
       leesTijd(cel(rij, kolom) ?? null) ?? '';
@@ -258,8 +314,14 @@ export function leesRegels(rijen: Cel[][], seizoen: number): ImportUitkomst | Im
       eindtijd: tijd('eindtijd'),
       locatie: celTekst(cel(rij, 'locatie')),
       busvertrek: tijd('busvertrek'),
+      andereVertrekplaats: celTekst(cel(rij, 'andere_vertrekplaats')),
       notitie: celTekst(cel(rij, 'notitie')),
       voorWie: celTekst(cel(rij, 'voor_wie')),
+      // Een deadline die we niet kunnen lezen blijft als tekst staan: de controle zegt dan wat er mis is.
+      afmeldDeadline:
+        leesTijdstip(cel(rij, 'afmeld_deadline') ?? null, seizoen) ?? celTekst(cel(rij, 'afmeld_deadline')),
+      minimaalAanwezig: celTekst(cel(rij, 'minimaal_aanwezig')),
+      ...plekken,
       meenemen: true,
     });
   });
@@ -276,6 +338,29 @@ export function isImportFout(uitkomst: ImportUitkomst | ImportFout): uitkomst is
 
 const MAX_NAAM = 200;
 const MAX_NOTITIE = 2000;
+
+/** Een aantal plekken uit een cel: een heel getal van 0 tot en met 20; leeg is 0. Anders null. */
+function aantalPlekken(tekst: string): number | null {
+  if (tekst.trim() === '') return 0;
+  if (!/^\d{1,2}$/.test(tekst.trim())) return null;
+  const aantal = Number(tekst.trim());
+  return aantal <= MAX_PLEKKEN ? aantal : null;
+}
+
+/** Het minimum aantal aanwezigen: een heel getal van 1 tot 10.000; anders null. */
+function minimum(tekst: string): number | null {
+  if (!/^\d{1,5}$/.test(tekst.trim())) return null;
+  const aantal = Number(tekst.trim());
+  return aantal >= 1 && aantal <= 10_000 ? aantal : null;
+}
+
+/** "2 tapper, 1 ober": de plekken van een regel in woorden, voor onder de naam op het controlescherm. Leeg als er geen zijn. */
+export function plekkenTekst(regel: ImportRegel): string {
+  return ROLKOLOMMEN.flatMap((rol) => {
+    const aantal = aantalPlekken(regel[`plek_${rol.code}`]);
+    return aantal ? [`${aantal} ${rol.label.toLowerCase()}`] : [];
+  }).join(', ');
+}
 
 /** De groepen uit "Bestuur; Raad van Elf": de namen, zonder lege stukjes. */
 export function groepsnamen(voorWie: string): string[] {
@@ -324,6 +409,20 @@ export function controleerRegel(regel: ImportRegel, groepen: Groep[]): Partial<R
     fouten.eindtijd = 'De eindtijd kan niet gelijk zijn aan de starttijd.';
   }
   if (regel.notitie.length > MAX_NOTITIE) fouten.notitie = 'Deze notitie is te lang.';
+  if (regel.andereVertrekplaats.length > MAX_NAAM)
+    fouten.andereVertrekplaats = 'Deze vertrekplaats is te lang.';
+  if (regel.afmeldDeadline.trim() !== '' && leesTijdstip(regel.afmeldDeadline, 0) === null) {
+    fouten.afmeldDeadline = 'Dit is geen dag met een tijd. Vul hem in als 05-02-2028 18:00.';
+  }
+  if (regel.minimaalAanwezig.trim() !== '' && minimum(regel.minimaalAanwezig) === null) {
+    fouten.minimaalAanwezig = 'Vul een heel getal in van 1 of meer.';
+  }
+  for (const rol of ROLKOLOMMEN) {
+    const veld: PlekVeld = `plek_${rol.code}`;
+    if (regel[veld].trim() !== '' && aantalPlekken(regel[veld]) === null) {
+      fouten[veld] = `Vul een aantal in van 0 tot ${MAX_PLEKKEN}.`;
+    }
+  }
   const { onbekend } = koppelGroepen(regel.voorWie, groepen);
   if (onbekend.length > 0) {
     fouten.voorWie = `Groep onbekend: ${onbekend.map((naam) => `“${naam}”`).join(', ')}. Kies uit: ${groepen.map((g) => g.naam).join(', ')}.`;
@@ -353,8 +452,12 @@ export interface ServerRegel {
   verzameltijd?: string;
   eindtijd?: string;
   bus_vertrektijd?: string;
+  bus_locatie?: string;
   notitie?: string;
+  afmeld_deadline?: string;
+  min_aanwezigen?: number;
   groepen?: string[];
+  plekken?: { rol_type: string; aantal: number }[];
 }
 
 /**
@@ -384,7 +487,17 @@ export function naarServerregels(
     if (eind) server.eindtijd = eind;
     const bus = leesTijd(regel.busvertrek);
     if (bus) server.bus_vertrektijd = bus;
+    if (regel.andereVertrekplaats.trim() !== '') server.bus_locatie = regel.andereVertrekplaats.trim();
     if (regel.notitie.trim() !== '') server.notitie = regel.notitie.trim();
+    const deadline = leesTijdstip(regel.afmeldDeadline, 0);
+    if (deadline) server.afmeld_deadline = deadline;
+    const min = minimum(regel.minimaalAanwezig);
+    if (min !== null) server.min_aanwezigen = min;
+    const plekken = ROLKOLOMMEN.flatMap((rol) => {
+      const aantal = aantalPlekken(regel[`plek_${rol.code}`]);
+      return aantal ? [{ rol_type: rol.code, aantal }] : [];
+    });
+    if (plekken.length > 0) server.plekken = plekken;
     const { ids } = koppelGroepen(regel.voorWie, groepen);
     if (ids.length > 0) server.groepen = ids;
     uit.push(server);
