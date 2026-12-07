@@ -172,6 +172,7 @@ export default async function Beheer({
     aangemaakt?: string | string[];
     reekswijzigd?: string | string[];
     reekspubliceerd?: string | string[];
+    schemaingedeeld?: string | string[];
     /** Voor de browsertests: het beginjaar van een ander seizoen voor "Wie is aan de beurt?"; staat niet in het scherm. */
     seizoen?: string | string[];
   }>;
@@ -187,6 +188,8 @@ export default async function Beheer({
   const aangemaakt = z.coerce.number().int().min(1).max(200).safeParse(parameters.aangemaakt);
   // Na "Opslaan als concept" of "Alle N dagen publiceren" bij een reeks: alleen het aantal dagen.
   const reekswijzigd = z.coerce.number().int().min(1).max(50).safeParse(parameters.reekswijzigd);
+  // Na het importeren van het oud papier-schema: het aantal indelingen.
+  const schemaingedeeld = z.coerce.number().int().min(1).max(500).safeParse(parameters.schemaingedeeld);
   const reekspubliceerd = z.coerce.number().int().min(1).max(50).safeParse(parameters.reekspubliceerd);
   const supabase = await maakSupabase();
   const teBevestigen = aantalTeBevestigen(await leesBeheerderslijst(supabase));
@@ -306,6 +309,15 @@ export default async function Beheer({
         <Melding soort="succes">
           <strong>{reekspubliceerd.data} dagen gepubliceerd.</strong> Leden zien ze nu. Er gaat nog geen
           bericht uit.
+        </Melding>
+      )}
+      {schemaingedeeld.success && (
+        <Melding soort="succes">
+          <strong>
+            {schemaingedeeld.data === 1 ? '1 indeling' : `${schemaingedeeld.data} indelingen`} uit het oud
+            papier-schema.
+          </strong>{' '}
+          Dagen zonder activiteit zijn aangemaakt als concept; leden zien niets tot je publiceert.
         </Melding>
       )}
       {aangemaakt.success && (

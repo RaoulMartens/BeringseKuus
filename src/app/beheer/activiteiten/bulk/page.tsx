@@ -55,6 +55,15 @@ export default async function MeerdereAanmaken() {
               <span className={stijl.keuzehulp}>Met het sjabloon van de vereniging</span>
             </span>
           </Lijstrij>
+          <Lijstrij href="/beheer/activiteiten/bulk/oud-papier">
+            <span className={stijl.icoonvlak}>
+              <Icoon naam="xlsx" />
+            </span>
+            <span className={stijl.keuze}>
+              <strong className={stijl.keuzetitel}>Oud papier-schema importeren</strong>
+              <span className={stijl.keuzehulp}>Het rooster met wie er per datum aan de beurt is</span>
+            </span>
+          </Lijstrij>
         </Lijst>
       </Kaart>
     </Schermkader>

@@ -33,3 +33,17 @@ Niets te doen: bij de eerstvolgende uitrol krijgt de taken-Worker de tweede trig
 Een run met `select public.oud_papier_aanmaken();` in de SQL-editor van Supabase doet hetzelfde direct. Bij een eerste run
 zonder voorbeeld: eerst een vrijdag en zaterdag met de hand invullen en dan pas runnen, of verwijder de kale concepten en
 laat de taak ze nog eens aanmaken (de lijst `oud_papier_aangemaakt` moet dan ook leeg: `delete from public.oud_papier_aangemaakt;`).
+
+## Het schema importeren (bestuur, 7-12-2026)
+
+Het bestuur houdt een Excel-rooster bij met per datum wie er aan de beurt is. Dat gaat er in één keer in: Beheer, Meerdere aanmaken, **Oud papier-schema importeren**
+(`/beheer/activiteiten/bulk/oud-papier`).
+
+- **Het bestand:** het laatste tabblad wordt gelezen. Rij 2 heeft het jaar in A2 en vanaf kolom C de datums ("za 7 feb", "vr 31jul"; loopt de volgorde van de maanden terug, dan is het volgende jaar begonnen);
+  vanaf rij 4 staat per persoon de voornaam in kolom A, de achternaam in kolom B en een x onder elke datum waarop die persoon aan de beurt is. Het bestand blijft in de browser; alleen de regels gaan naar de database.
+- **De controle** (de proef van `oud_papier_schema_importeren`, schrijft niets): per datum wie wordt ingedeeld, welke namen geen lid zijn (die worden een externe helper, één keer per naam), en wat wordt overgeslagen
+  (een dag die al is geweest, iemand die al bij die dag staat, een naam die twee keer voor dezelfde dag staat). Een regel met een fout houdt alles tegen.
+- **Indelen:** een dag zonder oud-papieractiviteit wordt aangemaakt als concept, met de gegevens van het voorbeeld (zoals de nachtelijke taak; de dag komt ook in `oud_papier_aangemaakt`, zodat de taak hem niet nog eens maakt).
+  De rol is **oud papier ophalen**: een lege plek van die rol wordt gevuld, anders komt er een plek bij. Namen zoeken gaat op voor- en achternaam, zonder te letten op hoofdletters en spaties; een lid gaat voor een externe helper.
+- **Log:** één regel per activiteit ("N uit het oud papier-schema ingedeeld"); het wijzigingenlog toont ze bij Activiteiten.
+- Migratie `20261207120000_oud_papier_schema.sql`; tests `supabase/tests/database/oud_papier_schema.test.sql`, `src/lib/oudpapierimport.test.ts` en `e2e/bestuur.spec.ts`.

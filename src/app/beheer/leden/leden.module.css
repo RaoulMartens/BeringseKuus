@@ -264,3 +264,12 @@
   flex: none;
   white-space: nowrap;
 }
+
+/* Op een telefoon een groter aanraakdoel voor een actie in een regel (Corrigeren, Opnieuw sturen). */
+@media (max-width: 700px) {
+  .rijactie a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}

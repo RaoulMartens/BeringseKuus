@@ -1,0 +1,201 @@
+// Het oud papier-schema importeren (bestuur, 7-12-2026): het Excel-bestand lezen en de uitkomst van de controle in woorden. Het bestand is een rooster: rij 2 heeft het jaar in kolom A en
+// vanaf kolom C de datums ("za 7 feb", "vr 31jul"); vanaf rij 4 staat per persoon de voornaam in kolom A, de achternaam in kolom B en een x onder de datum waarop die persoon aan de beurt is.
+// Zuivere logica zonder database; de regels (naam zoeken, externe helper, activiteit aanmaken) staan in de database (migratie 20261207120000, oud_papier_schema_importeren).
+
+import type { Cel } from '@/lib/xlsx';
+
+export const MAX_SCHEMAREGELS = 500;
+
+export interface SchemaRegel {
+  /** Het rijnummer in het bestand, zodat een regel te vinden is. */
+  regel: number;
+  /** ISO-datum, "2026-12-05". */
+  datum: string;
+  voornaam: string;
+  achternaam: string;
+}
+
+export interface SchemaFout {
+  code: 'geen_datums' | 'geen_regels' | 'te_veel_regels';
+}
+
+const MAANDEN: Record<string, number> = {
+  jan: 1,
+  januari: 1,
+  feb: 2,
+  febr: 2,
+  februari: 2,
+  mrt: 3,
+  maart: 3,
+  apr: 4,
+  april: 4,
+  mei: 5,
+  jun: 6,
+  juni: 6,
+  jul: 7,
+  juli: 7,
+  aug: 8,
+  augustus: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  okt: 10,
+  oktober: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+function tekst(cel: Cel | undefined): string {
+  if (cel === null || cel === undefined) return '';
+  return String(cel).replace(/\s+/g, ' ').trim();
+}
+
+function tweecijferig(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+/**
+ * Een kop als "za 7 feb", "vr 31jul" of "za 4 apr " als dag en maand; het jaar zit er niet in. null als het geen datum is. Een weekdag ervoor mag, een punt achter de maand ook.
+ */
+export function leesKop(cel: Cel | undefined): { dag: number; maand: number } | null {
+  const m = /(\d{1,2})\s*([a-z]+)\.?\s*$/i.exec(tekst(cel).toLowerCase());
+  if (!m) return null;
+  const dag = Number.parseInt(m[1] ?? '', 10);
+  const maand = MAANDEN[m[2] ?? ''];
+  if (!maand || dag < 1 || dag > 31) return null;
+  return { dag, maand };
+}
+
+/**
+ * De regels uit het eerste tabblad dat je geeft. Het jaar staat in A2 (bij een tabblad zonder jaar het jaar van `nu`); loopt de volgorde van de maanden terug (december, daarna januari),
+ * dan is het volgende jaar begonnen. Een persoon met een x onder een datum geeft één regel. Lege rijen, rijen zonder naam en kolommen zonder datum tellen niet mee.
+ */
+export function leesSchema(
+  rijen: Cel[][],
+  nu: Date,
+): { regels: SchemaRegel[]; datums: string[] } | SchemaFout {
+  const kop = rijen[1] ?? [];
+  const jaarCel = Number.parseInt(tekst(kop[0]), 10);
+  let jaar = Number.isFinite(jaarCel) && jaarCel > 2000 && jaarCel < 2100 ? jaarCel : nu.getFullYear();
+
+  const kolommen = new Map<number, string>();
+  let vorigeMaand = 0;
+  kop.forEach((cel, i) => {
+    if (i < 2) return;
+    const d = leesKop(cel);
+    if (!d) return;
+    if (d.maand < vorigeMaand) jaar += 1;
+    vorigeMaand = d.maand;
+    kolommen.set(i, `${jaar}-${tweecijferig(d.maand)}-${tweecijferig(d.dag)}`);
+  });
+  if (kolommen.size === 0) return { code: 'geen_datums' };
+
+  const regels: SchemaRegel[] = [];
+  rijen.slice(3).forEach((rij, i) => {
+    const voornaam = tekst(rij[0]);
+    const achternaam = tekst(rij[1]);
+    if (voornaam === '' && achternaam === '') return;
+    for (const [kolom, datum] of kolommen) {
+      if (tekst(rij[kolom]).toLowerCase() === 'x') regels.push({ regel: i + 4, datum, voornaam, achternaam });
+    }
+  });
+  if (regels.length === 0) return { code: 'geen_regels' };
+  if (regels.length > MAX_SCHEMAREGELS) return { code: 'te_veel_regels' };
+  return { regels, datums: [...new Set(kolommen.values())] };
+}
+
+export function isSchemaFout(u: { regels: SchemaRegel[] } | SchemaFout): u is SchemaFout {
+  return 'code' in u;
+}
+
+export function vertaalSchemafout(fout: SchemaFout): string {
+  switch (fout.code) {
+    case 'geen_datums':
+      return 'Ik vind geen datums in de tweede rij. De datums staan vanaf kolom C, bijvoorbeeld “za 7 feb”, met het jaar in cel A2. Is het het goede tabblad? Het laatste tabblad wordt gelezen.';
+    case 'geen_regels':
+      return 'Ik vind geen namen met een x onder een datum. De voornaam staat in kolom A, de achternaam in kolom B, vanaf rij 4.';
+    case 'te_veel_regels':
+      return `Er staan meer dan ${MAX_SCHEMAREGELS} regels in dit bestand. Splits het in twee bestanden.`;
+  }
+}
+
+// ===== De uitkomst van de controle =====
+
+export type SchemaStatus = 'toevoegen' | 'nieuwe_helper' | 'al_ingedeeld' | 'dubbel' | 'verleden' | 'fout';
+
+export interface SchemaUitkomst {
+  regel: number;
+  status: SchemaStatus;
+  datum: string | null;
+  voornaam: string;
+  achternaam: string;
+}
+
+export interface SchemaControle {
+  regels: SchemaUitkomst[];
+  toevoegen: number;
+  nieuweHelpers: string[];
+  overgeslagen: number;
+  fouten: number;
+}
+
+const STATUSSEN: readonly string[] = [
+  'toevoegen',
+  'nieuwe_helper',
+  'al_ingedeeld',
+  'dubbel',
+  'verleden',
+  'fout',
+];
+
+/** Leest het antwoord van oud_papier_schema_importeren; null als het niet de verwachte vorm heeft. */
+export function leesSchemaControle(json: unknown): SchemaControle | null {
+  if (typeof json !== 'object' || json === null || !('regels' in json) || !Array.isArray(json.regels))
+    return null;
+  const regels: SchemaUitkomst[] = [];
+  for (const r of json.regels as unknown[]) {
+    if (typeof r !== 'object' || r === null) return null;
+    const x = r as Record<string, unknown>;
+    if (typeof x.regel !== 'number' || typeof x.status !== 'string' || !STATUSSEN.includes(x.status))
+      return null;
+    regels.push({
+      regel: x.regel,
+      status: x.status as SchemaStatus,
+      datum: typeof x.datum === 'string' ? x.datum : null,
+      voornaam: typeof x.voornaam === 'string' ? x.voornaam : '',
+      achternaam: typeof x.achternaam === 'string' ? x.achternaam : '',
+    });
+  }
+  const naam = (r: SchemaUitkomst) => `${r.voornaam} ${r.achternaam}`.trim();
+  return {
+    regels,
+    toevoegen: regels.filter((r) => r.status === 'toevoegen' || r.status === 'nieuwe_helper').length,
+    nieuweHelpers: [...new Set(regels.filter((r) => r.status === 'nieuwe_helper').map(naam))],
+    overgeslagen: regels.filter(
+      (r) => r.status !== 'toevoegen' && r.status !== 'nieuwe_helper' && r.status !== 'fout',
+    ).length,
+    fouten: regels.filter((r) => r.status === 'fout').length,
+  };
+}
+
+export const STATUS_TEKST: Record<SchemaStatus, string> = {
+  toevoegen: 'wordt ingedeeld',
+  nieuwe_helper: 'is geen lid: wordt een externe helper',
+  al_ingedeeld: 'staat al bij die dag',
+  dubbel: 'staat twee keer in het bestand',
+  verleden: 'die dag is al geweest',
+  fout: 'klopt niet (datum of naam ontbreekt)',
+};
+
+/** "za 5 december", voor een ISO-datum. */
+export function schemaDatumTekst(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return new Intl.DateTimeFormat('nl-NL', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(d);
+}

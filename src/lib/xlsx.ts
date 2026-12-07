@@ -201,9 +201,10 @@ function celWaarde(attributen: string, inhoud: string, gedeeld: string[]): Cel {
   return Number.isFinite(getal) ? getal : null;
 }
 
-/** Het pad van het eerste tabblad, in de volgorde van het werkboek (niet op bestandsnaam). */
-function eersteTabblad(werkboek: string, relaties: string | null): string {
-  const eerste = /<sheet\b[^>]*>/.exec(werkboek)?.[0];
+/** Het pad van het eerste of het laatste tabblad, in de volgorde van het werkboek (niet op bestandsnaam). */
+function kiesTabblad(werkboek: string, relaties: string | null, welke: 'eerste' | 'laatste'): string {
+  const bladen = [...werkboek.matchAll(/<sheet\b[^>]*>/g)].map((m) => m[0]);
+  const eerste = welke === 'laatste' ? bladen[bladen.length - 1] : bladen[0];
   if (!eerste) throw new XlsxFout('leeg');
   const id = attribuut(eerste, 'r:id');
   if (id && relaties) {
@@ -218,10 +219,13 @@ function eersteTabblad(werkboek: string, relaties: string | null): string {
 }
 
 /**
- * De cellen van het eerste tabblad. De uitkomst is een lijst rijen (rij 1 van Excel is index 0), elke rij een lijst cellen per
+ * De cellen van het eerste tabblad (of het laatste, met `blad: 'laatste'`: een rooster dat elk jaar een tabblad erbij krijgt). De uitkomst is een lijst rijen (rij 1 van Excel is index 0), elke rij een lijst cellen per
  * kolom (kolom A is index 0); een cel die niet is ingevuld is null. Gooit een XlsxFout als het geen bruikbaar bestand is.
  */
-export async function leesXlsx(bytes: Uint8Array): Promise<Cel[][]> {
+export async function leesXlsx(
+  bytes: Uint8Array,
+  opties: { blad?: 'eerste' | 'laatste' } = {},
+): Promise<Cel[][]> {
   if (bytes.length > MAX_BESTAND) throw new XlsxFout('te_groot');
   const onderdelen = leesOnderdelen(bytes);
   if ([...onderdelen.keys()].some((naam) => /vbaProject\.bin$/i.test(naam))) throw new XlsxFout('macro');
@@ -237,7 +241,7 @@ export async function leesXlsx(bytes: Uint8Array): Promise<Cel[][]> {
 
   const werkboek = await tekst('xl/workbook.xml');
   if (werkboek === null) throw new XlsxFout('geen_xlsx');
-  const pad = eersteTabblad(werkboek, await tekst('xl/_rels/workbook.xml.rels'));
+  const pad = kiesTabblad(werkboek, await tekst('xl/_rels/workbook.xml.rels'), opties.blad ?? 'eerste');
   const blad = await tekst(pad);
   if (blad === null) throw new XlsxFout('leeg');
   const gedeeld = gedeeldeTekst((await tekst('xl/sharedStrings.xml')) ?? '');

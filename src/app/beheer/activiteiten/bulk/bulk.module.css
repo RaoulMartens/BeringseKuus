@@ -249,3 +249,26 @@
   color: var(--neutraal-tekst);
   font-size: 1.25rem;
 }
+
+/* Het oud papier-schema: de namen per dag als een rustige lijst, en een korte uitleg onder de bestandskeuze. */
+.bestandshulp {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--neutraal-tekst-zacht);
+}
+
+.schemanamen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+.schemahulp {
+  color: var(--neutraal-tekst-zacht);
+}

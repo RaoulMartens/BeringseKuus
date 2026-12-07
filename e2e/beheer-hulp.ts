@@ -47,6 +47,7 @@ export function ruimActiviteitenOp(naamPatroon: string): void {
     delete from public.activiteit_groep where activiteit_id in (select id from public.activiteiten where naam like '${naamPatroon}');
     delete from public.rol_slots where activiteit_id in (select id from public.activiteiten where naam like '${naamPatroon}');
     delete from public.afmeldingen where activiteit_id in (select id from public.activiteiten where naam like '${naamPatroon}');
+    delete from public.aanwezigheid where activiteit_id in (select id from public.activiteiten where naam like '${naamPatroon}');
     delete from public.activiteiten where naam like '${naamPatroon}';
     commit;
   `);
@@ -80,6 +81,7 @@ export function maakTestlid(
 export function ruimTestledenOp(kenmerk: string): void {
   psql(`
     delete from public.afmeldingen where lid_id in (select id from public.leden where achternaam = '${kenmerk}');
+    delete from public.aanwezigheid where lid_id in (select id from public.leden where achternaam = '${kenmerk}');
     delete from public.lid_groep where lid_id in (select id from public.leden where achternaam = '${kenmerk}');
     delete from public.leden_prive where lid_id in (select id from public.leden where achternaam = '${kenmerk}');
     delete from public.leden where achternaam = '${kenmerk}';
