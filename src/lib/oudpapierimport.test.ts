@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   isSchemaFout,
+  leesAanvullen,
   leesKop,
   leesSchema,
   leesSchemaControle,
@@ -95,5 +96,28 @@ describe('de uitkomst van de controle', () => {
 
   it('schrijft een datum in woorden', () => {
     expect(schemaDatumTekst('2026-12-05')).toBe('za 5 december');
+  });
+});
+
+describe('leesAanvullen', () => {
+  it('leest het voorstel van de database', () => {
+    expect(
+      leesAanvullen({
+        proef: true,
+        aantal: 1,
+        zonder_lid: 2,
+        regels: [{ datum: '2027-01-02', activiteit_id: 'a1', naam: 'Anouk Vermeulen' }],
+      }),
+    ).toEqual({
+      aantal: 1,
+      zonderLid: 2,
+      regels: [{ datum: '2027-01-02', activiteitId: 'a1', naam: 'Anouk Vermeulen' }],
+    });
+  });
+
+  it('geeft null bij een antwoord dat niet klopt', () => {
+    expect(leesAanvullen(null)).toBeNull();
+    expect(leesAanvullen({ aantal: 1, zonder_lid: 0, regels: [{ datum: 1 }] })).toBeNull();
+    expect(leesAanvullen({ aantal: 'een', zonder_lid: 0, regels: [] })).toBeNull();
   });
 });

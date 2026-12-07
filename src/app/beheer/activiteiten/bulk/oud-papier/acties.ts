@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
 import { eisBeheer } from '@/lib/beheer';
-import { leesSchemaControle, type SchemaControle } from '@/lib/oudpapierimport';
+import { leesAanvullen, leesSchemaControle, type SchemaControle } from '@/lib/oudpapierimport';
 import type { Json } from '@/lib/supabase/database.types';
 import { maakSupabase } from '@/lib/supabase/server';
 
@@ -81,4 +81,19 @@ export async function deelSchemaIn(_vorige: SchemaStaat, formulier: FormData): P
   }
   const controle = leesSchemaControle(data);
   redirect(`/beheer?schemaingedeeld=${Math.max(controle?.toevoegen ?? 0, 0)}`);
+}
+
+const AANVULLEN = '/beheer/activiteiten/bulk/oud-papier/aanvullen';
+
+/** De knop "Aanvullen": de lege plekken van de komende oud-papierconcepten vullen, op basis van wie het minst aan de beurt is geweest. */
+export async function vulPlekkenAan(): Promise<void> {
+  await eisBeheer();
+  const { data, error } = await (await maakSupabase()).rpc('oud_papier_aanvullen', { p_proef: false });
+  if (error) {
+    console.error(`oud papier niet aangevuld: ${error.code ?? error.message}`);
+    if (error.code === 'BK001' && error.message === 'geen_admin') redirect('/beheer');
+    redirect(`${AANVULLEN}?mislukt=1`);
+  }
+  const uitkomst = leesAanvullen(data);
+  redirect(`/beheer?aangevuld=${Math.min(Math.max(uitkomst?.aantal ?? 0, 1), 500)}`);
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { Kaart } from '@/components/kaart/kaart';
+import { Knop } from '@/components/knop/knop';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { eisBeheer } from '@/lib/beheer';
 
@@ -20,6 +22,15 @@ export default async function OudPapierSchema() {
       terug={{ href: '/beheer/activiteiten/bulk', tekst: 'Terug naar meerdere aanmaken' }}
     >
       <Oudpapierimport />
+      <Kaart titel="Staan er nog dagen zonder namen?" label>
+        <p>
+          Dagen die niet in het rooster staan, blijven leeg. Je kunt ze laten aanvullen met wie het minst aan
+          de beurt is geweest.
+        </p>
+        <Knop href="/beheer/activiteiten/bulk/oud-papier/aanvullen" soort="secundair">
+          Lege plekken aanvullen
+        </Knop>
+      </Kaart>
     </Schermkader>
   );
 }

@@ -173,6 +173,7 @@ export default async function Beheer({
     reekswijzigd?: string | string[];
     reekspubliceerd?: string | string[];
     schemaingedeeld?: string | string[];
+    aangevuld?: string | string[];
     /** Voor de browsertests: het beginjaar van een ander seizoen voor "Wie is aan de beurt?"; staat niet in het scherm. */
     seizoen?: string | string[];
   }>;
@@ -190,6 +191,8 @@ export default async function Beheer({
   const reekswijzigd = z.coerce.number().int().min(1).max(50).safeParse(parameters.reekswijzigd);
   // Na het importeren van het oud papier-schema: het aantal indelingen.
   const schemaingedeeld = z.coerce.number().int().min(1).max(500).safeParse(parameters.schemaingedeeld);
+  // Na het aanvullen van lege oud-papierplekken: het aantal plekken.
+  const aangevuld = z.coerce.number().int().min(1).max(500).safeParse(parameters.aangevuld);
   const reekspubliceerd = z.coerce.number().int().min(1).max(50).safeParse(parameters.reekspubliceerd);
   const supabase = await maakSupabase();
   const teBevestigen = aantalTeBevestigen(await leesBeheerderslijst(supabase));
@@ -318,6 +321,15 @@ export default async function Beheer({
             papier-schema.
           </strong>{' '}
           Dagen zonder activiteit zijn aangemaakt als concept; leden zien niets tot je publiceert.
+        </Melding>
+      )}
+      {aangevuld.success && (
+        <Melding soort="succes">
+          <strong>
+            {aangevuld.data === 1 ? '1 plek aangevuld' : `${aangevuld.data} plekken aangevuld`} bij oud
+            papier.
+          </strong>{' '}
+          Het zijn nog concepten; leden zien niets tot je publiceert.
         </Melding>
       )}
       {aangemaakt.success && (

@@ -4,9 +4,11 @@ import {
   leesAanwezigheid,
   momentenVoor,
   persoonNaam,
+  samenvatting,
   telAangevinkt,
   telTekst,
   vertaalAanwezigheidsfout,
+  type Persoon,
 } from './aanwezigheid';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -82,5 +84,30 @@ describe('leesAanwezigheid', () => {
   it('zegt de foutcodes in woorden', () => {
     expect(vertaalAanwezigheidsfout('geen_admin')).toContain('Log opnieuw in');
     expect(vertaalAanwezigheidsfout('x')).toContain('niet gelukt');
+  });
+});
+
+describe('samenvatting', () => {
+  const persoon = (lidId: string, heen: boolean, terug: boolean): Persoon => ({
+    lidId,
+    voornaam: 'A',
+    achternaam: 'B',
+    extern: false,
+    rol: '',
+    aangevinkt: { heen, terug, aanwezig: false },
+  });
+
+  it('telt per moment hoeveel er zijn aangevinkt van iedereen die komt', () => {
+    const lijst = [persoon('1', true, false), persoon('2', true, true), persoon('3', false, false)];
+    expect(samenvatting(lijst, ['heen', 'terug'])).toEqual([
+      { moment: 'heen', label: 'Heen', aangevinkt: 2, totaal: 3 },
+      { moment: 'terug', label: 'Terug', aangevinkt: 1, totaal: 3 },
+    ]);
+  });
+
+  it('geeft zonder bus één regel', () => {
+    expect(samenvatting([persoon('1', false, false)], ['aanwezig'])).toEqual([
+      { moment: 'aanwezig', label: 'Aanwezig', aangevinkt: 0, totaal: 1 },
+    ]);
   });
 });
