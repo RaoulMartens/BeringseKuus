@@ -1,7 +1,7 @@
 // Wat het verdelingsoverzicht en de keuzelijsten van het formulier lezen (UC-012): de actieve leden en hun plekken bij de activiteiten van
 // een seizoen. Alles via de rechten van de database: alleen een beheerder met een code leest alle plekken en leden. Aan de serverkant.
 
-import type { Dienst, VerdelingLid } from '@/lib/verdeling';
+import { WERKDIENSTEN, type Dienst, type VerdelingLid } from '@/lib/verdeling';
 import type { maakSupabase } from '@/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof maakSupabase>>;
@@ -31,7 +31,7 @@ export async function leesVerdelingsleden(supabase: Supabase): Promise<Verdeling
 }
 
 /**
- * De bezette plekken bij concepten en gepubliceerde activiteiten van het seizoen, zonder de bak (geen dienst, R23). Een
+ * De bezette werkplekken (WERKDIENSTEN) bij concepten en gepubliceerde activiteiten van het seizoen, dus niet de eindverantwoordelijke, BOB, bak en eten verzorgen. Een
  * geannuleerde activiteit telt niet mee (BG 5.4).
  */
 export async function leesDiensten(supabase: Supabase, seizoen: number): Promise<Dienst[]> {
@@ -39,7 +39,7 @@ export async function leesDiensten(supabase: Supabase, seizoen: number): Promise
     .from('rol_slots')
     .select('bezetter_id, activiteiten!inner(seizoen, status)')
     .not('bezetter_id', 'is', null)
-    .neq('rol_type', 'bak')
+    .in('rol_type', [...WERKDIENSTEN])
     .eq('activiteiten.seizoen', seizoen)
     .in('activiteiten.status', ['concept', 'gepubliceerd'])
     .limit(5000);

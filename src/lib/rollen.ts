@@ -41,6 +41,27 @@ const VAST: Record<string, Woorden> = {
     plekken: 'bonnenkassa-plekken',
   },
   werker: { label: 'Werker', een: 'werker', meer: 'werkers', plek: 'werker-plek', plekken: 'werker-plekken' },
+  opruimer: {
+    label: 'Opruimer',
+    een: 'opruimer',
+    meer: 'opruimers',
+    plek: 'opruimer-plek',
+    plekken: 'opruimer-plekken',
+  },
+  oud_papier_ophalen: {
+    label: 'Oud papier ophalen',
+    een: 'plek voor oud papier ophalen',
+    meer: 'plekken voor oud papier ophalen',
+    plek: 'plek voor oud papier ophalen',
+    plekken: 'plekken voor oud papier ophalen',
+  },
+  eten_verzorgen: {
+    label: 'Eten verzorgen',
+    een: 'plek voor eten verzorgen',
+    meer: 'plekken voor eten verzorgen',
+    plek: 'plek voor eten verzorgen',
+    plekken: 'plekken voor eten verzorgen',
+  },
   drankhaler: {
     label: 'Drankhaler',
     een: 'drankhaler',
