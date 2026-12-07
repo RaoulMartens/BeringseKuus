@@ -146,7 +146,9 @@ test('een gepubliceerde activiteit zonder eindtijd kan niet worden opgeslagen', 
   expect(psql(`select eindtijd from public.activiteiten where id = '${id}';`).trim()).toBe('23:00:00');
 });
 
-test('een activiteit die al geweest is, laat zich niet meer wijzigen', async ({ page }) => {
+test('een activiteit die al geweest is: alleen de indeling is nog te wijzigen, de velden niet', async ({
+  page,
+}) => {
   aangemaakt.push(await logInAlsBeheerder(page));
   const ger = maakTestlid(`Ger${reeks + 1}`, kenmerk, { telefoon: '06 12 34 56 78' });
   const anna = maakTestlid(`Anna${reeks + 1}`, kenmerk);
@@ -154,12 +156,13 @@ test('een activiteit die al geweest is, laat zich niet meer wijzigen', async ({ 
   const id = maakGepubliceerd(naam, '2020-01-15', ger.id, anna.id);
 
   await page.goto(`/beheer/activiteiten/${id}`);
-  await page.getByLabel('Locatie *').fill('Te laat');
-  await opslaan(page).click();
-
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'Deze activiteit staat niet meer open voor wijzigingen.' }),
-  ).toBeVisible();
+  await expect(page.getByText('Deze activiteit is geweest.')).toBeVisible();
+  // Geen velden meer, wel de rolbezetting en de knop voor de indeling.
+  await expect(page.getByLabel('Locatie *')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Rolbezetting' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Indeling opslaan' })).toBeVisible();
+  await page.getByRole('button', { name: 'Indeling opslaan' }).click();
+  await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   expect(psql(`select locatie from public.activiteiten where id = '${id}';`).trim()).toBe('Oude zaal');
 });
 
