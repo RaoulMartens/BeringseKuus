@@ -515,11 +515,14 @@ export function nogNodigOmTePubliceren(a: {
   locatie: string | null;
   heeftEindverantwoordelijke: boolean;
   eindverantwoordelijkeHeeftTelefoon: boolean;
+  /** Oud papier heeft geen eindtijd en geen eindverantwoordelijke nodig (bestuur, 7-12-2026). */
+  oudPapier?: boolean;
 }): string[] {
   const lijst: string[] = [];
   if (!a.starttijd) lijst.push('Starttijd');
-  if (!a.eindtijd) lijst.push('Eindtijd');
+  if (!a.eindtijd && !a.oudPapier) lijst.push('Eindtijd');
   if (!a.locatie) lijst.push('Locatie');
+  if (a.oudPapier) return lijst;
   if (!a.heeftEindverantwoordelijke) lijst.push('Eindverantwoordelijke');
   else if (!a.eindverantwoordelijkeHeeftTelefoon) lijst.push('Telefoonnummer van de eindverantwoordelijke');
   return lijst;

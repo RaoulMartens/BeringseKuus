@@ -57,6 +57,8 @@ interface Eigenschappen {
   raadsleden: string[];
   /** De activiteit is al gepubliceerd: leden zien elke wijziging direct (en krijgen er een mail van, behalve bij de notitie). */
   gepubliceerd?: boolean;
+  /** Oud papier: de eindtijd en de eindverantwoordelijke zijn niet verplicht. */
+  oudPapier?: boolean;
 }
 
 const START: FormulierStaat = { fouten: {}, melding: null, waarden: null, kenmerk: 'start', bak: null };
@@ -79,6 +81,7 @@ export function Activiteitformulier({
   bak,
   raadsleden,
   gepubliceerd = false,
+  oudPapier = false,
 }: Eigenschappen) {
   const [staat, actie] = useActionState<FormulierStaat, FormData>(slaActiviteitOp, START);
   const formulier = useRef<HTMLFormElement>(null);
@@ -169,7 +172,7 @@ export function Activiteitformulier({
             <Veld
               id="eindtijd"
               name="eindtijd"
-              label="Eindtijd *"
+              label={oudPapier ? 'Eindtijd' : 'Eindtijd *'}
               type="time"
               icoon="klok"
               defaultValue={waarde('eindtijd')}
@@ -250,6 +253,7 @@ export function Activiteitformulier({
           afgemeld={afgemeld}
           eindverantwoordelijke={eindverantwoordelijke}
           gepubliceerd={gepubliceerd}
+          oudPapier={oudPapier}
           fout={fouten.plekken}
         />
       </Kaart>

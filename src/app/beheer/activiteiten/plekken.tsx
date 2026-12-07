@@ -74,6 +74,8 @@ interface Eigenschappen {
   fout?: string;
   /** De activiteit is gepubliceerd: de eindverantwoordelijke is vast en kan alleen rechtstreeks worden vervangen (R21). */
   gepubliceerd?: boolean;
+  /** Oud papier: de eindverantwoordelijke is niet verplicht. */
+  oudPapier?: boolean;
 }
 
 interface NieuwePlek {
@@ -229,6 +231,7 @@ export function Plekken({
   beginKeuzes,
   fout,
   gepubliceerd = false,
+  oudPapier = false,
 }: Eigenschappen) {
   const [weggehaald, zetWeggehaald] = useState<string[]>(beginWeggehaald);
   const [nieuw, zetNieuw] = useState<NieuwePlek[]>(() => leesNieuwePlekken(beginToegevoegd));
@@ -439,7 +442,7 @@ export function Plekken({
       <section aria-labelledby="rol-eindverantwoordelijke" className={stijl.rol}>
         <h3 id="rol-eindverantwoordelijke" className={stijl.rolkop}>
           <Icoon naam="rol-eindverantwoordelijke" />
-          Eindverantwoordelijke *
+          {oudPapier ? 'Eindverantwoordelijke' : 'Eindverantwoordelijke *'}
         </h3>
         <div className={stijl.lijst}>
           <div className={stijl.plek}>

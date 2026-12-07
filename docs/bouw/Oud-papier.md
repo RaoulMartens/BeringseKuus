@@ -61,3 +61,7 @@ Wat na het rooster nog leeg is (dagen die niet in het bestand staan), kan het sy
 - **Proef:** de proef doet dezelfde stappen en draait ze terug, zodat het voorstel precies klopt met wat "Aanvullen" doet (migratie `20261207140000_oud_papier_kaal_aanvullen.sql`).
 - **Volgorde:** eerst het rooster importeren, dan aanvullen; zo staat wie in het rooster zit er al, en telt dat mee voor wie het minst aan de beurt is.
 - Migratie `20261207130000_oud_papier_aanvullen.sql` (`oud_papier_aanvullen(p_proef)`); tests `supabase/tests/database/oud_papier_aanvullen.test.sql`; één logregel per activiteit ("N plekken automatisch aangevuld").
+
+## Publiceren zonder eindtijd en eindverantwoordelijke (7-12-2026)
+
+Oud papier heeft geen eindtijd en geen eindverantwoordelijke nodig om te publiceren: een starttijd en een locatie volstaan. Voor alle andere activiteiten blijft R21 gelden. Het staat in migratie `20261207160000_oud_papier_zonder_einde.sql`: de controle in de tabel (`publiceren_vereist_tijden_en_locatie`), `activiteit_opslaan` en `beheeroverzicht` (geen taak "eindtijd" of "eindverantwoordelijke" bij oud papier). Het formulier toont dan geen sterretje bij die velden en het statuspaneel noemt ze niet.
