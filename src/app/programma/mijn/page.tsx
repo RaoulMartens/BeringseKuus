@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { Datumblok } from '@/components/datumblok/datumblok';
 import { Kaart } from '@/components/kaart/kaart';
+import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Seizoenslijn } from '@/components/seizoenslijn/seizoenslijn';
@@ -51,7 +52,19 @@ export default async function MijnDiensten() {
     <Schermkader
       actief="mijndiensten"
       titel="Mijn diensten"
-      zijkolom={seizoenslijn.length > 0 ? <Seizoenslijn stops={seizoenslijn} /> : undefined}
+      zijkolom={
+        <>
+          {seizoenslijn.length > 0 && <Seizoenslijn stops={seizoenslijn} />}
+          <Kaart titel="In je agenda" label>
+            <p className={stijl.leeg}>
+              Alle activiteiten of alleen je diensten in de agenda van je telefoon.
+            </p>
+            <Knop href="/agenda" soort="secundair" icoon="kalender">
+              Zet in je agenda
+            </Knop>
+          </Kaart>
+        </>
+      }
     >
       {diensten.komend.length === 0 ? (
         <Kaart titel="Komende diensten" label>
