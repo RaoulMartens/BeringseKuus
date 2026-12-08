@@ -39,7 +39,7 @@ export function Overnemenformulier({
       )}
       <Melding soort="let-op">
         {gepubliceerd
-          ? `${voornaam} krijgt een mail dat je de dienst hebt overgenomen. Het lid wordt niet gevraagd.`
+          ? `${voornaam} krijgt een mail dat je de dienst hebt overgenomen en staat daarna op afgemeld voor deze activiteit. ${voornaam} wordt niet gevraagd.`
           : `Deze activiteit is nog een concept: ${voornaam} krijgt er geen mail van. Zeg het zelf.`}
       </Melding>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>

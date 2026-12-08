@@ -4,7 +4,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(20);
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -83,13 +83,13 @@ insert into public.rol_slots (activiteit_id, rol_type, bezetter_id, volgorde) va
 -- ===== 1. Wie het mag =====
 select pg_temp.als('t_lid', 'aal2');
 set local role authenticated;
-select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e1', current_setting('test.lid')::uuid, 'werker') $$), 'geen_admin',
-  'een gewoon lid neemt niets over');
+select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e1', current_setting('test.lid')::uuid, 'werker') $$), 'zelf',
+  'ook een gewoon lid neemt zijn eigen dienst niet over');
 reset role;
 select pg_temp.als('t_beheer', 'aal1');
 set local role authenticated;
-select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e1', current_setting('test.lid')::uuid, 'werker') $$), 'geen_admin',
-  'een beheerder zonder recente code ook niet');
+select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e1', current_setting('test.ander')::uuid, 'eindverantwoordelijke') $$), 'rol_niet_overneembaar',
+  'een beheerder zonder recente code neemt de eindverantwoordelijke ook niet over');
 reset role;
 
 -- ===== 2. Wat niet kan =====
@@ -125,6 +125,38 @@ select is((select bezetter_id from public.rol_slots where activiteit_id = '00000
 select is((select count(*)::int from public.rol_slots where activiteit_id = '00000000-0000-4000-8000-0000000000e1' and rol_type = 'werker'), 1, 'er is geen plek bijgekomen of weggegaan');
 select is((select count(*)::int from public.wijzigingen_log where actie = 'dienst_overgenomen' and omschrijving like '%T Overname (01-05-2099)'), 1, 'één logregel met namen');
 select is((select count(*)::int from public.wijzigingen_log where actie = 'dienst_overgenomen' and door_lid_id = current_setting('test.beheerder')::uuid), 1, 'door de beheerder');
+
+-- ===== 4. Een gewoon lid neemt een dienst over (7-12-2026) =====
+insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, status) values
+  ('00000000-0000-4000-8000-0000000000e4', 'T Overname lid', date '2099-05-03', '19:00', '23:00', 'T Zaal', 'gepubliceerd');
+insert into public.activiteiten (id, naam, datum, status) values
+  ('00000000-0000-4000-8000-0000000000e5', 'T Overname concept', date '2099-05-04', 'concept');
+update public.rol_slots set bezetter_id = current_setting('test.beheerder')::uuid
+ where activiteit_id = '00000000-0000-4000-8000-0000000000e4' and rol_type = 'bob';
+insert into public.rol_slots (activiteit_id, rol_type, bezetter_id, volgorde) values
+  ('00000000-0000-4000-8000-0000000000e4', 'werker', current_setting('test.lid')::uuid, 9),
+  ('00000000-0000-4000-8000-0000000000e5', 'werker', current_setting('test.lid')::uuid, 9);
+
+select pg_temp.als('t_ander');
+set local role authenticated;
+select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e4', current_setting('test.beheerder')::uuid, 'bob') $$), 'rol_niet_overneembaar',
+  'een gewoon lid neemt de BOB niet over');
+select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e5', current_setting('test.lid')::uuid, 'werker') $$), 'geen_bezetter',
+  'een concept bestaat niet voor een gewoon lid');
+select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e4', current_setting('test.lid')::uuid, 'werker') $$), 'geen fout',
+  'een gewoon lid neemt een werker-dienst over');
+reset role;
+select is((select bezetter_id from public.rol_slots where activiteit_id = '00000000-0000-4000-8000-0000000000e4' and rol_type = 'werker'),
+  current_setting('test.ander')::uuid, 'de plek staat nu op het lid dat overnam');
+select is((select count(*)::int from public.afmeldingen where activiteit_id = '00000000-0000-4000-8000-0000000000e4'
+  and lid_id = current_setting('test.lid')::uuid and door_overname), 1, 'wie de dienst had staat op afgemeld, als afmelding door overname');
+
+-- Wie zelf is afgemeld, neemt niets over.
+select pg_temp.als('t_lid');
+set local role authenticated;
+select is(public.t_rz($$ select public.dienst_overnemen('00000000-0000-4000-8000-0000000000e4', current_setting('test.ander')::uuid, 'werker') $$), 'zelf_afgemeld',
+  'wie zelf is afgemeld, neemt niets over');
+reset role;
 
 select * from finish();
 rollback;

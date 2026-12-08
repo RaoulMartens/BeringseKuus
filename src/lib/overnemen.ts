@@ -1,7 +1,7 @@
 // Een dienst overnemen (bestuur): de adressen en de foutcodes van dienst_overnemen in woorden. De regels zelf staan in de database
 // (migratie 20261127140000); dit is de vertaling naar woorden en de route naar de bevestigingspagina.
 
-/** De bevestigingspagina: de dienst van dit lid bij deze activiteit. */
+/** De bevestigingspagina: de dienst van dit lid bij deze activiteit. Een lid (iemand is ziek) en het bestuur kunnen een dienst overnemen. */
 export function overnemenHref(activiteitId: string, lidId: string): string {
   return `/programma/${activiteitId}/overnemen/${lidId}`;
 }
@@ -9,10 +9,8 @@ export function overnemenHref(activiteitId: string, lidId: string): string {
 /** De foutcode van de database in woorden voor de beheerder. */
 export function vertaalOvernemenfout(code: string, reden?: string): string {
   switch (code) {
-    case 'geen_admin':
-      return 'Je mag dit niet meer. Log opnieuw in met je code.';
     case 'geen_lid':
-      return 'Alleen een bestuurslid dat zelf lid is kan een dienst overnemen. Met een beheeraccount (zonder diensten) kan het niet.';
+      return 'Alleen een lid kan een dienst overnemen. Met een beheeraccount (zonder diensten) kan het niet.';
     case 'zelf':
       return 'Dit is al jouw eigen dienst.';
     case 'geen_bezetter':
@@ -20,7 +18,7 @@ export function vertaalOvernemenfout(code: string, reden?: string): string {
     case 'dienst_gewijzigd':
       return 'De dienst van dit lid is intussen anders ingedeeld. Kijk naar de actuele indeling en probeer het opnieuw.';
     case 'rol_niet_overneembaar':
-      return 'De eindverantwoordelijke en de bak neem je hier niet over. Wijzig dat in de activiteit zelf.';
+      return 'Deze dienst neem je niet zelf over: de eindverantwoordelijke, de BOB en de bak wijzigt alleen het bestuur.';
     case 'dubbelboeking':
       return 'Je hebt bij deze activiteit al een plek. Je kunt hem niet nog een keer krijgen.';
     case 'drankhaler_geen_raadslid':
@@ -40,6 +38,7 @@ export function vertaalOvernemenfout(code: string, reden?: string): string {
 export function overgenomenMelding(rol: string): { vet: string; vervolg: string } {
   return {
     vet: `Je hebt de dienst als ${rol} overgenomen.`,
-    vervolg: 'Het lid dat de dienst had, krijgt hier een mail van. Je staat nu in de rolbezetting.',
+    vervolg:
+      'Het lid dat de dienst had, krijgt hier een mail van en staat nu op afgemeld. Je staat in de rolbezetting.',
   };
 }

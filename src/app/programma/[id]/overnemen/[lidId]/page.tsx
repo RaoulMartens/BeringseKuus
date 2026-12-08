@@ -16,8 +16,8 @@ import { Overnemenformulier } from './overnemenformulier';
 export const metadata: Metadata = { title: 'Dienst overnemen – Ledenplatform' };
 
 /**
- * Een dienst overnemen (bestuur): de bevestigingspagina. Het raakt een ander (die krijgt een mail), dus een eigen pagina met het werkwoord op de knop.
- * Alleen voor een bestuurslid; de database toetst alles opnieuw (dienst_overnemen).
+ * Een dienst overnemen: de bevestigingspagina. Het raakt een ander (die krijgt een mail en staat daarna op afgemeld), dus een eigen pagina met
+ * het werkwoord op de knop. Voor elk lid; de database toetst alles opnieuw (dienst_overnemen).
  */
 export default async function DienstOvernemen({
   params,
@@ -32,7 +32,6 @@ export default async function DienstOvernemen({
   const id = z.uuid().safeParse(p.id);
   const lidId = z.uuid().safeParse(p.lidId);
   if (!id.success || !lidId.success) notFound();
-  if (!gebruiker.isBeheerder) redirect(`/programma/${id.data}`);
 
   const supabase = await maakSupabase();
   const activiteit = await leesActiviteitVoorLid(supabase, id.data);

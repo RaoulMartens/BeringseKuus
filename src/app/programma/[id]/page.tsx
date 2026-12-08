@@ -60,9 +60,12 @@ export default async function ActiviteitVoorLid({
     typeof overgenomen === 'string' && overgenomen !== ''
       ? overgenomenMelding(rolLabel(overgenomen) ?? overgenomen)
       : null;
-  // Het bestuur neemt een dienst over bij een activiteit die nog niet is geweest.
-  const kanOvernemen =
-    gebruiker.isBeheerder && activiteit.status !== 'geannuleerd' && activiteit.eindigtOm > nu.toISOString();
+  // Een dienst overnemen kan bij een activiteit die nog niet is geweest: het bestuur ook bij een concept en elke rol, een gewoon lid
+  // (iemand is ziek) bij een gepubliceerde activiteit, en alleen als hij zelf nog geen plek heeft en niet is afgemeld.
+  const komt = !indeling.afgemeld && !indeling.plekken.some((plek) => plek.lidId === gebruiker.lidId);
+  const kanOvernemen = gebruiker.isBeheerder
+    ? activiteit.status !== 'geannuleerd' && activiteit.eindigtOm > nu.toISOString()
+    : activiteit.status === 'gepubliceerd' && activiteit.eindigtOm > nu.toISOString() && komt;
   const regels = [maakStatusRegel(activiteit, indeling, gebruiker.lidId, gebruiker.isBeheerder, nu)];
 
   return (
@@ -92,6 +95,7 @@ export default async function ActiviteitVoorLid({
         eigenLidId={gebruiker.lidId}
         metNaam={false}
         overnemen={kanOvernemen ? (lidId) => overnemenHref(activiteit.id, lidId) : undefined}
+        overnemenAlleRollen={gebruiker.isBeheerder}
         // op een telefoon staat de status direct onder het kaartje (ontwerp 16-10-2026)
         naKaartje={
           <div className={stijl.alleenMobiel}>
@@ -100,11 +104,13 @@ export default async function ActiviteitVoorLid({
         }
       />
       {/* Een activiteit die al geweest is: het bestuur kan achteraf nog de indeling aanpassen (de aanwezigheid staat hieronder). */}
-      {gebruiker.isBeheerder && activiteit.status === 'gepubliceerd' && !kanOvernemen && (
-        <Knop href={`/beheer/activiteiten/${activiteit.id}`} soort="tekst">
-          Indeling aanpassen
-        </Knop>
-      )}
+      {gebruiker.isBeheerder &&
+        activiteit.status === 'gepubliceerd' &&
+        activiteit.eindigtOm <= nu.toISOString() && (
+          <Knop href={`/beheer/activiteiten/${activiteit.id}`} soort="tekst">
+            Indeling aanpassen
+          </Knop>
+        )}
       {gebruiker.isBeheerder && activiteit.status !== 'geannuleerd' && (
         <Aanwezigheidkaart activiteitId={activiteit.id} vanProgramma />
       )}
