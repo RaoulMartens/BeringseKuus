@@ -2,6 +2,7 @@
 // bevestigingspagina; Annuleren wijzigt niets, Concept verwijderen haalt de activiteit met zijn plekken weg en laat het
 // overzicht de naam noemen. Een activiteit die intussen is gepubliceerd, blijft staan. De controles zelf staan in
 // public.concept_verwijderen (databasetests); deze tests bewijzen formulier, serveractie en rechten.
+import { kiesLid } from './kies-hulp.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -48,8 +49,8 @@ async function maakConcept(page: Page, naam: string) {
   await page.getByLabel('Naam *').fill(naam);
   await page.getByLabel('Datum *').fill('2099-06-06');
   await voegPlekToe(page, 'tapper');
-  await page.getByLabel('Nieuwe plek 1 van tapper', { exact: true }).selectOption({ label: anna.naam });
-  await page.getByLabel('Eindverantwoordelijke', { exact: true }).selectOption({ label: ger.naam });
+  await kiesLid(page.getByLabel('Nieuwe plek 1 van tapper', { exact: true }), anna.naam);
+  await kiesLid(page.getByLabel('Eindverantwoordelijke', { exact: true }), ger.naam);
   await page.getByRole('button', { name: 'Opslaan als concept' }).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   await page.getByRole('link', { name: new RegExp(naam) }).click();

@@ -2,6 +2,7 @@
 // eigen bevestigingspagina; Annuleren wijzigt niets, Publiceren maakt de activiteit zichtbaar. Zonder eindtijd of
 // eindverantwoordelijke met telefoonnummer kan het niet (R21), en een activiteit die een ander net wijzigde, publiceer je niet
 // ongemerkt. De controles zelf staan in public.activiteit_opslaan; deze tests bewijzen formulier, serveractie en rechten.
+import { kiesLid } from './kies-hulp.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -58,7 +59,7 @@ async function maakConcept(
   await page.getByLabel('Starttijd *').fill('20:00');
   if (opties.eindtijd) await page.getByLabel('Eindtijd *').fill('23:00');
   await page.getByLabel('Locatie *').fill('De Wieksjlaag');
-  await page.getByLabel('Eindverantwoordelijke', { exact: true }).selectOption({ label: ger.naam });
+  await kiesLid(page.getByLabel('Eindverantwoordelijke', { exact: true }), ger.naam);
   if (opties.groep) {
     // Wie op een plek staat, moet in de doelgroep zitten (R22): de eindverantwoordelijke dus ook.
     psql(`insert into public.lid_groep (lid_id, groep_id) values ('${ger.id}', '${opties.groep.id}');`);

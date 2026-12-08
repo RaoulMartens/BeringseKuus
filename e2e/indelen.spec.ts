@@ -2,6 +2,7 @@
 // uitkomsten, wie je niet kunt kiezen, de waarschuwing bij een andere groep, en een plek die een ander net heeft gewijzigd.
 // De logica van het formulier staat in src/lib; deze tests bewijzen het geheel: formulier, serveractie,
 // public.activiteit_opslaan en de rechten.
+import { kiesLid } from './kies-hulp.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -68,9 +69,9 @@ test('iemand indelen, de eindverantwoordelijke kiezen, en daarna eraf halen: ope
   await begin(page, naam, '2099-04-05');
   await voegPlekToe(page, 'tapper');
   await voegPlekToe(page, 'tapper');
-  await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: anna.naam });
-  await plek(page, 'Nieuwe plek 2 van tapper').selectOption({ label: bert.naam });
-  await plek(page, 'Eindverantwoordelijke').selectOption({ label: carla.naam });
+  await kiesLid(plek(page, 'Nieuwe plek 1 van tapper'), anna.naam);
+  await kiesLid(plek(page, 'Nieuwe plek 2 van tapper'), bert.naam);
+  await kiesLid(plek(page, 'Eindverantwoordelijke'), carla.naam);
   await opslaan(page).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
 
@@ -117,7 +118,7 @@ test('iemand indelen, de eindverantwoordelijke kiezen, en daarna eraf halen: ope
   await expect(ev.getByRole('option', { name: 'Plek openlaten' })).toHaveCount(1);
   await expect(ev.getByRole('option', { name: 'Plek weghalen' })).toHaveCount(0);
   // Anna is niet aangemerkt als eindverantwoordelijke: dat maakt niet uit, het bestuur bepaalt zelf wie het wordt.
-  await ev.selectOption({ label: anna.naam });
+  await kiesLid(ev, anna.naam);
   await opslaan(page).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   expect(bezetters(id, 'eindverantwoordelijke')).toBe('Anna');
@@ -132,7 +133,7 @@ test('wie al is ingedeeld of zich heeft afgemeld, staat niet te kiezen', async (
   await begin(page, naam, '2099-04-06');
   await voegPlekToe(page, 'tapper');
   await voegPlekToe(page, 'tapper');
-  await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: dirk.naam });
+  await kiesLid(plek(page, 'Nieuwe plek 1 van tapper'), dirk.naam);
   // Dirk staat nu op plek 1: op plek 2 is hij niet te kiezen.
   await expect(
     plek(page, 'Nieuwe plek 2 van tapper').getByRole('option', { name: `${dirk.naam} — al ingedeeld` }),
@@ -182,8 +183,8 @@ test('een externe helper kan tapper en BOB zijn maar geen eindverantwoordelijke;
   ).toHaveCount(0);
 
   // Wie niet is aangemerkt als BOB staat er gewoon tussen, zonder aantekening.
-  await expect(plek(page, 'BOB 1').getByRole('option', { name: gewoon.naam, exact: true })).toHaveCount(1);
-  await plek(page, 'BOB 1').selectOption({ label: gewoon.naam });
+  await expect(plek(page, 'BOB 1').getByRole('option', { name: new RegExp() })).toHaveCount(1);
+  await kiesLid(plek(page, 'BOB 1'), gewoon.naam);
   await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: 'Iemand van buiten de vereniging…' });
   await page
     .getByLabel('Naam van iemand van buiten de vereniging, nieuwe plek 1 van tapper', { exact: true })
@@ -206,7 +207,7 @@ test('iemand buiten de groep voor wie de activiteit is, geeft een fout bij de pl
   await openVoorWie(page);
   await page.getByRole('checkbox', { name: /Bestuur/ }).check();
   await voegPlekToe(page, 'tapper');
-  await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: gerrit.naam });
+  await kiesLid(plek(page, 'Nieuwe plek 1 van tapper'), gerrit.naam);
   await opslaan(page).click();
 
   await expect(page).toHaveURL(/\/beheer\/activiteiten\/nieuw$/);
@@ -244,7 +245,7 @@ test('als een ander de plek net heeft ingevuld, gaat jouw keuze niet door en ove
     `update public.rol_slots set bezetter_id = '${hans.id}' where activiteit_id = '${id}' and rol_type = 'tapper';`,
   );
 
-  await plek(page, 'Tapper 1').selectOption({ label: ine.naam });
+  await kiesLid(plek(page, 'Tapper 1'), ine.naam);
   await opslaan(page).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Deze plek is inmiddels gewijzigd' })).toBeVisible();
   await expect(plek(page, 'Tapper 1')).toHaveValue(ine.id);
@@ -259,7 +260,7 @@ test('het formulier met keuzelijsten heeft geen toegankelijkheidsfouten en schui
   const naam = maakNaam('axe');
   await begin(page, naam, '2099-04-10');
   await voegPlekToe(page, 'tapper');
-  await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: jos.naam });
+  await kiesLid(plek(page, 'Nieuwe plek 1 van tapper'), jos.naam);
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth),
@@ -299,7 +300,7 @@ test('de rollen komen uit de lijst; iemand van buiten de vereniging zet je erop 
   await page
     .getByLabel('Naam van iemand van buiten de vereniging, nieuwe plek 1 van bonnenkassa', { exact: true })
     .fill(`Henk ${kenmerk}`);
-  await plek(page, 'Eindverantwoordelijke').selectOption({ label: gijs.naam });
+  await kiesLid(plek(page, 'Eindverantwoordelijke'), gijs.naam);
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth),

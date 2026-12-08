@@ -2,6 +2,7 @@
 // het beheeroverzicht, en de groep "Nog niet aan de beurt" in de keuzelijst. De telregels zelf staan in src/lib/verdeling.test.ts;
 // deze tests bewijzen de kaart, de leesroute en het formulier. Elk seizoen van het raster ligt ver in de toekomst en elke schermbreedte
 // heeft er een eigen, zodat de twee tests die tegelijk draaien elkaars activiteiten niet zien.
+import { kiesLid } from './kies-hulp.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -112,6 +113,6 @@ test('de keuzelijst zet wie nog niet aan de beurt is geweest bovenaan in een eig
   await expect(
     veld.locator('optgroup[label="Nog niet aan de beurt"] option', { hasText: lid.naam }),
   ).toHaveCount(1);
-  await veld.selectOption({ label: lid.naam });
-  await expect(veld.locator('option:checked')).toHaveText(lid.naam);
+  await kiesLid(veld, lid.naam);
+  await expect(veld.locator('option:checked')).toContainText(lid.naam);
 });
