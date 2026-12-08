@@ -146,9 +146,18 @@ interface KeuzelijstEigenschappen {
   onWijzig: (waarde: string) => void;
 }
 
-/** De eindverantwoordelijke is een lid (R17); op elke andere plek, ook BOB, mag iemand van buiten de vereniging. */
+/**
+ * De eindverantwoordelijke is een lid (R17) en een drankhaler komt uit de Raad van Elf (7-12-2026); op elke andere plek,
+ * ook BOB, mag iemand van buiten de vereniging.
+ */
 function magExtern(rol: string): boolean {
-  return rol !== 'eindverantwoordelijke';
+  return rol !== 'eindverantwoordelijke' && rol !== 'drankhaler';
+}
+
+/** Een drankhaler-plek is alleen voor de Raad van Elf (groepen met bezettingsregels); wie er al staat blijft staan. */
+function magOpPlek(kandidaat: Kandidaat, rol: string): boolean {
+  if (kandidaat.extern) return magExtern(rol);
+  return rol !== 'drankhaler' || kandidaat.raad;
 }
 
 function Keuzelijst({
@@ -165,7 +174,7 @@ function Keuzelijst({
   alleenOpenlaten,
   onWijzig,
 }: KeuzelijstEigenschappen) {
-  const geschikt = kandidaten.filter((k) => !k.extern || magExtern(rol));
+  const geschikt = kandidaten.filter((k) => magOpPlek(k, rol));
   const stond = bezetterId && !geschikt.some((k) => k.id === bezetterId);
   // Leden zonder dienst dit seizoen staan bovenaan in een eigen groep (UC-012); de rest blijft op alfabet.
   const nogNiet = geschikt.filter((k) => k.diensten === 0);

@@ -205,6 +205,10 @@ test('onder de ondergrens na de deadline kan afmelden niet: de blokkade met het 
   const { lidId } = await logInAlsLid(page);
   const ger = maakTestlid('Ger', kenmerk, { telefoon: '06 12 34 56 78', magEindverantwoordelijke: true });
   const naam = maakNaam('ondergrens');
+  // Het minimum geldt alleen voor de Raad van Elf (7-12-2026): dit lid hoort erbij.
+  psql(
+    `insert into public.lid_groep (lid_id, groep_id) select '${lidId}', id from public.groepen where naam = 'Raad van Elf' on conflict do nothing;`,
+  );
   // Alleen voor dit lid: één aanwezige, het minimum is één, en de deadline is voorbij.
   const id = maakActiviteit(naam, { voorLid: lidId });
   zetPlek(id, 'eindverantwoordelijke', ger.id);

@@ -116,6 +116,14 @@ test('je dienst overdragen: de lijst met redenen, de bevestiging en het resultaa
   const { id, ger } = maakActiviteit(naam, [lidId, truus.id, bert.id, carla.id]);
   const dienst = zetPlek(id, 'drankhaler', lidId, 1);
   zetPlek(id, 'fotograaf', carla.id, 2);
+  // Een drankhaler-dienst gaat alleen naar de Raad van Elf (7-12-2026): de betrokken leden horen erbij.
+  psql(`
+    insert into public.lid_groep (lid_id, groep_id)
+    select l.id, g.id
+      from public.leden l, public.groepen g
+     where g.naam = 'Raad van Elf' and l.id in ('${lidId}', '${truus.id}', '${bert.id}', '${carla.id}')
+    on conflict do nothing;
+  `);
   psql(`insert into public.afmeldingen (activiteit_id, lid_id) values ('${id}', '${bert.id}');`);
 
   // Van de activiteit naar de lijst.
@@ -372,6 +380,16 @@ test('afmelden met een dienst: de overdracht staat, ook als het afmelden daarna 
   const { id } = maakActiviteit(maakNaam('strandt'), [lidId, truus.id]);
   const dienst = zetPlek(id, 'werker', lidId, 1);
   // De doelgroep is dit lid, Truus en de eindverantwoordelijke: drie aanwezigen, het minimum is drie, de deadline is voorbij.
+  // Het minimum geldt alleen voor de Raad van Elf (7-12-2026), dus de hele doelgroep zit erin.
+  psql(`
+    insert into public.lid_groep (lid_id, groep_id)
+    select distinct lg.lid_id, r.id
+      from public.activiteit_groep ag
+      join public.lid_groep lg on lg.groep_id = ag.groep_id
+      cross join (select id from public.groepen where naam = 'Raad van Elf') r
+     where ag.activiteit_id = '${id}'
+    on conflict do nothing;
+  `);
   psql(
     `update public.activiteiten set min_aanwezigen = 3, afmeld_deadline = now() - interval '1 day' where id = '${id}';`,
   );

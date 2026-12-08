@@ -261,9 +261,13 @@ select is(public.t_fout($$ select public.meld_af(current_setting('test.t_f3_zond
 reset role;
 
 -- ===== meld_af: de ondergrens (R8) =====
+-- Het minimum en de afmeldlimiet gelden alleen voor leden van de Raad van Elf (migratie 20261208120000): alle testleden zitten er hier in.
+insert into public.lid_groep (lid_id, groep_id)
+select l.id, g.id from public.leden l, public.groepen g
+ where g.naam = 'Raad van Elf' and l.actief and l.type = 'lid' on conflict do nothing;
 -- Deadline verstreken, minimum aan. n is wat er nu aanwezig is; precies op de grens uitkomen is toegestaan.
 update public.activiteiten set afmeld_deadline = timestamptz '2020-01-01 12:00' where id = current_setting('test.t_f3_grens')::uuid;
-select set_config('test.n', intern.aantal_aanwezigen(current_setting('test.t_f3_grens')::uuid)::text, true);
+select set_config('test.n', intern.aantal_aanwezigen_raad(current_setting('test.t_f3_grens')::uuid)::text, true);
 update public.activiteiten set min_aanwezigen = current_setting('test.n')::int where id = current_setting('test.t_f3_grens')::uuid;
 select pg_temp.als('t_els');
 set local role authenticated;

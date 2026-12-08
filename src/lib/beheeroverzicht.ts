@@ -31,6 +31,8 @@ export interface OverzichtRij {
   legePlekken: number;
   legePlekkenPerRol: Record<string, number>;
   aanwezigen: number;
+  /** Hoeveel van de Raad van Elf komen (groepen met bezettingsregels): daarmee wordt het minimum vergeleken. */
+  aanwezigenRaad: number;
   /** Leeg = het minimum staat uit. */
   minAanwezigen: number | null;
   /** De activiteit is voor een of meer groepen, niet voor iedereen. */
@@ -124,14 +126,17 @@ export function indeelTaak(legePlekkenPerRol: Record<string, number>): string | 
   return `${totaal} ${totaal === 1 ? 'plek' : 'plekken'} indelen`;
 }
 
-/** "Bijna te weinig: 14 aanwezig, minimaal 13", of "Te weinig" onder het minimum; leeg als het minimum uit staat. */
-export function bezettingTaak(rij: Pick<OverzichtRij, 'aanwezigen' | 'minAanwezigen'>): string | null {
+/**
+ * "Bijna te weinig: 14 van de Raad van Elf aanwezig, minimaal 13", of "Te weinig" onder het minimum; leeg als het minimum uit staat.
+ * Het minimum geldt alleen voor de Raad van Elf (7-12-2026), dus alleen hun aantal telt.
+ */
+export function bezettingTaak(rij: Pick<OverzichtRij, 'aanwezigenRaad' | 'minAanwezigen'>): string | null {
   if (rij.minAanwezigen === null) return null;
-  if (rij.aanwezigen < rij.minAanwezigen) {
-    return `Te weinig: ${rij.aanwezigen} aanwezig, minimaal ${rij.minAanwezigen}`;
+  if (rij.aanwezigenRaad < rij.minAanwezigen) {
+    return `Te weinig: ${rij.aanwezigenRaad} van de Raad van Elf aanwezig, minimaal ${rij.minAanwezigen}`;
   }
-  if (rij.aanwezigen <= rij.minAanwezigen + BIJNA_TE_WEINIG_MARGE) {
-    return `Bijna te weinig: ${rij.aanwezigen} aanwezig, minimaal ${rij.minAanwezigen}`;
+  if (rij.aanwezigenRaad <= rij.minAanwezigen + BIJNA_TE_WEINIG_MARGE) {
+    return `Bijna te weinig: ${rij.aanwezigenRaad} van de Raad van Elf aanwezig, minimaal ${rij.minAanwezigen}`;
   }
   return null;
 }
@@ -217,6 +222,7 @@ export function maakRij(
     lege_plekken: number;
     lege_plekken_per_rol: unknown;
     aanwezigen: number;
+    aanwezigen_raad: number;
     min_aanwezigen: number | null;
     alleen_groepen: boolean;
   },
@@ -236,6 +242,7 @@ export function maakRij(
       legePlekken: rij.lege_plekken,
       legePlekkenPerRol: leesPlekkenPerRol(rij.lege_plekken_per_rol),
       aanwezigen: rij.aanwezigen,
+      aanwezigenRaad: rij.aanwezigen_raad,
       minAanwezigen: rij.min_aanwezigen,
       alleenGroepen: rij.alleen_groepen,
       tijd,

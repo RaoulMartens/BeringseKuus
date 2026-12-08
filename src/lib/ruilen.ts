@@ -60,8 +60,13 @@ export function leesNietGelukt(waarde: string | string[] | undefined): NietGeluk
 export function redenTekst(reden: string | null): string {
   if (reden === 'afgemeld') return 'Afgemeld voor deze activiteit';
   if (reden === 'al_ingedeeld') return 'Staat al op een plek bij deze activiteit';
+  if (reden === 'geen_raadslid') return 'Drankhaler is alleen voor de Raad van Elf';
   return 'Kan nu niet overnemen';
 }
+
+/** Een drankhaler-dienst gaat alleen naar een lid van de Raad van Elf (7-12-2026). */
+export const DRANKHALER_RAAD =
+  'Een drankhaler-dienst kun je alleen aan een lid van de Raad van Elf overdragen. Kies iemand uit de Raad.';
 
 /** De uitkomst van een overdracht die niet doorgaat: een melding, of een eigen pagina. */
 export type RuilUitkomst =
@@ -99,6 +104,8 @@ export function vertaalRuilfout(code: string, detail: unknown): RuilUitkomst {
               : 'Deze activiteit is niet meer open.',
       };
     }
+    case 'drankhaler_geen_raadslid':
+      return { soort: 'melding', tekst: DRANKHALER_RAAD };
     case 'vervanger_afgemeld':
       return { soort: 'niet-gelukt', reden: 'afgemeld' };
     case 'dubbelboeking':
