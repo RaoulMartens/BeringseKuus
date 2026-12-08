@@ -3,9 +3,10 @@
 // Het oud papier-schema importeren (bestuur): twee stappen in één onderdeel, omdat het bestand in de browser blijft.
 //  1. het bestand kiezen (het laatste tabblad wordt gelezen); de controle (de proef van de database) volgt meteen;
 //  2. de controle: per datum wie wordt ingedeeld, welke namen geen lid zijn (die worden externe helper), wat wordt overgeslagen. "Indelen" is uit zolang er een fout is: alles of niets.
-// Er is niets opgeslagen tot die knop: weggaan kost niets.
+// Zijn alle namen leden en klopt alles, dan wordt er meteen ingedeeld, zonder knop (bestuur, 7-12-2026). Is er iets te kiezen
+// (een naam die geen lid is wordt een externe helper, een tikfout maakt dus een nieuwe helper), dan blijft het controlescherm met de knop.
 
-import { useActionState, useState, useTransition, type ChangeEvent } from 'react';
+import { useActionState, useEffect, useRef, useState, useTransition, type ChangeEvent } from 'react';
 
 import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
@@ -35,11 +36,23 @@ export function Oudpapierimport() {
   const [standaard, setStandaard] = useState<SchemaStandaard | null>(null);
   const [bezig, start] = useTransition();
   const [staat, voerUit] = useActionState<SchemaStaat, FormData>(deelSchemaIn, START);
+  const formulier = useRef<HTMLFormElement>(null);
+  const verstuurd = useRef(false);
+
+  // Klopt alles en zijn alle namen leden, dan is er niets te beslissen: meteen indelen, zonder knop.
+  useEffect(() => {
+    if (!controle || verstuurd.current) return;
+    if (controle.fouten === 0 && controle.toevoegen > 0 && controle.nieuweHelpers.length === 0) {
+      verstuurd.current = true;
+      formulier.current?.requestSubmit();
+    }
+  }, [controle]);
 
   async function kiesBestand(gebeurtenis: ChangeEvent<HTMLInputElement>) {
     const bestand = gebeurtenis.target.files?.[0];
     if (!bestand) return;
     setLeesFout(null);
+    verstuurd.current = false;
     if (!/\.xlsx$/i.test(bestand.name)) return setLeesFout('Dit is geen Excel-bestand (.xlsx).');
     if (bestand.size > MAX_BESTAND) return setLeesFout('Dit bestand is te groot om te lezen (hooguit 1 MB).');
     try {
@@ -89,7 +102,8 @@ export function Oudpapierimport() {
             />
           </label>
           <p className={stijl.bestandshulp}>
-            Je ziet eerst wat er zou gebeuren. Dagen die nog geen activiteit hebben, worden aangemaakt als
+            Zijn alle namen leden, dan worden ze meteen ingedeeld. Staat er een naam bij die geen lid is, dan
+            zie je eerst wat er zou gebeuren. Dagen die nog geen activiteit hebben, worden aangemaakt als
             concept; namen die geen lid zijn, worden externe helper.
           </p>
           {leesFout && (
@@ -116,7 +130,7 @@ export function Oudpapierimport() {
   const heeftFout = controle.fouten > 0;
 
   return (
-    <form action={voerUit} className={stijl.stap}>
+    <form action={voerUit} ref={formulier} className={stijl.stap}>
       <input type="hidden" name="regels" value={JSON.stringify(regels)} />
       <input type="hidden" name="standaard" value={JSON.stringify(standaard)} />
       <p className={stijl.bestandsnaam}>
