@@ -116,6 +116,14 @@ test('je dienst overdragen: de lijst met redenen, de bevestiging en het resultaa
   const { id, ger } = maakActiviteit(naam, [lidId, truus.id, bert.id, carla.id]);
   const dienst = zetPlek(id, 'drankhaler', lidId, 1);
   zetPlek(id, 'fotograaf', carla.id, 2);
+  // Een drankhaler-dienst gaat alleen naar de Raad van Elf (7-12-2026): de betrokken leden horen erbij.
+  psql(`
+    insert into public.lid_groep (lid_id, groep_id)
+    select l.id, g.id
+      from public.leden l, public.groepen g
+     where g.naam = 'Raad van Elf' and l.id in ('${lidId}', '${truus.id}', '${bert.id}', '${carla.id}')
+    on conflict do nothing;
+  `);
   psql(`insert into public.afmeldingen (activiteit_id, lid_id) values ('${id}', '${bert.id}');`);
 
   // Van de activiteit naar de lijst.
