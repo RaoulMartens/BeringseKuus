@@ -10,7 +10,7 @@ import { Melding } from '@/components/melding/melding';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Statuslabel } from '@/components/statuslabel/statuslabel';
 import { Tellers } from '@/components/tellers/tellers';
-import { Verdelingsraster } from '@/components/verdelingsraster/verdelingsraster';
+import { ExterneBijeenkomstenKaart, Verdelingsraster } from '@/components/verdelingsraster/verdelingsraster';
 import { eisBeheer } from '@/lib/beheer';
 import {
   groepeerRegels,
@@ -25,14 +25,14 @@ import { aantalTeBevestigen, ingangTekst } from '@/lib/beheerders';
 import { ledenIngangTekst, maakLedenoverzicht } from '@/lib/leden';
 import { huidigeGebruiker } from '@/lib/gebruiker';
 import { dagTekst, maandKort, vandaagInNederland } from '@/lib/programma';
-import { maakVerdeling } from '@/lib/verdeling';
+import { maakExternOverzicht, maakVerdeling } from '@/lib/verdeling';
 import { naamUitLog } from '@/lib/verwijderen';
 import { maakSupabase } from '@/lib/supabase/server';
 
 import { leesZelfNietZichtbaar } from './activiteiten/gegevens';
 import { leesBeheerderslijst } from './beheerders/gegevens';
 import { leesLedenlijst } from './leden/gegevens';
-import { leesDiensten, leesHuidigSeizoen, leesVerdelingsleden } from './verdeling/gegevens';
+import { leesDiensten, leesExtern, leesHuidigSeizoen, leesVerdelingsleden } from './verdeling/gegevens';
 import stijl from './beheer.module.css';
 import { Beheerreeks } from './reeks';
 
@@ -209,6 +209,13 @@ export default async function Beheer({
     leesDiensten(supabase, seizoen),
   ]);
   const verdeling = maakVerdeling(verdelingsleden, verdelingsdiensten);
+  const extern = await leesExtern(supabase, seizoen, verdelingsleden);
+  const externOverzicht = maakExternOverzicht(
+    extern.bestuur,
+    extern.bijeenkomsten,
+    extern.afmeldingen,
+    vandaagInNederland(new Date()),
+  );
 
   // De rijen komen uit de database (public.beheeroverzicht(), alleen voor een beheerder met een code); de tijd van de
   // activiteit komt uit activiteiten. Wat een regel wil zeggen, maakt src/lib/beheeroverzicht.ts.
@@ -294,6 +301,7 @@ export default async function Beheer({
           <Aanmaken />
           <Ledenbeheerkaart nogNietIngelogd={nogNietIngelogd} teBevestigen={teBevestigen} />
           {verdelingsleden.length > 0 && <Verdelingsraster verdeling={verdeling} />}
+          {externOverzicht.length > 0 && <ExterneBijeenkomstenKaart rijen={externOverzicht} />}
         </>
       }
     >

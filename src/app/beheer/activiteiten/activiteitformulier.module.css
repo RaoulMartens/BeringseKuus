@@ -49,3 +49,30 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* Het vinkje "Externe bijeenkomst" onder Voor wie. */
+.extern {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.extern input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--thema-primair);
+}
+
+.extern span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.extern small {
+  font: 400 0.875rem/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst-zacht);
+}

@@ -42,6 +42,7 @@ describe('leesFormulier: de velden', () => {
         notitie: null,
         afmeld_deadline: null,
         min_aanwezigen: null,
+        extern: false,
         groepen: [],
       },
       wijzigingen: [],
@@ -380,5 +381,14 @@ describe('leesOpslagDoel (CR-06)', () => {
       reden: 'modus',
     });
     expect(leesOpslagDoel(formulier({ modus: 'verwijderen' }))).toEqual({ soort: 'fout', reden: 'modus' });
+  });
+});
+
+describe('leesFormulier: externe bijeenkomst', () => {
+  it('leest het vinkje: "ja" is extern, niets is niet extern', () => {
+    const aan = leesFormulier(formulier({ ...MINIMAAL, extern: 'ja' }));
+    const uit = leesFormulier(formulier(MINIMAAL));
+    expect(aan.ok && aan.velden.extern).toBe(true);
+    expect(uit.ok && uit.velden.extern).toBe(false);
   });
 });

@@ -123,3 +123,31 @@
   letter-spacing: 0;
   text-align: center;
 }
+
+/* De lijst "Bestuur: externe bijeenkomsten": naam links, de stand rechts. */
+.externLijst {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.externRij {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 0.875rem/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
+.externNog {
+  color: var(--neutraal-tekst-zacht);
+  text-align: right;
+}
+
+.externKlaar {
+  color: var(--status-succes-tekst);
+  text-align: right;
+}
