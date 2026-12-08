@@ -312,8 +312,8 @@ select throws_ok(
 set constraints public.geen_dubbelboeking immediate;
 select throws_ok(
   $$ insert into public.rol_slots (activiteit_id, rol_type, bezetter_id)
-     select activiteit_id, 'drankhaler', bezetter_id from public.rol_slots where bezetter_id is not null limit 1 $$,
-  '23505', null, 'hetzelfde lid twee keer op één activiteit: de database weigert (R6, R20)');
+     select activiteit_id, 'drankhaler', bezetter_id from public.rol_slots where bezetter_id is not null and rol_type <> 'eindverantwoordelijke' limit 1 $$,
+  '23P01', null, 'hetzelfde lid twee keer op één activiteit: de database weigert (R6, R20)');
 insert into public.rol_slots (activiteit_id, rol_type)
 select id, 'eindverantwoordelijke' from public.activiteiten where naam = 'T Gepubliceerd';
 select throws_ok(

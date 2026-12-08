@@ -11,7 +11,10 @@ export interface Dienst {
   rol: string;
 }
 
-/** De dienst van dit lid bij de activiteit, of niets. Een lid heeft hooguit één plek per activiteit (geen dubbelboeking, R6). */
+/**
+ * De dienst van dit lid bij de activiteit, of niets. Een lid heeft hooguit één plek per activiteit (geen dubbelboeking, R6), behalve
+ * een eindverantwoordelijke die ook BOB of bonnenkassa is: de eindverantwoordelijke-plek telt hier niet mee, die is niet te ruilen.
+ */
 export async function leesDienstVan(
   supabase: Supabase,
   activiteitId: string,
@@ -22,6 +25,7 @@ export async function leesDienstVan(
     .select('id, rol_type')
     .eq('activiteit_id', activiteitId)
     .eq('bezetter_id', lidId)
+    .neq('rol_type', 'eindverantwoordelijke')
     .maybeSingle();
   if (error) throw new Error(`dienst niet te lezen: ${error.code ?? error.message}`);
   return data ? { slotId: data.id, rol: data.rol_type } : null;

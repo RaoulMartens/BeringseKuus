@@ -66,6 +66,13 @@ describe('maakAanbod', () => {
       expect(maakAanbod(TOEKOMST, NU, false, [rol])).toEqual({ ...NIETS, afmelden: true, overdragen: true });
     }
   });
+
+  it('een eindverantwoordelijke met bonnenkassa kan die dienst overdragen maar zich niet afmelden', () => {
+    const aanbod = maakAanbod(TOEKOMST, NU, false, ['eindverantwoordelijke', 'bonnenkassa']);
+    expect(aanbod.afmelden).toBe(false);
+    expect(aanbod.overdragen).toBe(true);
+    expect(aanbod.hulp).toContain('Deze rol wijzigt alleen het bestuur');
+  });
 });
 
 describe('momentTekst en deadlineTekst', () => {

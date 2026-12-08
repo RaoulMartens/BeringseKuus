@@ -150,6 +150,13 @@ interface KeuzelijstEigenschappen {
  * De eindverantwoordelijke is een lid (R17) en een drankhaler komt uit de Raad van Elf (7-12-2026); op elke andere plek,
  * ook BOB, mag iemand van buiten de vereniging.
  */
+/** Eén lid op twee plekken kan alleen als hij eindverantwoordelijke is en ook de BOB of de bonnenkassa (R6). */
+function mogSamen(a: string, b: string): boolean {
+  const ev = (rol: string) => rol === 'eindverantwoordelijke';
+  const erbij = (rol: string) => rol === 'bob' || rol === 'bonnenkassa';
+  return (ev(a) && erbij(b)) || (ev(b) && erbij(a));
+}
+
 function magExtern(rol: string): boolean {
   return rol !== 'eindverantwoordelijke' && rol !== 'drankhaler';
 }
@@ -269,11 +276,26 @@ export function Plekken({
   const wijzig = (naam: string, waarde: string): void =>
     zetKeuzes((vorige) => ({ ...vorige, [naam]: waarde }));
 
-  /** Wie er op een andere plek staat dan deze (bestaand en gekozen), zodat hij hier niet nog een keer te kiezen is. */
+  /** De rol van een keuzelijst, aan de hand van zijn veldnaam. */
+  function rolVanKeuze(naam: string): string {
+    if (naam === evNaam) return 'eindverantwoordelijke';
+    if (naam === BOB_NIEUW) return 'bob';
+    const toegevoegd = nieuw.find((plek) => `plek_nieuw_${plek.tijdelijk}` === naam);
+    if (toegevoegd) return toegevoegd.rol;
+    return bestaand.find((plek) => `plek_${plek.id}` === naam)?.rol ?? '';
+  }
+
+  /**
+   * Wie er op een andere plek staat dan deze (bestaand en gekozen), zodat hij hier niet nog een keer te kiezen is. Uitzondering:
+   * een eindverantwoordelijke mag ook de BOB of de bonnenkassa zijn (R6), dus die twee plekken sluiten elkaar niet uit.
+   */
   function elders(eigen: string): Set<string> {
     const uit = new Set<string>();
+    const eigenRol = rolVanKeuze(eigen);
     for (const [naam, lid] of Object.entries(keuzes)) {
-      if (naam !== eigen && lid !== '' && lid !== PLEK_LEEGMAKEN && lid !== PLEK_WEGHALEN) uit.add(lid);
+      if (naam === eigen || lid === '' || lid === PLEK_LEEGMAKEN || lid === PLEK_WEGHALEN) continue;
+      if (mogSamen(eigenRol, rolVanKeuze(naam))) continue;
+      uit.add(lid);
     }
     return uit;
   }

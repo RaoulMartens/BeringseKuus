@@ -19,3 +19,15 @@ andere leden (bijvoorbeeld Dames) gelden ze niet.
 - "Raad van 11" is de groep met bezettingsregels; per vereniging in te stellen met `update public.groepen set bezettingsregels = true where naam = '…'`.
 - De limiet telt alleen gepubliceerde seizoensactiviteiten van hetzelfde seizoen (1 september is de grens).
 - De afmelding van een zieke bij het overnemen door een lid (nog te bouwen) telt niet mee voor de 5.
+
+## Eindverantwoordelijke ook BOB of bonnenkassa (08-12-2026)
+
+Op verzoek van het bestuur mag de eindverantwoordelijke van een activiteit er ook de BOB of de bonnenkassa bij doen. De regel "een lid, een plek per
+activiteit" (R6, R20) blijft, met deze ene uitzondering. Migratie `20261208140000`:
+
+- De uitgestelde constraint `geen_dubbelboeking` is een exclusion constraint geworden die de eindverantwoordelijke-plek negeert (vangnet).
+- `intern.dubbele_bezetters` (voor `activiteit_opslaan`) en `intern.mag_erbij` (voor `ruil_dienst`, `dienst_overnemen`, `beschikbare_vervangers`)
+  houden de nette toets: eindverantwoordelijke met tapper, buffet, ober, drankhaler of fotograaf blijft `dubbelboeking`.
+- In het formulier sluiten de plekken eindverantwoordelijke en BOB/bonnenkassa elkaar niet meer uit in de keuzelijsten.
+- Zo iemand kan de bonnenkassa overdragen, maar zich niet afmelden: hij houdt een beheerrol (`heeft_adminrol`).
+- Een plek in de bak blijft apart: wie in de bak staat heeft geen andere plek.
