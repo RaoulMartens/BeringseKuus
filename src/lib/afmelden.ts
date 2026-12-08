@@ -71,6 +71,10 @@ export function maakAanbod(
   if (!open) return NIETS;
   if (afgemeld) return { ...NIETS, intrekken: true };
   if (rollen.length === 0) return { ...NIETS, afmelden: true };
+  // Eindverantwoordelijke met BOB of bonnenkassa erbij: de ruilbare dienst kun je overdragen, afmelden niet (je houdt een beheerrol).
+  if (rollen.some(isRuilbaar) && rollen.some((rol) => !isRuilbaar(rol))) {
+    return { ...NIETS, overdragen: true, hulp: beheerrolHulp(rollen, eindverantwoordelijke) };
+  }
   if (rollen.some(isRuilbaar)) return { ...NIETS, afmelden: true, overdragen: true };
   return { ...NIETS, hulp: beheerrolHulp(rollen, eindverantwoordelijke) };
 }
