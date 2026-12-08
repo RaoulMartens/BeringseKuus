@@ -136,7 +136,9 @@ test('wie al is ingedeeld of zich heeft afgemeld, staat niet te kiezen', async (
   await kiesLid(plek(page, 'Nieuwe plek 1 van tapper'), dirk.naam);
   // Dirk staat nu op plek 1: op plek 2 is hij niet te kiezen.
   await expect(
-    plek(page, 'Nieuwe plek 2 van tapper').getByRole('option', { name: `${dirk.naam} — al ingedeeld` }),
+    plek(page, 'Nieuwe plek 2 van tapper').getByRole('option', {
+      name: new RegExp(`${dirk.naam}.*— al ingedeeld`),
+    }),
   ).toBeDisabled();
   await opslaan(page).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
@@ -149,7 +151,9 @@ test('wie al is ingedeeld of zich heeft afgemeld, staat niet te kiezen', async (
   await page.getByRole('link', { name: new RegExp(naam) }).click();
   await voegPlekToe(page, 'tapper');
   await expect(
-    plek(page, 'Nieuwe plek 1 van tapper').getByRole('option', { name: `${els.naam} — afgemeld` }),
+    plek(page, 'Nieuwe plek 1 van tapper').getByRole('option', {
+      name: new RegExp(`${els.naam}.*— afgemeld`),
+    }),
   ).toBeDisabled();
 });
 
@@ -183,7 +187,9 @@ test('een externe helper kan tapper en BOB zijn maar geen eindverantwoordelijke;
   ).toHaveCount(0);
 
   // Wie niet is aangemerkt als BOB staat er gewoon tussen, zonder aantekening.
-  await expect(plek(page, 'BOB 1').getByRole('option', { name: new RegExp() })).toHaveCount(1);
+  await expect(plek(page, 'BOB 1').getByRole('option', { name: new RegExp(`^${gewoon.naam}`) })).toHaveCount(
+    1,
+  );
   await kiesLid(plek(page, 'BOB 1'), gewoon.naam);
   await plek(page, 'Nieuwe plek 1 van tapper').selectOption({ label: 'Iemand van buiten de vereniging…' });
   await page
