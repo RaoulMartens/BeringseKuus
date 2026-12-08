@@ -89,6 +89,10 @@ test.beforeAll(() => {
   psql(`
     insert into public.groepen (id, naam, volgorde) values ('${groep}', 'Ledenacties ${token}', 99);
     insert into public.lid_groep (lid_id, groep_id) values ${alleLeden.map((l) => `('${l.id}', '${groep}')`).join(', ')};
+    -- Het minimum geldt alleen voor de Raad van Elf (7-12-2026): alle testleden zitten er ook in.
+    insert into public.lid_groep (lid_id, groep_id)
+    select l.id, g.id from public.leden l, public.groepen g
+     where g.naam = 'Raad van Elf' and l.id in (${alleLeden.map((l) => `'${l.id}'`).join(', ')});
   `);
 });
 
@@ -223,7 +227,7 @@ test('twee afmeldingen tegelijk bij het minimum: de tweede ziet de afmelding van
   // In de eigen groep, dus precies de negen testleden aanwezig.
   const act = maakActiviteit({ doelgroep: true });
   // Deadline voorbij en het minimum één onder wat er nu aanwezig is: één afmelding mag, de tweede zou eronder komen.
-  const n = Number(psql(`select intern.aantal_aanwezigen('${act}');`).trim());
+  const n = Number(psql(`select intern.aantal_aanwezigen_raad('${act}');`).trim());
   expect(n).toBe(alleLeden.length);
   psql(
     `update public.activiteiten set afmeld_deadline = timestamptz '2020-01-01', min_aanwezigen = ${n - 1} where id = '${act}';`,

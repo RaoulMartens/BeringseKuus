@@ -29,6 +29,7 @@ function rij(naam: string, datum: string, rest: Partial<OverzichtRij> = {}): Ove
     legePlekken: 0,
     legePlekkenPerRol: {},
     aanwezigen: 30,
+    aanwezigenRaad: 30,
     minAanwezigen: 13,
     alleenGroepen: false,
     tijd: null,
@@ -43,12 +44,14 @@ const WIREFRAME: OverzichtRij[] = [
     legePlekken: 1,
     legePlekkenPerRol: { werker: 1 },
     aanwezigen: 27,
+    aanwezigenRaad: 27,
   }),
-  rij('Bonte Avond', '2027-01-23', { tijd: '18:30:00', aanwezigen: 30 }),
+  rij('Bonte Avond', '2027-01-23', { tijd: '18:30:00', aanwezigen: 30, aanwezigenRaad: 30 }),
   // Een vergadering heeft geen minimum (BA-5: zonder deadline en minimum geldt de ondergrens niet): 9 aanwezig is op orde.
   rij('Bestuursvergadering', '2027-01-25', {
     tijd: '20:00:00',
     aanwezigen: 9,
+    aanwezigenRaad: 9,
     alleenGroepen: true,
     minAanwezigen: null,
   }),
@@ -57,6 +60,7 @@ const WIREFRAME: OverzichtRij[] = [
     legePlekken: 2,
     legePlekkenPerRol: { werker: 2 },
     aanwezigen: 40,
+    aanwezigenRaad: 40,
   }),
   rij('Jeugdmiddag', '2027-02-06', {
     tijd: '13:30:00',
@@ -66,14 +70,15 @@ const WIREFRAME: OverzichtRij[] = [
     legePlekken: 2,
     legePlekkenPerRol: { werker: 1, eindverantwoordelijke: 1 },
   }),
-  rij('Oud papier zuid', '2027-02-06', { tijd: '09:00:00', aanwezigen: 39 }),
+  rij('Oud papier zuid', '2027-02-06', { tijd: '09:00:00', aanwezigen: 39, aanwezigenRaad: 39 }),
   rij('Optocht', '2027-02-07', {
     tijd: '13:00:00',
     legePlekken: 8,
     legePlekkenPerRol: { werker: 3, drankhaler: 3, fotograaf: 2 },
     aanwezigen: 38,
+    aanwezigenRaad: 38,
   }),
-  rij('Pulverkesbal', '2027-02-08', { tijd: '15:00:00', aanwezigen: 14 }),
+  rij('Pulverkesbal', '2027-02-08', { tijd: '15:00:00', aanwezigen: 14, aanwezigenRaad: 14 }),
 ];
 
 describe('maakOverzicht', () => {
@@ -94,7 +99,12 @@ describe('maakOverzicht', () => {
         'Eindtijd en eindverantwoordelijke invullen, 1 werker indelen',
       ],
       ['zo 7 februari', 'Optocht', '13:00', '8 plekken indelen'],
-      ['ma 8 februari', 'Pulverkesbal', '15:00', 'Bijna te weinig: 14 aanwezig, minimaal 13'],
+      [
+        'ma 8 februari',
+        'Pulverkesbal',
+        '15:00',
+        'Bijna te weinig: 14 van de Raad van Elf aanwezig, minimaal 13',
+      ],
     ]);
   });
 
@@ -222,21 +232,23 @@ describe('indeelTaak', () => {
 
 describe('bezettingTaak', () => {
   it('waarschuwt bij het minimum en één erboven, niet daarboven', () => {
-    expect(bezettingTaak({ aanwezigen: 14, minAanwezigen: 13 })).toBe(
-      'Bijna te weinig: 14 aanwezig, minimaal 13',
+    expect(bezettingTaak({ aanwezigenRaad: 14, minAanwezigen: 13 })).toBe(
+      'Bijna te weinig: 14 van de Raad van Elf aanwezig, minimaal 13',
     );
-    expect(bezettingTaak({ aanwezigen: 13, minAanwezigen: 13 })).toBe(
-      'Bijna te weinig: 13 aanwezig, minimaal 13',
+    expect(bezettingTaak({ aanwezigenRaad: 13, minAanwezigen: 13 })).toBe(
+      'Bijna te weinig: 13 van de Raad van Elf aanwezig, minimaal 13',
     );
-    expect(bezettingTaak({ aanwezigen: 15, minAanwezigen: 13 })).toBeNull();
+    expect(bezettingTaak({ aanwezigenRaad: 15, minAanwezigen: 13 })).toBeNull();
   });
 
   it('zegt "te weinig" onder het minimum', () => {
-    expect(bezettingTaak({ aanwezigen: 12, minAanwezigen: 13 })).toBe('Te weinig: 12 aanwezig, minimaal 13');
+    expect(bezettingTaak({ aanwezigenRaad: 12, minAanwezigen: 13 })).toBe(
+      'Te weinig: 12 van de Raad van Elf aanwezig, minimaal 13',
+    );
   });
 
   it('zegt niets als het minimum uit staat', () => {
-    expect(bezettingTaak({ aanwezigen: 1, minAanwezigen: null })).toBeNull();
+    expect(bezettingTaak({ aanwezigenRaad: 1, minAanwezigen: null })).toBeNull();
   });
 });
 
@@ -285,6 +297,7 @@ describe('maakRij', () => {
     lege_plekken: 2,
     lege_plekken_per_rol: { werker: 2 },
     aanwezigen: 38,
+    aanwezigen_raad: 11,
     min_aanwezigen: 13,
     alleen_groepen: false,
   };

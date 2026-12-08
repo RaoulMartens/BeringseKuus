@@ -237,6 +237,8 @@ export interface Kandidaat {
   /** Is aangemerkt als geschikt voor BOB of eindverantwoordelijke: een hulp bij het kiezen, geen slot (R19). */
   magBob: boolean;
   magEindverantwoordelijke: boolean;
+  /** Valt onder de regels van de Raad van Elf (een groep met bezettingsregels): alleen zij kunnen drankhaler zijn. */
+  raad: boolean;
   telefoon: string | null;
 }
 
@@ -249,7 +251,7 @@ export interface Kandidaat {
  * Wie van de plek wordt gehaald, valt na het opslaan ook uit de lijst van deze activiteit.
  */
 export async function leesKandidaten(supabase: Supabase, activiteitId?: string): Promise<Kandidaat[]> {
-  const [leden, prive, seizoen, hier] = await Promise.all([
+  const [leden, prive, seizoen, hier, raad] = await Promise.all([
     supabase
       .from('leden')
       .select('id, voornaam, achternaam, type')
@@ -262,11 +264,17 @@ export async function leesKandidaten(supabase: Supabase, activiteitId?: string):
     activiteitId === undefined
       ? Promise.resolve({ data: [], error: null })
       : supabase.from('rol_slots').select('bezetter_id').eq('activiteit_id', activiteitId),
+    supabase
+      .from('lid_groep')
+      .select('lid_id, groepen!inner(bezettingsregels)')
+      .eq('groepen.bezettingsregels', true),
   ]);
   const telling = telDiensten(await leesDiensten(supabase, seizoen));
   if (leden.error) throw new Error(`leden niet te lezen: ${leden.error.code ?? leden.error.message}`);
   if (prive.error) throw new Error(`ledengegevens niet te lezen: ${prive.error.code ?? prive.error.message}`);
   if (hier.error) throw new Error(`plekken niet te lezen: ${hier.error.code ?? hier.error.message}`);
+  if (raad.error) throw new Error(`Raad van Elf niet te lezen: ${raad.error.code ?? raad.error.message}`);
+  const raadsleden = new Set(raad.data.map((regel) => regel.lid_id));
   const gegevens = new Map(prive.data.map((regel) => [regel.lid_id, regel]));
   const opDezeActiviteit = new Set(hier.data.map((slot) => slot.bezetter_id));
   return leden.data
@@ -282,6 +290,7 @@ export async function leesKandidaten(supabase: Supabase, activiteitId?: string):
         extern: lid.type === 'extern',
         magBob: regel?.mag_bob ?? false,
         magEindverantwoordelijke: regel?.mag_eindverantw ?? false,
+        raad: raadsleden.has(lid.id),
         telefoon: regel?.telefoon?.trim() || null,
       };
     });

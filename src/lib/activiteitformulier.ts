@@ -567,6 +567,11 @@ export function vertaalOpslagfout(code: string, detail: unknown): Fouttekst {
         },
         melding: null,
       };
+    case 'drankhaler_geen_raadslid':
+      return {
+        fouten: { plekken: 'Een drankhaler komt uit de Raad van Elf. Kies iemand uit de Raad.' },
+        melding: null,
+      };
     case 'dubbelboeking':
       return {
         fouten: { plekken: 'Iemand staat op twee plekken. Kies voor elke plek een ander.' },

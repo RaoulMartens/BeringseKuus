@@ -402,6 +402,7 @@ export type Database = {
       };
       groepen: {
         Row: {
+          bezettingsregels: boolean;
           id: string;
           naam: string;
           vereniging_id: string;
@@ -409,12 +410,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          bezettingsregels?: boolean;
           id?: string;
           naam: string;
           vereniging_id?: string;
           volgorde: number;
         };
         Update: {
+          bezettingsregels?: boolean;
           id?: string;
           naam?: string;
           vereniging_id?: string;
@@ -1005,6 +1008,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           aanwezigen: number;
+          aanwezigen_raad: number;
           activiteit_id: string;
           alleen_groepen: boolean;
           datum: string;

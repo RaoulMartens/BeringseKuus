@@ -306,6 +306,10 @@ insert into public.rol_slots (activiteit_id, rol_type, volgorde, bezetter_id) va
   (current_setting('test.act')::uuid, 'fotograaf', 92, current_setting('test.l_drie')::uuid);
 select set_config('test.pa', (select id::text from public.rol_slots where activiteit_id = current_setting('test.act')::uuid and rol_type = 'drankhaler'), true);
 select set_config('test.pb', (select id::text from public.rol_slots where activiteit_id = current_setting('test.act')::uuid and rol_type = 'fotograaf'), true);
+-- Een drankhaler-plek is alleen voor de Raad van Elf (migratie 20261208120000): beide leden zitten er hier in.
+insert into public.lid_groep (lid_id, groep_id)
+select v.l, g.id from (values (current_setting('test.l_een')::uuid), (current_setting('test.l_drie')::uuid)) v(l), public.groepen g
+ where g.naam = 'Raad van Elf' on conflict do nothing;
 select pg_temp.als('t_mark', 'aal2');
 set local role authenticated;
 select alike(public.t_oz(current_setting('test.act')::uuid, '{}',

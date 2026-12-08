@@ -23,6 +23,8 @@ export function vertaalOvernemenfout(code: string, reden?: string): string {
       return 'De eindverantwoordelijke en de bak neem je hier niet over. Wijzig dat in de activiteit zelf.';
     case 'dubbelboeking':
       return 'Je hebt bij deze activiteit al een plek. Je kunt hem niet nog een keer krijgen.';
+    case 'drankhaler_geen_raadslid':
+      return 'Een drankhaler-dienst neemt alleen een lid van de Raad van Elf over.';
     case 'zelf_afgemeld':
       return 'Je hebt je voor deze activiteit afgemeld. Trek eerst je afmelding in.';
     case 'activiteit_niet_open':

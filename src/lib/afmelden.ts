@@ -180,6 +180,12 @@ export function vertaalAfmeldfout(code: string, detail: unknown): AfmeldUitkomst
       return { soort: 'afgemeld' };
     case 'onder_ondergrens':
       return { soort: 'ondergrens', ondergrens: ondergrensUitDetail(detail) };
+    case 'afmeldlimiet':
+      return {
+        soort: 'melding',
+        tekst:
+          'Je hebt je dit seizoen al 5 keer afgemeld. Meer afmelden gaat in overleg: neem contact op met de Vorst.',
+      };
     case 'heeft_adminrol':
       return {
         soort: 'melding',
