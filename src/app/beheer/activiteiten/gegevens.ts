@@ -8,7 +8,7 @@ import type { ActiviteitStatus } from '@/lib/programma';
 import { isActiviteitStatus } from '@/lib/programma';
 import { zelfNietZichtbaarTekst } from '@/lib/publiceren';
 import type { maakSupabase } from '@/lib/supabase/server';
-import { telDiensten } from '@/lib/verdeling';
+import { telApart, telDiensten } from '@/lib/verdeling';
 
 import { leesDiensten, leesHuidigSeizoen } from '../verdeling/gegevens';
 
@@ -232,6 +232,9 @@ export interface Kandidaat {
   achternaam: string;
   /** Hoeveel diensten dit lid dit seizoen heeft (UC-012, wie is aan de beurt); leeg bij een externe helper, die er niet in telt. */
   diensten: number | null;
+  /** Hoe vaak dit lid dit seizoen drankhaler en fotograaf was; die tellen apart van `diensten`. */
+  drankhaler: number;
+  fotograaf: number;
   /** Een externe helper; die kan geen eindverantwoordelijke zijn (R17). */
   extern: boolean;
   /** Is aangemerkt als geschikt voor BOB of eindverantwoordelijke: een hulp bij het kiezen, geen slot (R19). */
@@ -269,7 +272,9 @@ export async function leesKandidaten(supabase: Supabase, activiteitId?: string):
       .select('lid_id, groepen!inner(bezettingsregels)')
       .eq('groepen.bezettingsregels', true),
   ]);
-  const telling = telDiensten(await leesDiensten(supabase, seizoen));
+  const seizoensdiensten = await leesDiensten(supabase, seizoen);
+  const telling = telDiensten(seizoensdiensten);
+  const apart = telApart(seizoensdiensten);
   if (leden.error) throw new Error(`leden niet te lezen: ${leden.error.code ?? leden.error.message}`);
   if (prive.error) throw new Error(`ledengegevens niet te lezen: ${prive.error.code ?? prive.error.message}`);
   if (hier.error) throw new Error(`plekken niet te lezen: ${hier.error.code ?? hier.error.message}`);
@@ -287,6 +292,8 @@ export async function leesKandidaten(supabase: Supabase, activiteitId?: string):
         voornaam: lid.voornaam,
         achternaam: lid.achternaam,
         diensten: lid.type === 'extern' ? null : (telling.get(lid.id) ?? 0),
+        drankhaler: apart.get(lid.id)?.drankhaler ?? 0,
+        fotograaf: apart.get(lid.id)?.fotograaf ?? 0,
         extern: lid.type === 'extern',
         magBob: regel?.mag_bob ?? false,
         magEindverantwoordelijke: regel?.mag_eindverantw ?? false,

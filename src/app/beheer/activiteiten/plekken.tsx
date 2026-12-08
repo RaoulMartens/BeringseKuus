@@ -118,8 +118,27 @@ function HelperNaam({ veld, label, begin }: { veld: string; label: string; begin
  * Het label van een keuze: de naam, en alleen als het nodig is een korte aantekening erachter: waarom iemand niet te kiezen is. De lijst is die van de browser (op elk apparaat bekend en toegankelijk), dus één regel per
  * naam en zo kort mogelijk; het aantal diensten staat niet in de lijst maar in de kaart "Wie is aan de beurt?" op het beheeroverzicht.
  */
-function optieLabel(kandidaat: Kandidaat, reden: string | null): string {
+/**
+ * Hoe vaak dit lid dit seizoen de dienst deed die bij deze plek hoort: bij een drankhaler- of fotograafplek zijn eigen aantal,
+ * anders het aantal gewone diensten. Leeg bij een externe helper, die er niet in telt.
+ */
+function aantalVoor(kandidaat: Kandidaat, rol: string): number | null {
+  if (kandidaat.diensten === null) return null;
+  if (rol === 'drankhaler') return kandidaat.drankhaler;
+  if (rol === 'fotograaf') return kandidaat.fotograaf;
+  return kandidaat.diensten;
+}
+
+function aantalTekst(aantal: number, rol: string): string {
+  const soort = rol === 'drankhaler' || rol === 'fotograaf' ? rol : null;
+  if (aantal === 0) return soort ? `nog niet als ${soort}` : 'nog geen dienst';
+  return soort ? `${aantal}× ${soort}` : `${aantal} ${aantal === 1 ? 'dienst' : 'diensten'}`;
+}
+
+function optieLabel(kandidaat: Kandidaat, reden: string | null, rol: string): string {
   const delen = [kandidaat.naam];
+  const aantal = aantalVoor(kandidaat, rol);
+  if (aantal !== null) delen.push(`· ${aantalTekst(aantal, rol)}`);
   if (kandidaat.extern) delen.push('(extern)');
   if (reden) delen.push(`— ${reden}`);
   return delen.join(' ');
@@ -146,10 +165,6 @@ interface KeuzelijstEigenschappen {
   onWijzig: (waarde: string) => void;
 }
 
-/**
- * De eindverantwoordelijke is een lid (R17) en een drankhaler komt uit de Raad van Elf (7-12-2026); op elke andere plek,
- * ook BOB, mag iemand van buiten de vereniging.
- */
 /** Eén lid op twee plekken kan alleen als hij eindverantwoordelijke is en ook de BOB of de bonnenkassa (R6). */
 function mogSamen(a: string, b: string): boolean {
   const ev = (rol: string) => rol === 'eindverantwoordelijke';
@@ -157,6 +172,10 @@ function mogSamen(a: string, b: string): boolean {
   return (ev(a) && erbij(b)) || (ev(b) && erbij(a));
 }
 
+/**
+ * De eindverantwoordelijke is een lid (R17) en een drankhaler komt uit de Raad van Elf (7-12-2026); op elke andere plek,
+ * ook BOB, mag iemand van buiten de vereniging.
+ */
 function magExtern(rol: string): boolean {
   return rol !== 'eindverantwoordelijke' && rol !== 'drankhaler';
 }
@@ -184,8 +203,8 @@ function Keuzelijst({
   const geschikt = kandidaten.filter((k) => magOpPlek(k, rol));
   const stond = bezetterId && !geschikt.some((k) => k.id === bezetterId);
   // Leden zonder dienst dit seizoen staan bovenaan in een eigen groep (UC-012); de rest blijft op alfabet.
-  const nogNiet = geschikt.filter((k) => k.diensten === 0);
-  const overig = geschikt.filter((k) => k.diensten !== 0);
+  const nogNiet = geschikt.filter((k) => aantalVoor(k, rol) === 0);
+  const overig = geschikt.filter((k) => aantalVoor(k, rol) !== 0);
   const optie = (kandidaat: Kandidaat) => {
     const reden = afgemeld.includes(kandidaat.id)
       ? 'afgemeld'
@@ -194,7 +213,7 @@ function Keuzelijst({
         : null;
     return (
       <option key={kandidaat.id} value={kandidaat.id} disabled={reden !== null && kandidaat.id !== waarde}>
-        {optieLabel(kandidaat, reden)}
+        {optieLabel(kandidaat, reden, rol)}
       </option>
     );
   };

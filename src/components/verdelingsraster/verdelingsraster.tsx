@@ -3,7 +3,7 @@
 // het enige signaal is. De naam met het aantal staat bij hover en focus (data-naam) en voor een schermlezer (aria-label); het bolletje is
 // focusbaar zodat het ook met het toetsenbord en door te tikken werkt.
 
-import { dienstenTekst, trapVan, type Verdeling } from '@/lib/verdeling';
+import { apartTekst, dienstenTekst, trapVan, type Verdeling } from '@/lib/verdeling';
 
 import stijl from './verdelingsraster.module.css';
 
@@ -23,8 +23,15 @@ export function Verdelingsraster({ verdeling }: Eigenschappen) {
             key={rij.lidId}
             className={[stijl.lid, KLASSE[trapVan(rij.aantal)]].filter(Boolean).join(' ')}
             tabIndex={0}
-            data-naam={`${rij.naam} · ${rij.aantal} ${rij.aantal === 1 ? 'dienst' : 'diensten'} dit seizoen`}
-            aria-label={`${rij.naam}, ${dienstenTekst(rij.aantal)}`}
+            data-naam={[
+              `${rij.naam} · ${rij.aantal} ${rij.aantal === 1 ? 'dienst' : 'diensten'} dit seizoen`,
+              apartTekst(rij),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            aria-label={[`${rij.naam}, ${dienstenTekst(rij.aantal)}`, apartTekst(rij)]
+              .filter(Boolean)
+              .join(', ')}
           >
             {rij.initialen}
             {rij.aantal > 0 && (

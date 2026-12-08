@@ -37,12 +37,14 @@ export async function leesVerdelingsleden(supabase: Supabase): Promise<Verdeling
 export async function leesDiensten(supabase: Supabase, seizoen: number): Promise<Dienst[]> {
   const { data, error } = await supabase
     .from('rol_slots')
-    .select('bezetter_id, activiteiten!inner(seizoen, status)')
+    .select('bezetter_id, rol_type, activiteiten!inner(seizoen, status)')
     .not('bezetter_id', 'is', null)
     .in('rol_type', [...WERKDIENSTEN])
     .eq('activiteiten.seizoen', seizoen)
     .in('activiteiten.status', ['concept', 'gepubliceerd'])
     .limit(5000);
   if (error) throw new Error(`diensten niet te lezen: ${error.code ?? error.message}`);
-  return data.flatMap((slot): Dienst[] => (slot.bezetter_id ? [{ lidId: slot.bezetter_id }] : []));
+  return data.flatMap((slot): Dienst[] =>
+    slot.bezetter_id ? [{ lidId: slot.bezetter_id, rol: slot.rol_type }] : [],
+  );
 }

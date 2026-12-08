@@ -25,9 +25,23 @@ export const WERKDIENSTEN: readonly string[] = [
   'werker',
 ];
 
+/**
+ * Drankhaler en fotograaf tellen apart (bestuur, 8-12-2026): niet iedereen kan ze doen, dus ze zouden de telling van het gewone werk
+ * vertekenen. Het overzicht en de keuzelijsten tonen ze naast het aantal diensten.
+ */
+export const APARTE_DIENSTEN: readonly string[] = ['drankhaler', 'fotograaf'];
+
 /** Een bezette plek van een lid bij een activiteit van het seizoen. */
 export interface Dienst {
   lidId: string;
+  /** De rol van de plek; zonder rol telt de plek als gewone dienst. */
+  rol?: string;
+}
+
+/** Hoe vaak een lid drankhaler en fotograaf was dit seizoen. */
+export interface ApartAantal {
+  drankhaler: number;
+  fotograaf: number;
 }
 
 export interface VerdelingLid {
@@ -40,7 +54,10 @@ export interface VerdelingRij {
   lidId: string;
   naam: string;
   initialen: string;
+  /** Gewone diensten, zonder drankhaler en fotograaf. */
   aantal: number;
+  drankhaler: number;
+  fotograaf: number;
 }
 
 export interface Verdeling {
@@ -63,21 +80,47 @@ export function dienstenTekst(aantal: number): string {
   return `${aantal} ${aantal === 1 ? 'dienst' : 'diensten'} dit seizoen`;
 }
 
-/** Het aantal diensten per lid, uit de bezette plekken van het seizoen. */
+/** Het aantal gewone diensten per lid (zonder drankhaler en fotograaf), uit de bezette plekken van het seizoen. */
 export function telDiensten(diensten: readonly Dienst[]): Map<string, number> {
   const telling = new Map<string, number>();
-  for (const dienst of diensten) telling.set(dienst.lidId, (telling.get(dienst.lidId) ?? 0) + 1);
+  for (const dienst of diensten) {
+    if (dienst.rol && APARTE_DIENSTEN.includes(dienst.rol)) continue;
+    telling.set(dienst.lidId, (telling.get(dienst.lidId) ?? 0) + 1);
+  }
   return telling;
+}
+
+/** Hoe vaak elk lid drankhaler en fotograaf was. */
+export function telApart(diensten: readonly Dienst[]): Map<string, ApartAantal> {
+  const telling = new Map<string, ApartAantal>();
+  for (const dienst of diensten) {
+    if (dienst.rol !== 'drankhaler' && dienst.rol !== 'fotograaf') continue;
+    const aantal = telling.get(dienst.lidId) ?? { drankhaler: 0, fotograaf: 0 };
+    aantal[dienst.rol] += 1;
+    telling.set(dienst.lidId, aantal);
+  }
+  return telling;
+}
+
+/** "2× drankhaler · 1× fotograaf", of niets als het lid geen van beide was. */
+export function apartTekst(aantal: ApartAantal): string {
+  const delen: string[] = [];
+  if (aantal.drankhaler > 0) delen.push(`${aantal.drankhaler}× drankhaler`);
+  if (aantal.fotograaf > 0) delen.push(`${aantal.fotograaf}× fotograaf`);
+  return delen.join(' · ');
 }
 
 export function maakVerdeling(leden: readonly VerdelingLid[], diensten: readonly Dienst[]): Verdeling {
   const telling = telDiensten(diensten);
+  const apart = telApart(diensten);
   const rijen = leden
     .map((lid): VerdelingRij => ({
       lidId: lid.id,
       naam: `${lid.voornaam} ${lid.achternaam}`,
       initialen: initialen(lid.voornaam, lid.achternaam),
       aantal: telling.get(lid.id) ?? 0,
+      drankhaler: apart.get(lid.id)?.drankhaler ?? 0,
+      fotograaf: apart.get(lid.id)?.fotograaf ?? 0,
     }))
     .sort((a, b) => a.aantal - b.aantal || a.naam.localeCompare(b.naam, 'nl'));
   return { rijen, nogNiet: rijen.filter((rij) => rij.aantal === 0).length };
