@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { dienstenTekst, maakVerdeling, telDiensten, trapVan, type VerdelingLid } from './verdeling';
+import {
+  apartTekst,
+  dienstenTekst,
+  maakVerdeling,
+  telApart,
+  telDiensten,
+  trapVan,
+  type VerdelingLid,
+} from './verdeling';
 
 const LEDEN: VerdelingLid[] = [
   { id: 'a', voornaam: 'Anna', achternaam: 'Smeets' },
@@ -15,6 +23,35 @@ describe('telDiensten', () => {
     expect(telling.get('a')).toBe(2);
     expect(telling.get('b')).toBe(1);
     expect(telling.get('c')).toBeUndefined();
+  });
+});
+
+describe('drankhaler en fotograaf apart', () => {
+  const DIENSTEN = [
+    { lidId: 'a', rol: 'tapper' },
+    { lidId: 'a', rol: 'drankhaler' },
+    { lidId: 'a', rol: 'drankhaler' },
+    { lidId: 'b', rol: 'fotograaf' },
+  ];
+
+  it('telt drankhaler en fotograaf niet mee bij de gewone diensten', () => {
+    const telling = telDiensten(DIENSTEN);
+    expect(telling.get('a')).toBe(1);
+    expect(telling.get('b')).toBeUndefined();
+  });
+
+  it('telt ze wel apart, per lid', () => {
+    const apart = telApart(DIENSTEN);
+    expect(apart.get('a')).toEqual({ drankhaler: 2, fotograaf: 0 });
+    expect(apart.get('b')).toEqual({ drankhaler: 0, fotograaf: 1 });
+    expect(apart.get('c')).toBeUndefined();
+  });
+
+  it('zet ze in de rijen van het overzicht en schrijft ze uit', () => {
+    const rij = maakVerdeling(LEDEN, DIENSTEN).rijen.find((r) => r.lidId === 'a');
+    expect(rij).toMatchObject({ aantal: 1, drankhaler: 2, fotograaf: 0 });
+    expect(apartTekst({ drankhaler: 2, fotograaf: 1 })).toBe('2× drankhaler · 1× fotograaf');
+    expect(apartTekst({ drankhaler: 0, fotograaf: 0 })).toBe('');
   });
 });
 

@@ -2,6 +2,7 @@
 // corrigeren. Leden zien elke wijziging meteen en krijgen er een mail van (O-1). De eindverantwoordelijke is vast: alleen
 // rechtstreeks te vervangen, door iemand met een telefoonnummer (R21). De controles zelf staan in public.activiteit_opslaan
 // (pgTAP, `fase2_opslaan.test.sql`); deze tests bewijzen formulier, serveractie en wat een lid daarna ziet.
+import { kiesLid } from './kies-hulp.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -79,7 +80,7 @@ test('een gepubliceerde activiteit bewerken: de eindverantwoordelijke is vast en
   ).toHaveCount(1);
 
   await page.getByLabel('Locatie *').fill('Nieuwe zaal');
-  await page.getByLabel('Werker 2', { exact: true }).selectOption({ label: bert.naam });
+  await kiesLid(page.getByLabel('Werker 2', { exact: true }), bert.naam);
   await opslaan(page).click();
 
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
@@ -112,7 +113,7 @@ test('een eindverantwoordelijke zonder telefoonnummer: waarschuwing, en er wordt
   const id = maakGepubliceerd(naam, '2099-07-08', ger.id, anna.id);
 
   await page.goto(`/beheer/activiteiten/${id}`);
-  await page.getByLabel('Eindverantwoordelijke', { exact: true }).selectOption({ label: carla.naam });
+  await kiesLid(page.getByLabel('Eindverantwoordelijke', { exact: true }), carla.naam);
   // De waarschuwing zegt ook hoe het nummer erbij komt: er is nog geen scherm voor, dus via de ledenlijst.
   await expect(
     page
