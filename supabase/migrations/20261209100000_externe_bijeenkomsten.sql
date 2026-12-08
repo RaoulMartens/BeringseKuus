@@ -4,6 +4,9 @@
 
 alter table public.activiteiten add column extern boolean not null default false;
 
+-- Leesrechten op activiteiten zijn per kolom (fase1_rechten): de nieuwe kolom moet er expliciet bij.
+grant select (extern) on public.activiteiten to authenticated;
+
 create or replace function public.activiteit_opslaan(
   p_activiteit_id uuid default null,
   p_velden jsonb default '{}'::jsonb,

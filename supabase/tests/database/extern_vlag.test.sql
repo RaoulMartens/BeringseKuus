@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(6);
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -79,6 +79,12 @@ select public.activiteit_opslaan((select id from public.activiteiten where naam 
   (select versie from public.activiteiten where naam = 'T Receptie'));
 reset role;
 select is((select extern from public.activiteiten where naam = 'T Receptie'), false, 'de vlag is weer uit te zetten');
+
+select pg_temp.als('t_beheer', 'aal2');
+set local role authenticated;
+select is((select count(*)::int from public.activiteiten where naam = 'T Receptie' and extern = false), 1,
+  'een beheerder kan de kolom extern lezen (leesrechten per kolom)');
+reset role;
 
 select * from finish();
 rollback;
