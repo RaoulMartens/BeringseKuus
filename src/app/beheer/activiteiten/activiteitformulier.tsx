@@ -59,6 +59,8 @@ interface Eigenschappen {
   gepubliceerd?: boolean;
   /** Oud papier: de eindtijd en de eindverantwoordelijke zijn niet verplicht. */
   oudPapier?: boolean;
+  /** Al geweest: alleen de indeling is nog te wijzigen; de rest van het formulier is er niet. */
+  afgelopen?: boolean;
 }
 
 const START: FormulierStaat = { fouten: {}, melding: null, waarden: null, kenmerk: 'start', bak: null };
@@ -82,6 +84,7 @@ export function Activiteitformulier({
   raadsleden,
   gepubliceerd = false,
   oudPapier = false,
+  afgelopen = false,
 }: Eigenschappen) {
   const [staat, actie] = useActionState<FormulierStaat, FormData>(slaActiviteitOp, START);
   const formulier = useRef<HTMLFormElement>(null);
@@ -111,6 +114,7 @@ export function Activiteitformulier({
       <input type="hidden" name="modus" value={activiteitId ? 'bewerken' : 'nieuw'} />
       {activiteitId && <input type="hidden" name="activiteit_id" value={activiteitId} />}
       {versie !== null && <input type="hidden" name="versie" value={versie} />}
+      {afgelopen && <input type="hidden" name="afgelopen" value="1" />}
 
       {staat.melding && (
         <Melding soort="fout" rol="alert">
@@ -123,137 +127,141 @@ export function Activiteitformulier({
         </Melding>
       )}
 
-      <Kaart
-        titel="Wanneer en waar"
-        ondertitel={
-          gepubliceerd
-            ? 'Leden zien een wijziging meteen en krijgen er een mail van (niet bij de notitie).'
-            : 'Velden met * zijn verplicht om te kunnen publiceren. Opslaan als concept kan altijd, ook halfaf.'
-        }
-      >
-        <div className={stijl.velden}>
-          <Veld
-            id="naam"
-            name="naam"
-            label="Naam *"
-            maxLength={TEKENS_NAAM}
-            defaultValue={waarde('naam')}
-            fout={fouten.naam}
-          />
-          {/* Wanneer: de datum en de drie tijden in één rij (op een telefoon de datum eerst, daaronder de tijden). */}
-          <div className={stijl.wanneer}>
-            <Veld
-              id="datum"
-              name="datum"
-              label="Datum *"
-              type="date"
-              icoon="kalender"
-              defaultValue={waarde('datum')}
-              fout={fouten.datum}
-            />
-            <Veld
-              id="verzameltijd"
-              name="verzameltijd"
-              label="Verzameltijd"
-              type="time"
-              icoon="klok"
-              defaultValue={waarde('verzameltijd')}
-              fout={fouten.verzameltijd}
-            />
-            <Veld
-              id="starttijd"
-              name="starttijd"
-              label="Starttijd *"
-              type="time"
-              icoon="klok"
-              defaultValue={waarde('starttijd')}
-              fout={fouten.starttijd}
-            />
-            <Veld
-              id="eindtijd"
-              name="eindtijd"
-              label={oudPapier ? 'Eindtijd' : 'Eindtijd *'}
-              type="time"
-              icoon="klok"
-              defaultValue={waarde('eindtijd')}
-              fout={fouten.eindtijd}
-            />
-          </div>
-          {activiteitId === null && (
-            <Veld
-              id="aantal_dagen"
-              name="aantal_dagen"
-              label="Aantal dagen"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={14}
-              hulp="1 is één dag. Meer: dezelfde activiteit op opeenvolgende dagen vanaf deze datum, als concepten. Je kunt ze daarna samen wijzigen en publiceren."
-              defaultValue={waarde('aantal_dagen') || '1'}
-              fout={fouten.aantal_dagen}
-            />
-          )}
-          <Veld
-            id="locatie"
-            name="locatie"
-            label="Locatie *"
-            icoon="locatie"
-            maxLength={200}
-            defaultValue={waarde('locatie')}
-            fout={fouten.locatie}
-          />
-          <div className={stijl.rij}>
-            <Veld
-              id="bus_vertrektijd"
-              name="bus_vertrektijd"
-              label="Busvertrek"
-              type="time"
-              icoon="bus"
-              hulp="Leeg: er rijdt geen bus."
-              defaultValue={waarde('bus_vertrektijd')}
-              fout={fouten.bus_vertrektijd}
-            />
-            <Veld
-              id="bus_locatie"
-              name="bus_locatie"
-              label="Andere vertrekplaats"
-              maxLength={200}
-              hulp="Leeg: de bus vertrekt van de vaste plek van de vereniging."
-              defaultValue={waarde('bus_locatie')}
-              fout={fouten.bus_locatie}
-            />
-          </div>
-          <Aankruislijst
-            key={staat.kenmerk}
-            naam="groep"
-            legenda="Voor wie"
-            uitleg="Kies een of meer groepen (bijvoorbeeld Bestuur en Raad van Elf) en alleen die leden zien de activiteit."
-            alles={{ label: 'Iedereen', toelichting: ledenTekst(aantalLeden) }}
-            opties={groepen.map((groep) => ({
-              waarde: groep.id,
-              label: groep.naam,
-              toelichting: ledenTekst(groep.leden),
-            }))}
-            gekozen={staat.waarden?.groepen ?? begin.groepen}
-            uitklapbaar={{ icoon: 'groep' }}
-            fout={fouten.groepen}
-          />
-        </div>
-      </Kaart>
+      {!afgelopen && (
+        <>
+          <Kaart
+            titel="Wanneer en waar"
+            ondertitel={
+              gepubliceerd
+                ? 'Leden zien een wijziging meteen en krijgen er een mail van (niet bij de notitie).'
+                : 'Velden met * zijn verplicht om te kunnen publiceren. Opslaan als concept kan altijd, ook halfaf.'
+            }
+          >
+            <div className={stijl.velden}>
+              <Veld
+                id="naam"
+                name="naam"
+                label="Naam *"
+                maxLength={TEKENS_NAAM}
+                defaultValue={waarde('naam')}
+                fout={fouten.naam}
+              />
+              {/* Wanneer: de datum en de drie tijden in één rij (op een telefoon de datum eerst, daaronder de tijden). */}
+              <div className={stijl.wanneer}>
+                <Veld
+                  id="datum"
+                  name="datum"
+                  label="Datum *"
+                  type="date"
+                  icoon="kalender"
+                  defaultValue={waarde('datum')}
+                  fout={fouten.datum}
+                />
+                <Veld
+                  id="verzameltijd"
+                  name="verzameltijd"
+                  label="Verzameltijd"
+                  type="time"
+                  icoon="klok"
+                  defaultValue={waarde('verzameltijd')}
+                  fout={fouten.verzameltijd}
+                />
+                <Veld
+                  id="starttijd"
+                  name="starttijd"
+                  label="Starttijd *"
+                  type="time"
+                  icoon="klok"
+                  defaultValue={waarde('starttijd')}
+                  fout={fouten.starttijd}
+                />
+                <Veld
+                  id="eindtijd"
+                  name="eindtijd"
+                  label={oudPapier ? 'Eindtijd' : 'Eindtijd *'}
+                  type="time"
+                  icoon="klok"
+                  defaultValue={waarde('eindtijd')}
+                  fout={fouten.eindtijd}
+                />
+              </div>
+              {activiteitId === null && (
+                <Veld
+                  id="aantal_dagen"
+                  name="aantal_dagen"
+                  label="Aantal dagen"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={14}
+                  hulp="1 is één dag. Meer: dezelfde activiteit op opeenvolgende dagen vanaf deze datum, als concepten. Je kunt ze daarna samen wijzigen en publiceren."
+                  defaultValue={waarde('aantal_dagen') || '1'}
+                  fout={fouten.aantal_dagen}
+                />
+              )}
+              <Veld
+                id="locatie"
+                name="locatie"
+                label="Locatie *"
+                icoon="locatie"
+                maxLength={200}
+                defaultValue={waarde('locatie')}
+                fout={fouten.locatie}
+              />
+              <div className={stijl.rij}>
+                <Veld
+                  id="bus_vertrektijd"
+                  name="bus_vertrektijd"
+                  label="Busvertrek"
+                  type="time"
+                  icoon="bus"
+                  hulp="Leeg: er rijdt geen bus."
+                  defaultValue={waarde('bus_vertrektijd')}
+                  fout={fouten.bus_vertrektijd}
+                />
+                <Veld
+                  id="bus_locatie"
+                  name="bus_locatie"
+                  label="Andere vertrekplaats"
+                  maxLength={200}
+                  hulp="Leeg: de bus vertrekt van de vaste plek van de vereniging."
+                  defaultValue={waarde('bus_locatie')}
+                  fout={fouten.bus_locatie}
+                />
+              </div>
+              <Aankruislijst
+                key={staat.kenmerk}
+                naam="groep"
+                legenda="Voor wie"
+                uitleg="Kies een of meer groepen (bijvoorbeeld Bestuur en Raad van Elf) en alleen die leden zien de activiteit."
+                alles={{ label: 'Iedereen', toelichting: ledenTekst(aantalLeden) }}
+                opties={groepen.map((groep) => ({
+                  waarde: groep.id,
+                  label: groep.naam,
+                  toelichting: ledenTekst(groep.leden),
+                }))}
+                gekozen={staat.waarden?.groepen ?? begin.groepen}
+                uitklapbaar={{ icoon: 'groep' }}
+                fout={fouten.groepen}
+              />
+            </div>
+          </Kaart>
 
-      {/* Een eigen kaart met dezelfde titel als in het ontwerp; het label van het veld is er voor schermlezers. */}
-      <Kaart titel="Belangrijk om te weten">
-        <Tekstvak
-          id="notitie"
-          name="notitie"
-          label="Belangrijk om te weten"
-          labelVerborgen
-          maxLength={TEKENS_NOTITIE}
-          hulp="Vrij tekstveld, mag later worden aangevuld."
-          defaultValue={waarde('notitie')}
-          fout={fouten.notitie}
-        />
-      </Kaart>
+          {/* Een eigen kaart met dezelfde titel als in het ontwerp; het label van het veld is er voor schermlezers. */}
+          <Kaart titel="Belangrijk om te weten">
+            <Tekstvak
+              id="notitie"
+              name="notitie"
+              label="Belangrijk om te weten"
+              labelVerborgen
+              maxLength={TEKENS_NOTITIE}
+              hulp="Vrij tekstveld, mag later worden aangevuld."
+              defaultValue={waarde('notitie')}
+              fout={fouten.notitie}
+            />
+          </Kaart>
+        </>
+      )}
 
       <Kaart titel="Rolbezetting">
         <Plekken
@@ -273,38 +281,42 @@ export function Activiteitformulier({
         />
       </Kaart>
 
-      <Bak
-        key={`bak-${staat.kenmerk}`}
-        begin={bakUitTekst(staat.bak) ?? bak}
-        raadsleden={raadsleden}
-        leden={kandidaten.filter((kandidaat) => !kandidaat.extern).map(({ id, naam }) => ({ id, naam }))}
-        fout={fouten.bak}
-      />
+      {!afgelopen && (
+        <>
+          <Bak
+            key={`bak-${staat.kenmerk}`}
+            begin={bakUitTekst(staat.bak) ?? bak}
+            raadsleden={raadsleden}
+            leden={kandidaten.filter((kandidaat) => !kandidaat.extern).map(({ id, naam }) => ({ id, naam }))}
+            fout={fouten.bak}
+          />
 
-      <Kaart titel="Afmelden">
-        <div className={stijl.velden}>
-          <Veld
-            id="afmeld_deadline"
-            name="afmeld_deadline"
-            label="Afmeld-deadline"
-            type="datetime-local"
-            hulp="Leeg: vrij afmelden tot het einde."
-            defaultValue={waarde('afmeld_deadline')}
-            fout={fouten.afmeld_deadline}
-          />
-          <Veld
-            id="min_aanwezigen"
-            name="min_aanwezigen"
-            label="Minimaal aanwezig"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            hulp="Zonder afmeld-deadline geldt dit minimum niet."
-            defaultValue={waarde('min_aanwezigen')}
-            fout={fouten.min_aanwezigen}
-          />
-        </div>
-      </Kaart>
+          <Kaart titel="Afmelden">
+            <div className={stijl.velden}>
+              <Veld
+                id="afmeld_deadline"
+                name="afmeld_deadline"
+                label="Afmeld-deadline"
+                type="datetime-local"
+                hulp="Leeg: vrij afmelden tot het einde."
+                defaultValue={waarde('afmeld_deadline')}
+                fout={fouten.afmeld_deadline}
+              />
+              <Veld
+                id="min_aanwezigen"
+                name="min_aanwezigen"
+                label="Minimaal aanwezig"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                hulp="Zonder afmeld-deadline geldt dit minimum niet."
+                defaultValue={waarde('min_aanwezigen')}
+                fout={fouten.min_aanwezigen}
+              />
+            </div>
+          </Kaart>
+        </>
+      )}
     </form>
   );
 }

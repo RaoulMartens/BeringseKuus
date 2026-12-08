@@ -62,6 +62,10 @@ export type Uitkomst =
   | { ok: true; velden: ActiviteitVelden; wijzigingen: Wijziging[] }
   | { ok: false; fouten: Record<string, string> };
 
+/** Het formulier van een afgelopen activiteit: alleen de plekken (de indeling), geen velden. */
+export type IndelingUitkomst =
+  { ok: true; velden?: undefined; wijzigingen: Wijziging[] } | { ok: false; fouten: Record<string, string> };
+
 /** Een lege invoer is "niet ingevuld" (null), niet een lege tekst. */
 const leeg = (waarde: unknown): unknown =>
   typeof waarde === 'string' && waarde.trim() === '' ? null : waarde;
@@ -275,7 +279,13 @@ function tekstVan(formulier: FormData, naam: string): string {
   return typeof waarde === 'string' ? waarde : '';
 }
 
-/** Leest het formulier. Een fout komt per veld terug (de eerste per veld), met de tekst voor bij het veld. */
+export function leesIndeling(formulier: FormData): IndelingUitkomst {
+  const fouten: Record<string, string> = {};
+  const wijzigingen = leesPlekken(formulier, fouten);
+  if (Object.keys(fouten).length > 0) return { ok: false, fouten };
+  return { ok: true, wijzigingen };
+}
+
 /** Hoeveel opeenvolgende dagen één nieuwe activiteit hooguit beslaat (een week of twee, bijvoorbeeld de donateurskaarten). */
 export const MAX_DAGEN = 14;
 
@@ -367,6 +377,7 @@ export function maakReeksRegels(
   return { ok: true, regels };
 }
 
+/** Leest het formulier. Een fout komt per veld terug (de eerste per veld), met de tekst voor bij het veld. */
 export function leesFormulier(formulier: FormData): Uitkomst {
   const invoer = {
     naam: tekstVan(formulier, 'naam'),

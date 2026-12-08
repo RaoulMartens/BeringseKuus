@@ -8,6 +8,7 @@ import {
   leesAantalDagen,
   leesFormulier,
   leesOpslagDoel,
+  leesIndeling,
   leesWaarden,
   maakReeksRegels,
   vertaalOpslagfout,
@@ -68,7 +69,9 @@ export async function slaActiviteitOp(_vorige: FormulierStaat, formulier: FormDa
     return antwoord({}, vertaalOpslagfout(code, {}).melding, waarden, bakTerug);
   }
 
-  const uitkomst = leesFormulier(formulier);
+  // Een afgelopen activiteit: alleen de indeling; de velden blijven zoals ze zijn (de database weigert ze ook).
+  const alleenIndeling = formulier.get('afgelopen') === '1';
+  const uitkomst = alleenIndeling ? leesIndeling(formulier) : leesFormulier(formulier);
   if (!uitkomst.ok) {
     return antwoord(uitkomst.fouten, null, waarden, bakTerug);
   }
@@ -85,7 +88,7 @@ export async function slaActiviteitOp(_vorige: FormulierStaat, formulier: FormDa
   if (doel.soort === 'nieuw') {
     const dagen = leesAantalDagen(formulier);
     if (!dagen.ok) return antwoord({ aantal_dagen: dagen.fout }, null, waarden, bakTerug);
-    if (dagen.aantal > 1) {
+    if (dagen.aantal > 1 && uitkomst.velden) {
       const reeks = maakReeksRegels(uitkomst.velden, uitkomst.wijzigingen, dagen.aantal);
       if (!reeks.ok) return antwoord(reeks.fouten, null, waarden, bakTerug);
       const supabase = await maakSupabase();

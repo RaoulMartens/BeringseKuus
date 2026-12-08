@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { Aanwezigheidkaart } from '@/components/aanwezigheidkaart/aanwezigheidkaart';
 import { Jouwstatus } from '@/components/jouwstatus/jouwstatus';
+import { Knop } from '@/components/knop/knop';
 import { Melding } from '@/components/melding/melding';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { WieKomter } from '@/components/wiekomter/wiekomter';
@@ -98,6 +99,12 @@ export default async function ActiviteitVoorLid({
           </div>
         }
       />
+      {/* Een activiteit die al geweest is: het bestuur kan achteraf nog de indeling aanpassen (de aanwezigheid staat hieronder). */}
+      {gebruiker.isBeheerder && activiteit.status === 'gepubliceerd' && !kanOvernemen && (
+        <Knop href={`/beheer/activiteiten/${activiteit.id}`} soort="tekst">
+          Indeling aanpassen
+        </Knop>
+      )}
       {gebruiker.isBeheerder && activiteit.status !== 'geannuleerd' && (
         <Aanwezigheidkaart activiteitId={activiteit.id} vanProgramma />
       )}
