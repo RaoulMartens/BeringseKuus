@@ -31,6 +31,7 @@ const VELDEN: ActiviteitVelden = {
   afmeld_deadline: '2027-02-24T20:00',
   min_aanwezigen: 4,
   groepen: ['g1'],
+  extern: false,
 };
 
 describe('leesAantalDagen', () => {

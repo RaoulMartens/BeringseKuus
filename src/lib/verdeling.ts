@@ -125,3 +125,69 @@ export function maakVerdeling(leden: readonly VerdelingLid[], diensten: readonly
     .sort((a, b) => a.aantal - b.aantal || a.naam.localeCompare(b.naam, 'nl'));
   return { rijen, nogNiet: rijen.filter((rij) => rij.aantal === 0).length };
 }
+
+// ===== Externe bijeenkomsten van het bestuur (bestuur, 7-12-2026) =====
+//
+// Bestuursleden wonen per seizoen minimaal 3 externe bijeenkomsten bij (recepties, P&M Liedjesfestival, Machtsoverdracht). Een
+// bijeenkomst is een activiteit met de vlag `extern`. Het systeem telt en laat zien; het blokkeert niets: afmelden blijft vrij.
+
+export const MIN_EXTERNE_BIJEENKOMSTEN = 3;
+
+/** Een gepubliceerde externe bijeenkomst van het seizoen. */
+export interface ExterneBijeenkomst {
+  id: string;
+  /** JJJJ-MM-DD. */
+  datum: string;
+}
+
+export interface ExterneAfmelding {
+  lidId: string;
+  activiteitId: string;
+}
+
+export interface ExternRij {
+  lidId: string;
+  naam: string;
+  initialen: string;
+  /** Bijeenkomsten die voorbij zijn en waarvoor het lid zich niet afmeldde. */
+  bijgewoond: number;
+  /** Bijeenkomsten die nog komen en waarvoor het lid niet is afgemeld. */
+  nogTeGaan: number;
+  /** Het minimum is gehaald. */
+  klaar: boolean;
+}
+
+/**
+ * Per bestuurslid hoeveel externe bijeenkomsten hij heeft bijgewoond: de bijeenkomsten van vóór `vandaag` waarvoor hij zich niet
+ * afmeldde. Wie er nog het minst heeft, staat vooraan; gelijk op alfabet.
+ */
+export function maakExternOverzicht(
+  bestuur: readonly VerdelingLid[],
+  bijeenkomsten: readonly ExterneBijeenkomst[],
+  afmeldingen: readonly ExterneAfmelding[],
+  vandaag: string,
+): ExternRij[] {
+  const afgemeld = new Set(afmeldingen.map((afmelding) => `${afmelding.lidId}|${afmelding.activiteitId}`));
+  return bestuur
+    .map((lid): ExternRij => {
+      const komt = bijeenkomsten.filter((bijeenkomst) => !afgemeld.has(`${lid.id}|${bijeenkomst.id}`));
+      const bijgewoond = komt.filter((bijeenkomst) => bijeenkomst.datum < vandaag).length;
+      return {
+        lidId: lid.id,
+        naam: `${lid.voornaam} ${lid.achternaam}`,
+        initialen: initialen(lid.voornaam, lid.achternaam),
+        bijgewoond,
+        nogTeGaan: komt.length - bijgewoond,
+        klaar: bijgewoond >= MIN_EXTERNE_BIJEENKOMSTEN,
+      };
+    })
+    .sort((a, b) => a.bijgewoond - b.bijgewoond || a.naam.localeCompare(b.naam, 'nl'));
+}
+
+/** "1 van 3 bijgewoond, nog 2 gepland", "3 van 3 bijgewoond". */
+export function externTekst(rij: Pick<ExternRij, 'bijgewoond' | 'nogTeGaan'>): string {
+  const basis = `${Math.min(rij.bijgewoond, MIN_EXTERNE_BIJEENKOMSTEN)} van ${MIN_EXTERNE_BIJEENKOMSTEN} bijgewoond`;
+  return rij.nogTeGaan > 0 && rij.bijgewoond < MIN_EXTERNE_BIJEENKOMSTEN
+    ? `${basis}, nog ${rij.nogTeGaan} gepland`
+    : basis;
+}

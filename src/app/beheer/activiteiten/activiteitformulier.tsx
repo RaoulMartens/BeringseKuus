@@ -244,6 +244,21 @@ export function Activiteitformulier({
                 uitklapbaar={{ icoon: 'groep' }}
                 fout={fouten.groepen}
               />
+              <label className={stijl.extern}>
+                <input
+                  type="checkbox"
+                  name="extern"
+                  value="ja"
+                  defaultChecked={waarde('extern') === 'ja'}
+                  key={staat.kenmerk}
+                />
+                <span>
+                  Externe bijeenkomst
+                  <small>
+                    Bijvoorbeeld een receptie. Telt mee voor de bestuursleden (minimaal 3 per seizoen).
+                  </small>
+                </span>
+              </label>
             </div>
           </Kaart>
 

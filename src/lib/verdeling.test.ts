@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   apartTekst,
+  externTekst,
+  maakExternOverzicht,
   dienstenTekst,
   maakVerdeling,
   telApart,
@@ -86,5 +88,52 @@ describe('trapVan en dienstenTekst', () => {
     expect(dienstenTekst(0)).toBe('nog geen dienst dit seizoen');
     expect(dienstenTekst(1)).toBe('1 dienst dit seizoen');
     expect(dienstenTekst(4)).toBe('4 diensten dit seizoen');
+  });
+});
+
+describe('externe bijeenkomsten van het bestuur', () => {
+  const bestuur: VerdelingLid[] = [
+    { id: 'a', voornaam: 'Ad', achternaam: 'Aalbers' },
+    { id: 'b', voornaam: 'Bo', achternaam: 'Bakker' },
+  ];
+  const bijeenkomsten = [
+    { id: 'r1', datum: '2026-11-20' },
+    { id: 'r2', datum: '2026-12-04' },
+    { id: 'r3', datum: '2027-01-10' },
+    { id: 'r4', datum: '2027-03-01' },
+  ];
+
+  it('telt alleen bijeenkomsten van vóór vandaag waarvoor het lid niet is afgemeld', () => {
+    const rijen = maakExternOverzicht(
+      bestuur,
+      bijeenkomsten,
+      [{ lidId: 'b', activiteitId: 'r1' }],
+      '2027-01-21',
+    );
+    const ad = rijen.find((rij) => rij.lidId === 'a');
+    const bo = rijen.find((rij) => rij.lidId === 'b');
+    expect(ad).toMatchObject({ bijgewoond: 3, nogTeGaan: 1, klaar: true });
+    expect(bo).toMatchObject({ bijgewoond: 2, nogTeGaan: 1, klaar: false });
+  });
+
+  it('zet wie er het minst heeft vooraan', () => {
+    const rijen = maakExternOverzicht(
+      bestuur,
+      bijeenkomsten,
+      [{ lidId: 'b', activiteitId: 'r1' }],
+      '2027-01-21',
+    );
+    expect(rijen.map((rij) => rij.lidId)).toEqual(['b', 'a']);
+  });
+
+  it('telt een bijeenkomst van vandaag nog niet als bijgewoond', () => {
+    const [rij] = maakExternOverzicht([bestuur[0]!], bijeenkomsten, [], '2027-01-10');
+    expect(rij).toMatchObject({ bijgewoond: 2, nogTeGaan: 2 });
+  });
+
+  it('zegt het in woorden', () => {
+    expect(externTekst({ bijgewoond: 1, nogTeGaan: 2 })).toBe('1 van 3 bijgewoond, nog 2 gepland');
+    expect(externTekst({ bijgewoond: 0, nogTeGaan: 0 })).toBe('0 van 3 bijgewoond');
+    expect(externTekst({ bijgewoond: 4, nogTeGaan: 1 })).toBe('3 van 3 bijgewoond');
   });
 });

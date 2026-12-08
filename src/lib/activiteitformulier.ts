@@ -56,6 +56,8 @@ export interface ActiviteitVelden {
   afmeld_deadline: string | null;
   min_aanwezigen: number | null;
   groepen: string[];
+  /** Een externe bijeenkomst (receptie, liedjesfestival, machtsoverdracht): telt voor de bestuursleden mee. */
+  extern: boolean;
 }
 
 export type Uitkomst =
@@ -110,6 +112,7 @@ const SCHEMA = z.object({
     return schoon === null ? null : typeof schoon === 'string' ? Number(schoon) : schoon;
   }, z.number('Vul een getal van 1 of meer in.').int('Vul een heel getal in.').min(1, 'Vul een getal van 1 of meer in.').max(100000, 'Dit getal is te groot.').nullable()),
   groepen: z.array(z.uuid('Kies een groep uit de lijst.')),
+  extern: z.boolean(),
 });
 
 const TIJDELIJK = /^[A-Za-z0-9_-]{1,40}$/;
@@ -322,6 +325,7 @@ export interface ReeksRegel {
   afmeld_deadline?: string;
   min_aanwezigen?: number;
   groepen?: string[];
+  extern?: boolean;
   plekken?: { rol_type: string; aantal: number }[];
 }
 
@@ -371,6 +375,7 @@ export function maakReeksRegels(
     }
     if (velden.min_aanwezigen !== null) regel.min_aanwezigen = velden.min_aanwezigen;
     if (velden.groepen.length > 0) regel.groepen = velden.groepen;
+    if (velden.extern) regel.extern = true;
     if (plekken.length > 0) regel.plekken = plekken;
     regels.push(regel);
   }
@@ -392,6 +397,7 @@ export function leesFormulier(formulier: FormData): Uitkomst {
     afmeld_deadline: tekstVan(formulier, 'afmeld_deadline'),
     min_aanwezigen: tekstVan(formulier, 'min_aanwezigen'),
     groepen: formulier.getAll('groep').filter((waarde): waarde is string => typeof waarde === 'string'),
+    extern: tekstVan(formulier, 'extern') === 'ja',
   };
   const velden = SCHEMA.safeParse(invoer);
   const fouten: Record<string, string> = {};
@@ -652,6 +658,7 @@ export const TEKSTVELDEN = [
   'notitie',
   'afmeld_deadline',
   'min_aanwezigen',
+  'extern',
   'aantal_dagen',
 ] as const;
 

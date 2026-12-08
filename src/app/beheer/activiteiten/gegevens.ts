@@ -124,7 +124,7 @@ export async function leesActiviteit(supabase: Supabase, id: string): Promise<Ac
   const { data: a, error } = await supabase
     .from('activiteiten')
     .select(
-      'id, naam, datum, verzameltijd, starttijd, eindtijd, locatie, bus_vertrektijd, bus_locatie, notitie, afmeld_deadline, min_aanwezigen, status, versie, bak_actief, type, eindigt_om',
+      'id, naam, datum, verzameltijd, starttijd, eindtijd, locatie, bus_vertrektijd, bus_locatie, notitie, afmeld_deadline, min_aanwezigen, extern, status, versie, bak_actief, type, eindigt_om',
     )
     .eq('id', id)
     .maybeSingle();
@@ -180,6 +180,7 @@ export async function leesActiviteit(supabase: Supabase, id: string): Promise<Ac
       notitie: a.notitie ?? '',
       afmeld_deadline: tijdstipVoorVeld(a.afmeld_deadline),
       min_aanwezigen: a.min_aanwezigen === null ? '' : String(a.min_aanwezigen),
+      extern: a.extern ? 'ja' : '',
     },
     gekozenGroepen: groepen.data.map((groep) => groep.groep_id),
     plekken: slots.data
