@@ -37,7 +37,6 @@ export async function neemDienstOver(_vorige: OvernemenStaat, formulier: FormDat
   if (error) {
     console.error(`dienst niet overgenomen: ${error.code ?? error.message}`);
     if (error.code !== 'BK001') return { melding: vertaalOvernemenfout('') };
-    if (error.message === 'geen_admin') redirect('/');
     let reden: string | undefined;
     try {
       const detail = error.details ? (JSON.parse(error.details) as { reden?: string }) : undefined;

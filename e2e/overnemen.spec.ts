@@ -11,7 +11,8 @@ import {
   ruimTestledenOp,
 } from './beheer-hulp.ts';
 import { psql } from './database-hulp.ts';
-import { ruimLidOp } from './mfa-hulp.ts';
+import { nieuwAdres } from './inloggen-hulp.ts';
+import { bevestigAdresVoor, maakLidMetRol, ruimLidOp } from './mfa-hulp.ts';
 import { WCAG } from './normen.ts';
 
 const kenmerk = `T${crypto.randomUUID().slice(0, 7)}`;
@@ -69,7 +70,41 @@ test('het bestuur neemt een dienst over in drie klikken', async ({ page }) => {
   ).toBe('1');
 });
 
-test('een gewoon lid ziet geen "Neem over"', async ({ page }) => {
-  await page.goto('/programma');
-  await expect(page).not.toHaveURL(/\/programma\/.+\/overnemen\//);
+test('een gewoon lid neemt een dienst over; wie hem had staat op afgemeld', async ({ page }) => {
+  const email = nieuwAdres();
+  const uid = await maakLidMetRol(email);
+  aangemaakt.push(uid);
+  await page.goto(await bevestigAdresVoor(email));
+  await page.getByRole('button', { name: 'Inloggen' }).click();
+  await expect(page).toHaveURL(/\/mijn$/);
+  const ik = lidIdVan(uid);
+
+  const lid = maakTestlid('Piet', kenmerk);
+  const activiteit = crypto.randomUUID();
+  psql(`
+    insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, status)
+    values ('${activiteit}', 'Overname lid ${kenmerk}', current_date + 31, '19:00', '23:00', 'Testzaal', 'gepubliceerd');
+    insert into public.rol_slots (activiteit_id, rol_type, bezetter_id, volgorde) values ('${activiteit}', 'werker', '${lid.id}', 1);
+  `);
+
+  await page.goto(`/programma/${activiteit}`);
+  await page.getByRole('link', { name: `Neem de dienst van ${lid.naam} over` }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: `Dienst van ${lid.naam} overnemen?` }),
+  ).toBeVisible();
+  await expect(page.getByText('staat daarna op afgemeld voor deze activiteit')).toBeVisible();
+  await page.getByRole('button', { name: 'Dienst overnemen' }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/programma/${activiteit}\\?overgenomen=`));
+  await expect(page.getByText('Je hebt de dienst als werker overgenomen.')).toBeVisible();
+  expect(
+    psql(
+      `select bezetter_id from public.rol_slots where activiteit_id = '${activiteit}' and rol_type = 'werker';`,
+    ).trim(),
+  ).toBe(ik);
+  expect(
+    psql(
+      `select count(*) from public.afmeldingen where activiteit_id = '${activiteit}' and lid_id = '${lid.id}' and door_overname;`,
+    ).trim(),
+  ).toBe('1');
 });

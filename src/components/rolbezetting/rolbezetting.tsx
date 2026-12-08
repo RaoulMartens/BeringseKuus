@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 
 import { Icoon, type IcoonNaam } from '@/components/icoon/icoon';
 import type { Rolgroep } from '@/lib/ledenactiviteit';
+import { isRuilbaar } from '@/lib/rollen';
 
 import stijl from './rolbezetting.module.css';
 
@@ -40,8 +41,10 @@ interface Eigenschappen {
   onderaan?: ReactNode;
   /** De kop van de kaart; "Bak" voor de bak (BA-8), die dezelfde opmaak heeft maar geen diensten bevat. */
   titel?: string;
-  /** Voor het bestuur: waar "Neem over" achter de naam van een ander naartoe gaat (een dienst overnemen). Zonder is er geen link. */
+  /** Waar "Neem over" achter de naam van een ander naartoe gaat (een dienst overnemen). Zonder is er geen link. */
   overnemen?: (lidId: string) => string;
+  /** Het bestuur neemt elke rol over (behalve eindverantwoordelijke); een gewoon lid alleen een rol die een lid ook zelf mag overdragen. */
+  overnemenAlleRollen?: boolean;
   /** Zonder icoon bij de kopjes: de kopjes van de bak (prins en adjudant, vorst, Raad van Elf) zijn geen diensten. */
   zonderIcoon?: boolean;
 }
@@ -54,6 +57,7 @@ export function Rolbezetting({
   titel = 'Rolbezetting',
   zonderIcoon = false,
   overnemen,
+  overnemenAlleRollen = false,
 }: Eigenschappen) {
   return (
     <section className={stijl.kaart} aria-label={`${titel} ${activiteit}`}>
@@ -71,15 +75,18 @@ export function Rolbezetting({
                 {groep.namen.map((naam) => (
                   <li key={naam.lidId} className={stijl.naam}>
                     {naam.jij ? <strong>{naam.naam} (jij)</strong> : <span>{naam.naam}</span>}
-                    {overnemen && !naam.jij && groep.rol !== 'eindverantwoordelijke' && (
-                      <Link
-                        href={overnemen(naam.lidId)}
-                        className={stijl.overnemen}
-                        aria-label={`Neem de dienst van ${naam.naam} over`}
-                      >
-                        Neem over
-                      </Link>
-                    )}
+                    {overnemen &&
+                      !naam.jij &&
+                      groep.rol !== 'eindverantwoordelijke' &&
+                      (overnemenAlleRollen || isRuilbaar(groep.rol)) && (
+                        <Link
+                          href={overnemen(naam.lidId)}
+                          className={stijl.overnemen}
+                          aria-label={`Neem de dienst van ${naam.naam} over`}
+                        >
+                          Neem over
+                        </Link>
+                      )}
                     {groep.rol === 'eindverantwoordelijke' && telefoon && (
                       <span className={stijl.telefoon}>
                         <Icoon naam="telefoon" className={stijl.telefoonIcoon} />

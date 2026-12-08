@@ -203,6 +203,7 @@ export type Database = {
         Row: {
           aangemaakt: string;
           activiteit_id: string;
+          door_overname: boolean;
           id: string;
           lid_id: string;
           toelichting: string | null;
@@ -211,6 +212,7 @@ export type Database = {
         Insert: {
           aangemaakt?: string;
           activiteit_id: string;
+          door_overname?: boolean;
           id?: string;
           lid_id: string;
           toelichting?: string | null;
@@ -218,6 +220,7 @@ export type Database = {
         Update: {
           aangemaakt?: string;
           activiteit_id?: string;
+          door_overname?: boolean;
           id?: string;
           lid_id?: string;
           toelichting?: string | null;

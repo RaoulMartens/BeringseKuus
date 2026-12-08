@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(15);
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -119,6 +119,14 @@ select pg_temp.als('t_dame');
 set local role authenticated;
 select is(public.t_rz($$ select public.meld_af('00000000-0000-4000-8000-0000000000b6') $$), 'geen fout',
   'voor Dames geldt geen limiet');
+reset role;
+-- Een afmelding door overname (iemand anders nam de dienst over) telt niet mee.
+insert into public.afmeldingen (activiteit_id, lid_id, door_overname)
+select ('00000000-0000-4000-8000-0000000000b' || g)::uuid, current_setting('test.raad1')::uuid, true from generate_series(1, 5) g;
+select pg_temp.als('t_raad1');
+set local role authenticated;
+select is(public.t_rz($$ select public.meld_af('00000000-0000-4000-8000-0000000000b6') $$), 'geen fout',
+  'afmeldingen door overname tellen niet mee voor de limiet');
 reset role;
 
 -- ===== Drankhaler: alleen de Raad =====
