@@ -296,7 +296,7 @@ select is_empty(
       where t.schemaname = 'public'
         and not exists (select 1 from information_schema.columns c
                          where c.table_schema = 'public' and c.table_name = t.tablename and c.column_name = 'vereniging_id')
-        and t.tablename <> all (array['leden_prive', 'lid_groep', 'rol_slots', 'afmeldingen', 'aanwezigheid', 'activiteit_groep',
+        and t.tablename <> all (array['leden_prive', 'agenda_koppelingen', 'lid_groep', 'rol_slots', 'afmeldingen', 'aanwezigheid', 'activiteit_groep',
                                       'verenigingen', 'roltypen']) $$,
   'elke tabel heeft vereniging_id of staat op de lijst afgeleid of gedeeld'
 );

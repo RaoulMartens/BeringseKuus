@@ -252,6 +252,39 @@ export type Database = {
           },
         ];
       };
+      agenda_koppelingen: {
+        Row: {
+          aangemaakt: string;
+          laatst_opgehaald: string | null;
+          lid_id: string;
+          token: string;
+          versie: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          aangemaakt?: string;
+          laatst_opgehaald?: string | null;
+          lid_id: string;
+          token: string;
+          versie?: number;
+        };
+        Update: {
+          aangemaakt?: string;
+          laatst_opgehaald?: string | null;
+          lid_id?: string;
+          token?: string;
+          versie?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'agenda_koppelingen_lid_id_fkey';
+            columns: ['lid_id'];
+            isOneToOne: true;
+            referencedRelation: 'leden';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       berichten: {
         Row: {
           aangemaakt: string;
@@ -984,6 +1017,9 @@ export type Database = {
         };
         Returns: Json;
       };
+      agenda_feed: { Args: { p_alleen_diensten?: boolean; p_token: string }; Returns: Json };
+      agenda_koppeling: { Args: Record<PropertyKey, never>; Returns: Json };
+      agenda_token_vernieuwen: { Args: Record<PropertyKey, never>; Returns: Json };
       beheerder_bevestigen: { Args: { p_app_id: string; p_lid_id: string }; Returns: Json };
       beheerder_intrekken: { Args: { p_lid_id: string }; Returns: Json };
       beheerder_kandidaten: {

@@ -49,6 +49,8 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   // ook vanaf een telefoon op het eigen netwerk kijken (http://192.168.…:3000, review PR14-05).
   // Fase 7: de agenda-feed krijgt hier een uitzondering. Die weigert http zelf, zodat een verkeerd ingesteld
   // abonnement meteen faalt (review PR11-01), en ververst geen sessie (review PR11-09).
+  // De agenda-feed (UC-008): geen sessie, geen pagina en dus geen CSP; http weigert de route zelf.
+  if (/^\/agenda\/[^/]+\.ics$/.test(request.nextUrl.pathname)) return NextResponse.next();
   if (omgeving === 'production' && !veiligeVerbinding(request.nextUrl)) {
     const naar = request.nextUrl.clone();
     naar.protocol = 'https:';
