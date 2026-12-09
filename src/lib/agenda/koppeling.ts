@@ -5,6 +5,14 @@
 // kopiëren en op een computer toevoegen bij "Andere agenda's", "Via URL").
 
 export type Wat = 'alles' | 'diensten';
+export type Toestel = 'iphone' | 'android';
+
+/** Het toestel uit de user-agent, voor de volgorde van de kaarten; null op een computer (dan beide kaarten open). */
+export function toestelUit(userAgent: string): Toestel | null {
+  if (/iPhone|iPad|iPod/.test(userAgent)) return 'iphone';
+  if (/Android/.test(userAgent)) return 'android';
+  return null;
+}
 
 /** Het https-adres van de feed, zonder keuze; `host` komt uit de aanvraag. */
 export function feedAdres(host: string, token: string): string {

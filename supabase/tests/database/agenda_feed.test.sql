@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(16);
 
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
 
@@ -59,6 +59,9 @@ set local role authenticated;
 select set_config('test.token', public.agenda_koppeling() ->> 'token', false);
 select is(public.agenda_koppeling() ->> 'token', current_setting('test.token'), 'het token blijft hetzelfde bij opnieuw openen');
 select ok(current_setting('test.token') ~ '^[a-f0-9]{64}$', 'het token is 64 willekeurige tekens');
+select is(public.agenda_koppeling() ->> 'aantal_diensten', '1', 'het aantal komende diensten (niet afgemeld, geen concept)');
+select ok((public.agenda_koppeling() ->> 'aantal_alles')::int >= 2, 'alle komende activiteiten tellen mee bij alles');
+select is(public.agenda_koppeling() -> 'alleen_diensten', 'null'::jsonb, 'nog niets opgehaald: geen keuze bekend');
 reset role;
 
 -- ===== De feed =====
@@ -84,6 +87,8 @@ select is((select e -> 'rollen'
 reset role;
 select isnt((select laatst_opgehaald from public.agenda_koppelingen where lid_id = current_setting('test.lid')::uuid), null,
   'het ophalen is vastgelegd (pas dan "gekoppeld")');
+select is((select alleen_diensten from public.agenda_koppelingen where lid_id = current_setting('test.lid')::uuid), false,
+  'de laatst opgehaalde keuze is vastgelegd (hier: alles)');
 
 -- ===== Nieuwe link =====
 select pg_temp.als('t_lid');

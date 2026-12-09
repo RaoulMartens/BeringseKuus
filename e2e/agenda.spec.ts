@@ -39,9 +39,9 @@ test('een lid zet de activiteiten in zijn agenda: link, feed, gekoppeld en een n
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zet de activiteiten in je agenda');
   await expect(page.getByText('Je agenda is gekoppeld')).toHaveCount(0);
 
-  const iphone = page.getByRole('link', { name: 'Zet in je agenda' }).first();
+  const iphone = page.locator('a[href^="webcal:"]');
   await expect(iphone).toHaveAttribute('href', /^webcal:\/\/.+\/agenda\/[a-f0-9]{64}\.ics$/);
-  await page.getByLabel('Alleen mijn diensten').check();
+  await page.getByRole('radio', { name: /^Mijn diensten/ }).check();
   await expect(iphone).toHaveAttribute('href', /\.ics\?wat=diensten$/);
 
   await page.waitForLoadState('load');
@@ -56,14 +56,32 @@ test('een lid zet de activiteiten in zijn agenda: link, feed, gekoppeld en een n
   expect(await antwoord.text()).toContain('BEGIN:VCALENDAR');
 
   await page.reload();
-  await expect(page.getByText('Je agenda is gekoppeld')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Je agenda is gekoppeld');
+  await expect(page.getByText(/^Voor het laatst bijgewerkt: vandaag/)).toBeVisible();
+  // De feed is zonder keuze opgehaald, dus "Alle activiteiten" staat aan; de toestelkaarten zijn weg tot je iets anders kiest.
+  await expect(page.getByRole('radio', { name: /^Alle activiteiten/ })).toBeChecked();
+  await expect(page.locator('a[href^="webcal:"]')).toHaveCount(0);
+  await page.getByRole('radio', { name: /^Mijn diensten/ }).check();
+  await expect(page.getByText('Koppel je agenda hieronder opnieuw')).toBeVisible();
+  await expect(page.locator('a[href^="webcal:"]')).toHaveAttribute('href', /\.ics\?wat=diensten$/);
 
   await page.getByRole('button', { name: 'Nieuwe link maken' }).click();
   await expect(page).toHaveURL(/\/agenda\?nieuw=1$/);
   await expect(page.getByText('Je hebt een nieuwe link')).toBeVisible();
-  await expect(page.getByText('Je agenda is gekoppeld')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zet de activiteiten in je agenda');
   expect((await page.request.get(oud)).status()).toBe(404);
   expect(await feedLink(page)).not.toBe(oud);
+});
+
+test('na de link kopiëren en na een tik staat de volgende stap op een eigen scherm', async ({ page }) => {
+  await logInAlsLid(page);
+  await page.goto('/agenda?stap=bevestigen');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bevestig op je telefoon');
+  await expect(page.getByRole('link', { name: 'Terug naar Mijn diensten' })).toBeVisible();
+  await page.goto('/agenda?stap=gekopieerd');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Link gekopieerd');
+  await page.getByRole('link', { name: 'Terug naar agenda' }).click();
+  await expect(page).toHaveURL(/\/agenda$/);
 });
 
 test('een onbekend of vreemd token geeft 404, zonder in te loggen', async ({ request }) => {

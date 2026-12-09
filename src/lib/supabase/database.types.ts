@@ -255,6 +255,7 @@ export type Database = {
       agenda_koppelingen: {
         Row: {
           aangemaakt: string;
+          alleen_diensten: boolean | null;
           laatst_opgehaald: string | null;
           lid_id: string;
           token: string;
@@ -263,6 +264,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           aangemaakt?: string;
+          alleen_diensten?: boolean | null;
           laatst_opgehaald?: string | null;
           lid_id: string;
           token: string;
@@ -270,6 +272,7 @@ export type Database = {
         };
         Update: {
           aangemaakt?: string;
+          alleen_diensten?: boolean | null;
           laatst_opgehaald?: string | null;
           lid_id?: string;
           token?: string;

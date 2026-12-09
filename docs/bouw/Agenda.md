@@ -31,3 +31,19 @@ Gebouwd 08-12-2026. Migratie `20261209120000_agenda_feed.sql`, databasetest `age
 - Een ingang vanuit het programma (alleen Mijn diensten nu).
 - Een bevestigingspagina voor "Nieuwe link maken" (het ontwerp heeft er geen).
 - De bak staat niet in "alleen mijn diensten" (zoals Mijn diensten).
+
+## Het scherm volgens het ontwerp (09-12-2026)
+
+Het eerste scherm was functioneel maar volgde het ontwerp niet (docs/visueel agenda, agenda-gelukt, agenda-android, agenda-gekoppeld). Nu:
+
+- De keuze is een radiogroep van twee tegels met het aantal komende activiteiten ("9 komende"); op een telefoon onder elkaar.
+- Een kaart per toestel die openklapt. De server leest de user-agent: op een iPhone staat de iPhone-kaart bovenaan en open en de
+  Android-kaart dicht (en andersom); op een computer staan beide open. Android heeft onder een lijn de drie stappen en de link in
+  een veld met de kopieerknop.
+- Na een tik op "Zet in je agenda" volgt het scherm "Bevestig op je telefoon", na het kopiëren "Link gekopieerd" (`/agenda?stap=…`).
+- Heeft de agenda-app de feed opgehaald, dan heet het scherm "Je agenda is gekoppeld", met wanneer en wat erin staat. Kies je iets
+  anders, dan verschijnen de toestelkaarten om opnieuw te koppelen.
+- Migratie `20261209130000_agenda_keuze`: de feed onthoudt wat de agenda-app ophaalt (`alleen_diensten`), en `agenda_koppeling`
+  geeft de aantallen.
+- Afwijking: de zin "Verandert er iets op de dag zelf, dan krijg je ook bericht" uit het ontwerp staat er niet; berichten per mail
+  zijn nog niet aangezet.

@@ -1,68 +1,160 @@
-/* Zet in je agenda (UC-008, wireframe agenda). */
-.knoppen {
+/* Zet in je agenda (UC-008), overgenomen uit docs/visueel/stijl.css sectie 16 en 20: de keuze als twee tegels met een rondje (een
+   radiogroep, geen filter), een kaart per toestel die openklapt, en de link in een veld met de kopieerknop ernaast. */
+.smal {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--gap-group);
 }
 
-.keuze {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.optie {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 400 0.875rem/1.4286 var(--font-tekst);
-  color: var(--neutraal-tekst);
-  cursor: pointer;
-}
-
-.optie input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--thema-primair);
-}
-
-.telefoon,
-.link {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--neutraal-lijn);
-}
-
-.kopje {
-  margin: 0;
-  font: 600 1rem/1.5 var(--font-tekst);
-  color: var(--neutraal-tekst);
-}
-
+.tekst,
 .uitleg,
-.klein,
-.voet {
+.klein {
   margin: 0;
   font: 400 0.875rem/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
-.klein {
-  font-size: 0.8125rem;
+.tekst {
+  color: var(--neutraal-tekst);
 }
 
-.voet {
+.klein {
+  font-size: 0.8125rem;
+  line-height: 1.5385;
+}
+
+/* ---- Keuze: twee tegels ---- */
+.tegels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tegel {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--neutraal-kaart);
+  box-shadow: inset 0 0 0 1px var(--neutraal-lijn-sterk);
+  color: var(--neutraal-tekst-zacht);
+  font: 400 0.875rem/1.4286 var(--font-tekst);
+  cursor: pointer;
+}
+
+.tegel:hover:not(:has(.radio:checked)) {
+  background: var(--neutraal-hover);
+}
+
+.tegel:has(.radio:checked) {
+  background: var(--thema-primair-tint);
+  box-shadow: inset 0 0 0 2px var(--thema-primair);
+  color: var(--neutraal-tekst);
+}
+
+.tegel:has(.radio:focus-visible) {
+  outline: 2px solid var(--thema-primair);
+  outline-offset: 2px;
+}
+
+/* het rondje: een echte radioknop (toetsenbord, schermlezer), getekend zoals het ontwerp */
+.radio {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  border-radius: 50%;
+  background: var(--neutraal-kaart);
+  box-shadow: inset 0 0 0 2px var(--neutraal-lijn-sterk);
+  cursor: pointer;
+}
+
+.radio:checked {
+  box-shadow: inset 0 0 0 2px var(--thema-primair);
+}
+
+.radio:checked::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--thema-primair);
+}
+
+.radio:focus-visible {
+  outline: none;
+}
+
+.tegeltekst {
+  min-width: 0;
+}
+
+.tegeltekst b {
+  display: block;
+  font: 700 1.125rem/1.4 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
+.opnieuw {
   margin-top: 16px;
 }
 
-/* Dezelfde vorm als de groene knop (Knop soort positief), als echte link: webcal:// kan niet via next/link. */
+/* ---- Een kaart per toestel ---- */
+.platform {
+  background: var(--neutraal-kaart);
+  border-radius: var(--radius-card);
+  padding: var(--padding-card);
+  min-width: 0;
+}
+
+.platformKop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.platformKop::-webkit-details-marker {
+  display: none;
+}
+
+.platformKop svg {
+  width: 20px;
+  height: 20px;
+  color: var(--neutraal-tekst-zacht);
+  transition: transform 0.15s;
+}
+
+.platform[open] .platformKop svg {
+  transform: rotate(180deg);
+}
+
+.platformKop:focus-visible {
+  outline: 2px solid var(--thema-primair);
+  outline-offset: 4px;
+  border-radius: var(--radius-control);
+}
+
+.titel {
+  margin: 0;
+  font: 700 1.25rem/1.4 var(--font-titel);
+  color: var(--thema-primair-tekst);
+}
+
+.platformInhoud {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+/* Dezelfde vorm als Knop soort primair, als echte link: webcal:// en een nieuw tabblad kunnen niet via next/link. */
 .knop {
   display: inline-flex;
   align-items: center;
@@ -70,10 +162,15 @@
   min-height: var(--control-default);
   padding: 0 var(--padding-control-x);
   border-radius: var(--radius-control);
-  background: var(--status-succes-vlak, var(--thema-primair));
-  color: #fff;
-  font: 600 0.875rem/1 var(--font-tekst);
+  background: var(--thema-primair);
+  color: var(--thema-op-primair);
+  font: 700 0.875rem/1.4286 var(--font-tekst);
   text-decoration: none;
+  transition: background-color 0.12s;
+}
+
+.knop:hover {
+  background: var(--thema-primair-hover);
 }
 
 .knop:focus-visible {
@@ -81,34 +178,138 @@
   outline-offset: 2px;
 }
 
-.adres {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  font-size: 0.8125rem;
+/* Android: de route in drie stappen onder een lijn, de link in een veld met de knop ernaast */
+.tweedeKeus {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--neutraal-lijn);
+}
+
+.stappen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: stap;
+  color: var(--neutraal-tekst-zacht);
+  font: 400 0.875rem/1.4286 var(--font-tekst);
+}
+
+.stappen li {
+  counter-increment: stap;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.stappen li::before {
+  content: counter(stap);
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--neutraal-vlak);
   color: var(--neutraal-tekst);
+  font: 700 0.8125rem/1 var(--font-tekst);
+}
+
+.kopieerrij {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.linkveld {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-default);
+  padding: 0 var(--padding-control-x);
+  border: 1px solid var(--neutraal-lijn-sterk);
+  border-radius: var(--radius-control);
+  background: var(--neutraal-kaart);
+  color: var(--neutraal-tekst-zacht);
+  font: 400 0.875rem/1.4286 var(--font-tekst);
+}
+
+.linkveld svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.linktekst {
+  min-width: 0;
+  font: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot {
+  display: flex;
 }
 
 .tekstknop {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--neutraal-tekst);
+  color: var(--neutraal-tekst-zacht);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
 }
 
-.verborgen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 @media (max-width: 700px) {
-  .knop {
+  .tegels {
+    grid-template-columns: 1fr;
+  }
+
+  .tegel {
+    align-items: center;
+    padding: 12px 14px;
+  }
+
+  .radio {
+    margin-top: 0;
+  }
+
+  /* naam en aantal op één regel: naast elkaar brak "Alle activiteiten" over drie regels */
+  .tegeltekst {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
+
+  .tegeltekst b {
+    display: inline;
+    font-size: 1rem;
+  }
+
+  .platformInhoud {
+    align-items: stretch;
+  }
+
+  .linkveld {
+    flex-basis: 100%;
+  }
+
+  .kopieerrij > *,
+  .slot > * {
     width: 100%;
   }
 }
