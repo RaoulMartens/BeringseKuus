@@ -25,10 +25,10 @@ test.beforeAll(() => {
       ('${naam('geweest')}', current_date - 5, '20:00', '23:00', 'Testlocatie', 'gepubliceerd'),
       ('${naam('bestuur')}', current_date + 6, '20:00', '23:00', 'Testlocatie', 'gepubliceerd'),
       ('${naam('concept')}', current_date + 7, null, null, null, 'concept'),
-      ('${naam('reeks')}', current_date + 20, '10:00', '12:00', 'Testlocatie', 'gepubliceerd'),
-      ('${naam('reeks')}', current_date + 21, '10:00', '12:00', 'Testlocatie', 'gepubliceerd'),
-      ('${naam('reeks')}', current_date + 22, '10:00', '12:00', 'Testlocatie', 'gepubliceerd'),
-      ('${naam('reeks')}', current_date + 23, '10:00', '12:00', 'Testlocatie', 'gepubliceerd');
+      ('${naam('reeks')}', (date_trunc('month', current_date) + interval '1 month')::date + 10, '10:00', '12:00', 'Testlocatie', 'gepubliceerd'),
+      ('${naam('reeks')}', (date_trunc('month', current_date) + interval '1 month')::date + 11, '10:00', '12:00', 'Testlocatie', 'gepubliceerd'),
+      ('${naam('reeks')}', (date_trunc('month', current_date) + interval '1 month')::date + 12, '10:00', '12:00', 'Testlocatie', 'gepubliceerd'),
+      ('${naam('reeks')}', (date_trunc('month', current_date) + interval '1 month')::date + 13, '10:00', '12:00', 'Testlocatie', 'gepubliceerd');
     insert into public.activiteit_groep (activiteit_id, groep_id)
       select a.id, g.id from public.activiteiten a, public.groepen g
        where a.naam = '${naam('bestuur')}' and g.naam = 'Bestuur';
