@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { leesFeed, maakAfspraak, omschrijving, type FeedRij } from './feed';
 import { maakAgenda } from './ics';
-import { androidLink, feedAdres, gekoppeldTekst, iphoneLink } from './koppeling';
+import { androidLink, feedAdres, gekoppeldTekst, iphoneLink, toestelUit } from './koppeling';
 
 const RIJ: FeedRij = {
   id: '3f1b7a52-8c1e-4d1b-9a6e-0c2a5b9e7d41',
@@ -59,6 +59,12 @@ describe('agenda-feed', () => {
 });
 
 describe('agenda-koppeling', () => {
+  it('herkent het toestel voor de volgorde van de kaarten; een computer is onbekend', () => {
+    expect(toestelUit('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe('iphone');
+    expect(toestelUit('Mozilla/5.0 (Linux; Android 15; Pixel 9)')).toBe('android');
+    expect(toestelUit('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBeNull();
+  });
+
   const adres = feedAdres('voorbeeld.nl', 'a'.repeat(64));
 
   it('geeft een webcal-link voor de iPhone, met of zonder de keuze voor diensten', () => {
