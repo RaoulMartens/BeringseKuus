@@ -1,5 +1,5 @@
-// "Wie is aan de beurt?" (UC-012, FO 9.2, bouwgids 8.2), met echte gegevens: het raster van alle leden met hun aantal diensten, een kaart op
-// het beheeroverzicht, en de groep "Nog niet aan de beurt" in de keuzelijst. De telregels zelf staan in src/lib/verdeling.test.ts;
+// "Wie is aan de beurt?" (UC-012, FO 9.2, bouwgids 8.2), met echte gegevens: de tabel "Diensten en afmeldingen" (/beheer/verdeling), met de
+// ingang op het beheeroverzicht, en de groep "Nog niet aan de beurt" in de keuzelijst. De telregels zelf staan in src/lib/verdeling.test.ts;
 // deze tests bewijzen de kaart, de leesroute en het formulier. Elk seizoen van het raster ligt ver in de toekomst en elke schermbreedte
 // heeft er een eigen, zodat de twee tests die tegelijk draaien elkaars activiteiten niet zien.
 import { kiesLid } from './kies-hulp.ts';
@@ -49,7 +49,9 @@ function plek(activiteit: string, rol: string, lid: string): void {
   );
 }
 
-test('het raster toont alle leden met hun aantal diensten, de minste eerst', async ({ page }, info) => {
+test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eerst', async ({
+  page,
+}, info) => {
   const j = seizoenVan(info.project.name);
   aangemaakt.push(await logInAlsBeheerder(page));
   const nog = maakTestlid('NogNiet', kenmerk);
@@ -68,36 +70,48 @@ test('het raster toont alle leden met hun aantal diensten, de minste eerst', asy
   plek(weg, 'tapper', geannuleerd.id);
   plek(een, 'werker', extern.id);
   psql(`insert into public.rol_slots (activiteit_id, rol_type, bezetter_id, plek_label, volgorde)
-        values ('${een}', 'bak', '${nog.id}', 'raadslid', 101);`);
+        values ('${een}', 'bak', '${nog.id}', 'raadslid', 101);
+        insert into public.afmeldingen (activiteit_id, lid_id) values ('${een}', '${nog.id}');`);
 
-  await page.goto(`/beheer?seizoen=${j}`);
-  await expect(page.getByRole('heading', { level: 2, name: 'Wie is aan de beurt?' })).toBeVisible();
+  // De ingang staat in een eigen kaart op het beheeroverzicht; het oude raster is weg.
+  await page.goto('/beheer');
+  await expect(page.getByRole('heading', { level: 2, name: 'Wie is aan de beurt?' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^Diensten en afmeldingen/ })).toBeVisible();
 
-  const raster = page.getByRole('region', { name: 'Alle leden en hun diensten dit seizoen' });
-  // Geen dienst: de bak telt niet, een geannuleerde activiteit telt niet.
-  const nogLid = raster.getByRole('listitem', { name: `${nog.naam}, nog geen dienst dit seizoen` });
-  const weggeLid = raster.getByRole('listitem', { name: `${geannuleerd.naam}, nog geen dienst dit seizoen` });
-  await expect(nogLid).toBeVisible();
-  await expect(weggeLid).toBeVisible();
-  // Wel diensten: gewoon programma, concept en oud papier tellen mee, met het getal op het bolletje.
-  const vaakLid = raster.getByRole('listitem', { name: `${vaak.naam}, 3 diensten dit seizoen` });
-  await expect(vaakLid).toBeVisible();
-  await expect(vaakLid).toContainText('3');
-  // De naam met het aantal staat bij het bolletje (hover, focus en tikken).
-  await expect(vaakLid).toHaveAttribute('data-naam', `${vaak.naam} · 3 diensten dit seizoen`);
+  await page.goto(`/beheer/verdeling?seizoen=${j}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Diensten en afmeldingen' })).toBeVisible();
+  const tabel = page.getByRole('table');
+  const rij = (naam: string) =>
+    tabel.getByRole('row').filter({ has: page.getByRole('link', { name: naam }) });
+  // Geen dienst: de bak telt niet, een geannuleerde activiteit telt niet. Wel een afmelding.
+  await expect(rij(nog.naam).locator('td').nth(2)).toHaveText('0');
+  await expect(rij(nog.naam).locator('td').nth(3)).toHaveText('1');
+  await expect(rij(geannuleerd.naam).locator('td').nth(2)).toHaveText('0');
+  // Wel diensten: gewoon programma, concept en oud papier tellen mee.
+  await expect(rij(vaak.naam).locator('td').nth(2)).toHaveText('3');
   // De minste diensten eerst.
-  const namen = await raster
-    .getByRole('listitem')
-    .evaluateAll((items) => items.map((i) => i.getAttribute('aria-label') ?? ''));
-  expect(namen.findIndex((n) => n.startsWith(nog.naam))).toBeLessThan(
-    namen.findIndex((n) => n.startsWith(vaak.naam)),
-  );
+  const namen = await tabel.getByRole('link').allTextContents();
+  expect(namen.indexOf(nog.naam)).toBeLessThan(namen.indexOf(vaak.naam));
   // Een externe helper staat er niet in.
-  await expect(page.getByText(extern.naam)).toHaveCount(0);
-  await expect(raster.getByRole('listitem', { name: new RegExp(extern.naam) })).toHaveCount(0);
+  await expect(tabel.getByText(extern.naam)).toHaveCount(0);
+
+  // Sorteren op Afgemeld, het meest bovenaan.
+  await tabel.getByRole('button', { name: 'Afgemeld' }).click();
+  await tabel.getByRole('button', { name: 'Afgemeld' }).click();
+  await expect(tabel.getByRole('columnheader', { name: /Afgemeld/ })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+  // Zoeken op naam.
+  await page.getByLabel('Zoek een lid').fill(vaak.naam);
+  await expect(tabel.getByRole('link')).toHaveCount(1);
 
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Een rij opent het lid.
+  await tabel.getByRole('link', { name: vaak.naam }).click();
+  await expect(page).toHaveURL(new RegExp(`/beheer/leden/${vaak.id}`));
 });
 
 test('de keuzelijst zet wie nog niet aan de beurt is geweest bovenaan in een eigen groep', async ({

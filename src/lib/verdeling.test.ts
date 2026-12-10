@@ -4,11 +4,11 @@ import {
   apartTekst,
   externTekst,
   maakExternOverzicht,
-  dienstenTekst,
+  maakIndeeltabel,
   maakVerdeling,
+  sorteerIndeeltabel,
   telApart,
   telDiensten,
-  trapVan,
   type VerdelingLid,
 } from './verdeling';
 
@@ -79,18 +79,6 @@ describe('maakVerdeling', () => {
   });
 });
 
-describe('trapVan en dienstenTekst', () => {
-  it('kent drie trappen', () => {
-    expect([0, 1, 2, 3, 9].map(trapVan)).toEqual(['geen', 'weinig', 'weinig', 'veel', 'veel']);
-  });
-
-  it('zegt het in woorden', () => {
-    expect(dienstenTekst(0)).toBe('nog geen dienst dit seizoen');
-    expect(dienstenTekst(1)).toBe('1 dienst dit seizoen');
-    expect(dienstenTekst(4)).toBe('4 diensten dit seizoen');
-  });
-});
-
 describe('externe bijeenkomsten van het bestuur', () => {
   const bestuur: VerdelingLid[] = [
     { id: 'a', voornaam: 'Ad', achternaam: 'Aalbers' },
@@ -135,5 +123,45 @@ describe('externe bijeenkomsten van het bestuur', () => {
     expect(externTekst({ bijgewoond: 1, nogTeGaan: 2 })).toBe('1 van 3 bijgewoond, nog 2 gepland');
     expect(externTekst({ bijgewoond: 0, nogTeGaan: 0 })).toBe('0 van 3 bijgewoond');
     expect(externTekst({ bijgewoond: 4, nogTeGaan: 1 })).toBe('3 van 3 bijgewoond');
+  });
+});
+
+describe('diensten en afmeldingen', () => {
+  const leden = LEDEN.map((lid) => ({ ...lid, groepen: lid.id === 'a' ? ['Dames'] : [] }));
+  const diensten = [
+    { lidId: 'a', rol: 'tapper', datum: '2027-01-09' },
+    { lidId: 'a', rol: 'ober', datum: '2026-12-05' },
+    { lidId: 'a', rol: 'buffet', datum: '2027-02-06' },
+    { lidId: 'a', rol: 'tapper', datum: '2027-01-21' },
+    { lidId: 'b', rol: 'drankhaler', datum: '2027-02-05' },
+  ];
+  const rijen = maakIndeeltabel(leden, diensten, new Map([['c', 2]]), '2027-01-21');
+  const rij = (id: string) => rijen.find((r) => r.lidId === id);
+
+  it('telt de diensten zonder drankhaler en fotograaf, en de afmeldingen per lid', () => {
+    expect(rij('a')).toMatchObject({ diensten: 4, afgemeld: 0, groepen: ['Dames'] });
+    expect(rij('b')).toMatchObject({ diensten: 0, drankhaler: 1 });
+    expect(rij('c')).toMatchObject({ diensten: 0, afgemeld: 2 });
+  });
+
+  it('kent de laatste dienst vóór vandaag en de volgende vanaf vandaag', () => {
+    expect(rij('a')).toMatchObject({ laatste: '2027-01-09', volgende: '2027-01-21' });
+    // Een drankhaler-dienst is ook een dienst voor de volgende.
+    expect(rij('b')?.volgende).toBe('2027-02-05');
+    expect(rij('d')).toMatchObject({ laatste: null, volgende: null });
+  });
+
+  it('zet de minste diensten eerst, gelijk op naam', () => {
+    expect(rijen.map((r) => r.lidId)).toEqual(['b', 'c', 'd', 'a']);
+  });
+
+  it('sorteert op een kolom, beide kanten op', () => {
+    expect(sorteerIndeeltabel(rijen, 'afgemeld', false)[0]?.lidId).toBe('c');
+    expect(sorteerIndeeltabel(rijen, 'naam', false).map((r) => r.lidId)).toEqual(['d', 'c', 'b', 'a']);
+  });
+
+  it('zet een lege datum altijd achteraan', () => {
+    expect(sorteerIndeeltabel(rijen, 'volgende', true).map((r) => r.lidId)).toEqual(['a', 'b', 'c', 'd']);
+    expect(sorteerIndeeltabel(rijen, 'volgende', false).map((r) => r.lidId)).toEqual(['b', 'a', 'c', 'd']);
   });
 });

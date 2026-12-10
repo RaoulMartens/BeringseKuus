@@ -36,6 +36,8 @@ export interface Dienst {
   lidId: string;
   /** De rol van de plek; zonder rol telt de plek als gewone dienst. */
   rol?: string;
+  /** De datum van de activiteit (JJJJ-MM-DD), voor de laatste en volgende dienst in "Diensten en afmeldingen". */
+  datum?: string;
 }
 
 /** Hoe vaak een lid drankhaler en fotograaf was dit seizoen. */
@@ -65,19 +67,6 @@ export interface Verdeling {
   rijen: VerdelingRij[];
   /** Hoeveel leden nog geen dienst hebben. */
   nogNiet: number;
-}
-
-/** Hoe donker het bolletje is: gestippeld bij geen dienst, licht bij één of twee, donker bij drie of meer. */
-export type Trap = 'geen' | 'weinig' | 'veel';
-
-export function trapVan(aantal: number): Trap {
-  return aantal === 0 ? 'geen' : aantal < 3 ? 'weinig' : 'veel';
-}
-
-/** "nog geen dienst dit seizoen", "1 dienst dit seizoen", "3 diensten dit seizoen". */
-export function dienstenTekst(aantal: number): string {
-  if (aantal === 0) return 'nog geen dienst dit seizoen';
-  return `${aantal} ${aantal === 1 ? 'dienst' : 'diensten'} dit seizoen`;
 }
 
 /** Het aantal gewone diensten per lid (zonder drankhaler en fotograaf), uit de bezette plekken van het seizoen. */
@@ -190,4 +179,95 @@ export function externTekst(rij: Pick<ExternRij, 'bijgewoond' | 'nogTeGaan'>): s
   return rij.nogTeGaan > 0 && rij.bijgewoond < MIN_EXTERNE_BIJEENKOMSTEN
     ? `${basis}, nog ${rij.nogTeGaan} gepland`
     : basis;
+}
+
+// ===== Diensten en afmeldingen (bestuur, 10-12-2026) =====
+//
+// Eén tabel voor het indelen: per lid de groep, het aantal diensten, hoe vaak hij zich afmeldde en de laatste en volgende dienst. Het
+// vervangt het raster "Wie is aan de beurt?" en de lijst "Afmeldingen per lid". Het systeem telt en laat zien; het bestuur beslist.
+
+export interface IndeelLid extends VerdelingLid {
+  groepen: string[];
+}
+
+export interface IndeelRij {
+  lidId: string;
+  naam: string;
+  groepen: string[];
+  /** Gewone diensten, zonder drankhaler en fotograaf (die tellen apart). */
+  diensten: number;
+  drankhaler: number;
+  fotograaf: number;
+  /** Afmeldingen voor gepubliceerde activiteiten van het seizoen. */
+  afgemeld: number;
+  /** De laatste dienst vóór vandaag en de eerste vanaf vandaag (JJJJ-MM-DD), elke werkdienst telt; null als die er niet is. */
+  laatste: string | null;
+  volgende: string | null;
+}
+
+/** Per lid één rij, de minste diensten eerst, gelijk op naam (zoals de groep "Nog niet aan de beurt" in de keuzelijst). */
+export function maakIndeeltabel(
+  leden: readonly IndeelLid[],
+  diensten: readonly Dienst[],
+  afgemeld: ReadonlyMap<string, number>,
+  vandaag: string,
+): IndeelRij[] {
+  const telling = telDiensten(diensten);
+  const apart = telApart(diensten);
+  const laatste = new Map<string, string>();
+  const volgende = new Map<string, string>();
+  for (const dienst of diensten) {
+    if (!dienst.datum) continue;
+    if (dienst.datum < vandaag) {
+      if ((laatste.get(dienst.lidId) ?? '') < dienst.datum) laatste.set(dienst.lidId, dienst.datum);
+    } else {
+      const huidig = volgende.get(dienst.lidId);
+      if (!huidig || dienst.datum < huidig) volgende.set(dienst.lidId, dienst.datum);
+    }
+  }
+  return leden
+    .map((lid): IndeelRij => ({
+      lidId: lid.id,
+      naam: `${lid.voornaam} ${lid.achternaam}`,
+      groepen: lid.groepen,
+      diensten: telling.get(lid.id) ?? 0,
+      drankhaler: apart.get(lid.id)?.drankhaler ?? 0,
+      fotograaf: apart.get(lid.id)?.fotograaf ?? 0,
+      afgemeld: afgemeld.get(lid.id) ?? 0,
+      laatste: laatste.get(lid.id) ?? null,
+      volgende: volgende.get(lid.id) ?? null,
+    }))
+    .sort((a, b) => a.diensten - b.diensten || a.naam.localeCompare(b.naam, 'nl'));
+}
+
+export type IndeelKolom = 'naam' | 'groep' | 'diensten' | 'afgemeld' | 'laatste' | 'volgende';
+
+/** De rijen gesorteerd op een kolom. Een lege datum staat altijd achteraan, welke kant je ook op sorteert; gelijk gaat op naam. */
+export function sorteerIndeeltabel(
+  rijen: readonly IndeelRij[],
+  kolom: IndeelKolom,
+  oplopend: boolean,
+): IndeelRij[] {
+  const naam = (a: IndeelRij, b: IndeelRij) => a.naam.localeCompare(b.naam, 'nl');
+  const richting = oplopend ? 1 : -1;
+  return [...rijen].sort((a, b) => {
+    switch (kolom) {
+      case 'naam':
+        return richting * naam(a, b);
+      case 'groep':
+        return richting * a.groepen.join(', ').localeCompare(b.groepen.join(', '), 'nl') || naam(a, b);
+      case 'diensten':
+      case 'afgemeld':
+        return richting * (a[kolom] - b[kolom]) || naam(a, b);
+      case 'laatste':
+      case 'volgende': {
+        const x = a[kolom];
+        const y = b[kolom];
+        if (x === y) return naam(a, b);
+        if (x === null) return 1;
+        if (y === null) return -1;
+        return richting * x.localeCompare(y);
+      }
+    }
+  });
 }

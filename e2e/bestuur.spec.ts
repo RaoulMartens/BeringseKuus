@@ -134,15 +134,12 @@ test('het bestuur ziet hoe vaak ieder lid zich dit seizoen afmeldde', async ({ p
     insert into public.afmeldingen (activiteit_id, lid_id) values ('${activiteit}', '${lies.id}');
   `);
 
-  await page.goto('/beheer');
-  await page.getByRole('link', { name: /^Afmeldingen per lid/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Afmeldingen per lid' })).toBeVisible();
-  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  // De oude lijst "Afmeldingen per lid" is opgegaan in "Diensten en afmeldingen"; een oude link komt daar uit.
+  await page.goto('/beheer/afmeldingen');
+  await expect(page.getByRole('heading', { level: 1, name: 'Diensten en afmeldingen' })).toBeVisible();
 
-  const rij = page.locator('details').filter({ hasText: lies.naam });
-  await expect(rij).toContainText('1 keer afgemeld');
-  await rij.locator('summary').click();
-  await expect(rij).toContainText(`Totaal ${kenmerk}`);
+  const rij = page.getByRole('row').filter({ has: page.getByRole('link', { name: lies.naam }) });
+  await expect(rij.locator('td').nth(3)).toHaveText('1');
 });
 
 test('het oud papier-schema gaat in één keer in de concepten', async ({ page }) => {

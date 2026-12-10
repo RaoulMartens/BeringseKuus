@@ -10,7 +10,7 @@ import { Melding } from '@/components/melding/melding';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Statuslabel } from '@/components/statuslabel/statuslabel';
 import { Tellers } from '@/components/tellers/tellers';
-import { ExterneBijeenkomstenKaart, Verdelingsraster } from '@/components/verdelingsraster/verdelingsraster';
+import { ExterneBijeenkomstenKaart } from '@/components/verdelingsraster/verdelingsraster';
 import { eisBeheer } from '@/lib/beheer';
 import {
   groepeerRegels,
@@ -144,7 +144,6 @@ function Ledenbeheerkaart({
       taak: teBevestigen === 0 ? null : ingangTekst(teBevestigen),
     },
     { href: '/beheer/wijzigingen', naam: 'Wijzigingen', taak: 'Wie deed wat' },
-    { href: '/beheer/afmeldingen', naam: 'Afmeldingen per lid', taak: 'Hoe vaak iemand zich afmeldde' },
   ];
   return (
     <Kaart titel="Ledenbeheer" label lijst>
@@ -157,6 +156,29 @@ function Ledenbeheerkaart({
             </span>
           </Lijstrij>
         ))}
+      </Lijst>
+    </Kaart>
+  );
+}
+
+/**
+ * De ingang naar "Diensten en afmeldingen" (UC-012, wireframe admin-activiteiten, "Indelen"): een eigen kaart naast Ledenbeheer, met in woorden hoeveel
+ * leden nog geen dienst hebben.
+ */
+function Indelenkaart({ nogNiet }: { nogNiet: number }) {
+  return (
+    <Kaart titel="Indelen" label lijst>
+      <Lijst>
+        <Lijstrij href="/beheer/verdeling">
+          <span className={stijl.tekst}>
+            <strong className={stijl.ingang}>Diensten en afmeldingen</strong>
+            <span className={stijl.aanwezig}>
+              {nogNiet === 0
+                ? 'Iedereen heeft een dienst'
+                : `${nogNiet} ${nogNiet === 1 ? 'lid' : 'leden'} nog zonder dienst`}
+            </span>
+          </span>
+        </Lijstrij>
       </Lijst>
     </Kaart>
   );
@@ -301,7 +323,7 @@ export default async function Beheer({
         <>
           <Aanmaken />
           <Ledenbeheerkaart nogNietIngelogd={nogNietIngelogd} teBevestigen={teBevestigen} />
-          {verdelingsleden.length > 0 && <Verdelingsraster verdeling={verdeling} />}
+          {verdelingsleden.length > 0 && <Indelenkaart nogNiet={verdeling.nogNiet} />}
           {externOverzicht.length > 0 && <ExterneBijeenkomstenKaart rijen={externOverzicht} />}
         </>
       }
