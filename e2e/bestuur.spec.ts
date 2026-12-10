@@ -124,6 +124,27 @@ test('het bestuur zet achteraf afmeldingen goed, ook bij een activiteit die al g
     .toBe('0');
 });
 
+test('het bestuur ziet hoe vaak ieder lid zich dit seizoen afmeldde', async ({ page }) => {
+  aangemaakt.push(await logInAlsBeheerder(page));
+  const lies = maakTestlid('Wendy', kenmerk);
+  const activiteit = crypto.randomUUID();
+  psql(`
+    insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, status)
+    values ('${activiteit}', 'Totaal ${kenmerk}', current_date, '19:00', '23:00', 'Testzaal', 'gepubliceerd');
+    insert into public.afmeldingen (activiteit_id, lid_id) values ('${activiteit}', '${lies.id}');
+  `);
+
+  await page.goto('/beheer');
+  await page.getByRole('link', { name: /^Afmeldingen per lid/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Afmeldingen per lid' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+  const rij = page.locator('details').filter({ hasText: lies.naam });
+  await expect(rij).toContainText('1 keer afgemeld');
+  await rij.locator('summary').click();
+  await expect(rij).toContainText(`Totaal ${kenmerk}`);
+});
+
 test('het oud papier-schema gaat in één keer in de concepten', async ({ page }) => {
   aangemaakt.push(await logInAlsBeheerder(page));
   const lid = maakTestlid('Rick', kenmerk);
