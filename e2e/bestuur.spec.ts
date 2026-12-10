@@ -87,6 +87,43 @@ test('het bestuur vinkt aan wie er in de bus zit, heen en terug', async ({ page 
   expect(piet.id).toBeTruthy();
 });
 
+test('het bestuur zet achteraf afmeldingen goed, ook bij een activiteit die al geweest is', async ({
+  page,
+}) => {
+  aangemaakt.push(await logInAlsBeheerder(page));
+  const lies = maakTestlid('Lies', kenmerk);
+  const kees = maakTestlid('Kees', kenmerk);
+  const activiteit = crypto.randomUUID();
+  psql(`
+    insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, status)
+    values ('${activiteit}', 'Geweest ${kenmerk}', current_date - 20, '19:00', '23:00', 'Testzaal', 'gepubliceerd');
+    insert into public.rol_slots (activiteit_id, rol_type, bezetter_id, volgorde) values ('${activiteit}', 'tapper', '${kees.id}', 1);
+  `);
+
+  await page.goto(`/beheer/activiteiten/${activiteit}`);
+  await page.getByRole('link', { name: 'Afmeldingen bijwerken' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: `Afmeldingen: Geweest ${kenmerk}` }),
+  ).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+  // Wie een plek heeft, kan niet worden afgemeld.
+  await expect(page.getByRole('checkbox', { name: new RegExp(kees.naam) })).toBeDisabled();
+
+  await page.getByRole('checkbox', { name: new RegExp(lies.naam) }).check();
+  await expect
+    .poll(() =>
+      psql(
+        `select count(*) from public.afmeldingen where activiteit_id = '${activiteit}' and lid_id = '${lies.id}';`,
+      ).trim(),
+    )
+    .toBe('1');
+  await page.getByRole('checkbox', { name: new RegExp(lies.naam) }).uncheck();
+  await expect
+    .poll(() => psql(`select count(*) from public.afmeldingen where activiteit_id = '${activiteit}';`).trim())
+    .toBe('0');
+});
+
 test('het oud papier-schema gaat in één keer in de concepten', async ({ page }) => {
   aangemaakt.push(await logInAlsBeheerder(page));
   const lid = maakTestlid('Rick', kenmerk);

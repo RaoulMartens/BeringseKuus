@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 
 import { Aanwezigheidkaart } from '@/components/aanwezigheidkaart/aanwezigheidkaart';
+import { Afmeldingenkaart } from '@/components/afmeldingenkaart/afmeldingenkaart';
 import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
@@ -99,7 +100,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
           <Statuspaneel
             status="Geweest"
             stip="vol"
-            uitleg="Deze activiteit is geweest. De indeling en de aanwezigheid kun je nog aanpassen, de rest staat vast."
+            uitleg="Deze activiteit is geweest. De indeling, de aanwezigheid en de afmeldingen kun je nog aanpassen, de rest staat vast."
             onderaan={
               <Knop href={`/programma/${activiteit.id}`} soort="tekst">
                 Zo zien leden het
@@ -201,6 +202,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
         afgelopen={afgelopen}
       />
       {gepubliceerd && <Aanwezigheidkaart activiteitId={activiteit.id} />}
+      {gepubliceerd && <Afmeldingenkaart activiteitId={activiteit.id} />}
       <div className={stijl.verwijderMobiel}>
         <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
           {gepubliceerd ? 'Activiteit verwijderen' : 'Concept verwijderen'}
