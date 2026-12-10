@@ -15,10 +15,12 @@ Er is geen eigen lijst met tellers. Het staat op de plek waar de keuze wordt gem
   eindverantwoordelijke (een vaste, benoemde persoon).
 - **Keuzelijst:** wie dit seizoen nog geen dienst heeft staat bovenaan in een eigen groep, **Nog niet aan de beurt**; de rest staat
   daaronder op alfabet, met "— 1 dienst dit seizoen" bij wie er één heeft.
-- **Raster `/beheer/verdeling`:** alle leden als hetzelfde bolletje met initialen als bij "Wie komt er?" (UC-010), met het aantal
-  diensten als klein getal. Gestippeld is nog geen dienst, licht groen één of twee, donker groen drie of meer; de minste eerst.
-  De naam met het aantal staat bij hover, focus en tikken en voor een schermlezer. De link "Alle ›" in de snelkeuze opent het
-  raster in een nieuw tabblad, zodat wat op het formulier nog niet is opgeslagen niet kwijtraakt.
+- **Diensten en afmeldingen `/beheer/verdeling`** (sinds 10-12-2026; vervangt het raster met bolletjes en de lijst "Afmeldingen
+  per lid"): één rustige tabel met per lid de groep, het aantal diensten, hoe vaak het lid zich afmeldde (gepubliceerde
+  activiteiten van het seizoen) en de laatste en volgende dienst. Sorteren op elke kolomkop, zoeken op naam, filteren op groep;
+  een rij opent het lid. Drankhaler en fotograaf tellen apart en staan klein onder de naam. Rechts de totalen van het seizoen.
+  Op mobiel vallen groep en datums weg. Ingang: een eigen kaart "Indelen" op het beheeroverzicht, met hoeveel leden nog geen
+  dienst hebben. `/beheer/afmeldingen` stuurt door naar deze tabel. Ontwerp: `admin-verdeling` in het visuele prototype.
 
 ## Wat er telt
 
@@ -29,18 +31,15 @@ scherm.
 
 ## Hoe het is gebouwd
 
-- `src/lib/verdeling.ts`: zuivere logica (`telDiensten`, `maakVerdeling`, `trapVan`, `dienstenTekst`), met tests.
+- `src/lib/verdeling.ts`: zuivere logica (`telDiensten`, `maakVerdeling`, `maakIndeeltabel`, `sorteerIndeeltabel`), met tests.
 - `src/app/beheer/verdeling/gegevens.ts`: leest leden en plekken via de rechten van de database; `leesKandidaten` (formulier)
-  gebruikt dezelfde telling, zodat keuzelijst, snelkeuze en raster hetzelfde getal laten zien. Geen nieuwe migratie.
-- `src/components/verdelingsraster/`: het raster. `src/app/beheer/activiteiten/plekken.tsx`: groep in de keuzelijst en
+  gebruikt dezelfde telling, zodat keuzelijst, snelkeuze en tabel hetzelfde getal laten zien. Geen nieuwe migratie.
+- `src/app/beheer/verdeling/`: de tabel (`indeeltabel.tsx` zoekt, filtert en sorteert in de browser). `src/app/beheer/activiteiten/plekken.tsx`: groep in de keuzelijst en
   `Snelkeuze`. De keuzelijst is nu een gecontroleerd veld, zodat een tik op een pil hem bijwerkt.
 - Het bliksemicoon is Phosphor `lightning` (MIT, dezelfde commit als de rest), in `scripts/maak-iconen.ts`.
 
 ## Wat nog open staat
 
-- **Ingang zonder lege plek:** het raster is alleen bereikbaar via de snelkeuze (of de link). Zijn alle plekken gevuld, dan staat er
-  geen snelkeuze en dus geen link. Een vaste ingang op het beheeroverzicht is bewust niet gebouwd (ontwerp: geen dubbele
-  elementen); beslis met de beheerders of dat nodig is.
-- Bij meer dan ongeveer honderd leden wordt het raster onrustig; dan past een filter op aantal.
+- Bij veel meer leden is een filter op aantal handig; zoeken en de groep zijn er al.
 - De snelkeuze staat op elk scherm dat de Rolbezetting toont (nieuw, bewerken, reeks); bij Excel-import en kopiëren van een seizoen
   worden plekken niet ingevuld, dus daar is geen snelkeuze.

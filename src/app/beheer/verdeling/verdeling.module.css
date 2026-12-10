@@ -1,0 +1,212 @@
+/* Diensten en afmeldingen (docs/visueel admin-verdeling, .wf-ledentabel): een rustige tabel op een witte kaart. De tabel loopt tot de rand van de
+   kaart, zodat de hover en de lijnen doorlopen; de tekst staat op de binnenrand en lijnt zo uit met de velden erboven. */
+
+.kaart {
+  background: var(--neutraal-kaart);
+  border-radius: var(--radius-card);
+  padding: var(--padding-card) 0 12px;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  padding: 0 var(--padding-card);
+}
+
+.zoek,
+.groep {
+  min-height: var(--control-default);
+  padding: 10px var(--padding-control-x);
+  background: var(--neutraal-kaart);
+  border: 1px solid var(--neutraal-lijn-sterk);
+  border-radius: var(--radius-control);
+  font: 400 0.875rem/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
+.zoek {
+  flex: 1;
+  min-width: 0;
+}
+
+.groep {
+  flex: none;
+  appearance: none;
+  padding-right: calc(var(--padding-control-x) + 16px + 12px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%235e5753'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--padding-control-x) center;
+  background-size: 16px 16px;
+}
+
+.leeg {
+  margin: var(--padding-card) 0 12px;
+  padding: 0 var(--padding-card);
+  color: var(--neutraal-tekst-zacht);
+}
+
+.tabel {
+  width: 100%;
+  margin-top: var(--padding-card);
+  border-collapse: collapse;
+  font: 400 0.9375rem/1.4 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
+.tabel th {
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--neutraal-lijn-sterk);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sorteer {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 0.8125rem/1.4 var(--font-tekst);
+  color: var(--neutraal-tekst-zacht);
+  cursor: pointer;
+}
+
+.sorteer:hover,
+th[aria-sort] .sorteer {
+  color: var(--neutraal-tekst);
+}
+
+.tabel td {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--neutraal-lijn);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tabel th:first-child,
+.tabel td:first-child {
+  padding-left: var(--padding-card);
+}
+
+.tabel th:last-child,
+.tabel td:last-child {
+  padding-right: var(--padding-card);
+}
+
+.tabel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* De hele rij is klikbaar: de link van de naam spant over de rij. */
+.tabel tbody tr {
+  position: relative;
+}
+
+.tabel tbody tr:hover td {
+  background: var(--neutraal-hover);
+}
+
+.naam {
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.naam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.naam:focus-visible {
+  outline: none;
+}
+
+.tabel tbody tr:has(.naam:focus-visible) {
+  outline: 2px solid var(--thema-primair);
+  outline-offset: -2px;
+}
+
+.apart {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--neutraal-tekst-zacht);
+}
+
+.breed {
+  color: var(--neutraal-tekst-zacht);
+}
+
+.tabel .getal {
+  width: 72px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pil {
+  display: inline-block;
+  min-width: 32px;
+  padding: 2px 10px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  text-align: center;
+  font: 700 0.875rem/1.4 var(--font-tekst);
+}
+
+.nul {
+  font-weight: 400;
+  color: var(--neutraal-tekst-zacht);
+}
+
+.dienst {
+  background: var(--status-succes-tint);
+  color: var(--status-succes-tekst);
+}
+
+.af {
+  background: var(--status-let-op-tint);
+  color: var(--status-let-op-tekst);
+}
+
+/* Totalen in de zijkolom: een gewone lijst, het getal rechts. */
+.totalen {
+  margin: 0;
+}
+
+.totalen div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--neutraal-lijn);
+  font-size: 0.875rem;
+}
+
+.totalen div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.totalen dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  .breed {
+    display: none;
+  }
+
+  .tabel th,
+  .tabel td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .tabel .getal {
+    width: 64px;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+}

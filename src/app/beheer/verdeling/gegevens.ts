@@ -43,7 +43,7 @@ export async function leesVerdelingsleden(supabase: Supabase): Promise<Verdeling
 export async function leesDiensten(supabase: Supabase, seizoen: number): Promise<Dienst[]> {
   const { data, error } = await supabase
     .from('rol_slots')
-    .select('bezetter_id, rol_type, activiteiten!inner(seizoen, status)')
+    .select('bezetter_id, rol_type, activiteiten!inner(seizoen, status, datum)')
     .not('bezetter_id', 'is', null)
     .in('rol_type', [...WERKDIENSTEN])
     .eq('activiteiten.seizoen', seizoen)
@@ -51,7 +51,7 @@ export async function leesDiensten(supabase: Supabase, seizoen: number): Promise
     .limit(5000);
   if (error) throw new Error(`diensten niet te lezen: ${error.code ?? error.message}`);
   return data.flatMap((slot): Dienst[] =>
-    slot.bezetter_id ? [{ lidId: slot.bezetter_id, rol: slot.rol_type }] : [],
+    slot.bezetter_id ? [{ lidId: slot.bezetter_id, rol: slot.rol_type, datum: slot.activiteiten.datum }] : [],
   );
 }
 
@@ -98,4 +98,32 @@ export async function leesExtern(
     bijeenkomsten,
     afmeldingen: afmeldingen.data.map((rij) => ({ lidId: rij.lid_id, activiteitId: rij.activiteit_id })),
   };
+}
+
+/** De groepen per lid (namen, op alfabet), voor de kolom Groep in "Diensten en afmeldingen". */
+export async function leesGroepenPerLid(supabase: Supabase): Promise<Map<string, string[]>> {
+  const { data, error } = await supabase.from('lid_groep').select('lid_id, groepen!inner(naam)').limit(5000);
+  if (error) throw new Error(`groepen niet te lezen: ${error.code ?? error.message}`);
+  const perLid = new Map<string, string[]>();
+  for (const rij of data) {
+    const lijst = perLid.get(rij.lid_id) ?? [];
+    lijst.push(rij.groepen.naam);
+    perLid.set(rij.lid_id, lijst);
+  }
+  for (const lijst of perLid.values()) lijst.sort((a, b) => a.localeCompare(b, 'nl'));
+  return perLid;
+}
+
+/** Hoe vaak elk lid zich afmeldde voor een gepubliceerde activiteit van het seizoen (voorbij en komend). */
+export async function leesAfmeldtelling(supabase: Supabase, seizoen: number): Promise<Map<string, number>> {
+  const { data, error } = await supabase
+    .from('afmeldingen')
+    .select('lid_id, activiteiten!inner(seizoen, status)')
+    .eq('activiteiten.seizoen', seizoen)
+    .eq('activiteiten.status', 'gepubliceerd')
+    .limit(20000);
+  if (error) throw new Error(`afmeldingen niet te lezen: ${error.code ?? error.message}`);
+  const telling = new Map<string, number>();
+  for (const rij of data) telling.set(rij.lid_id, (telling.get(rij.lid_id) ?? 0) + 1);
+  return telling;
 }
