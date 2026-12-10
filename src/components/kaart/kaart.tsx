@@ -5,10 +5,14 @@
 
 import type { ReactNode } from 'react';
 
+import { Icoon, type IcoonNaam } from '@/components/icoon/icoon';
+
 import stijl from './kaart.module.css';
 
 interface Eigenschappen {
   titel?: string;
+  /** Een icoon voor de titel, in de kleur van de titel (alleen de kaart In je agenda, docs/visueel/INDEX.md punt 67). */
+  icoon?: IcoonNaam;
   /** Het kopniveau in de pagina; kies het niveau dat bij de plek in de koppenstructuur hoort. */
   kop?: 'h2' | 'h3';
   /** Een zachte regel onder de titel. */
@@ -29,6 +33,7 @@ interface Eigenschappen {
 
 export function Kaart({
   titel,
+  icoon,
   kop: Kop = 'h2',
   ondertitel,
   actie,
@@ -37,7 +42,17 @@ export function Kaart({
   leeg,
   children,
 }: Eigenschappen) {
-  const titelKlasse = label ? stijl.label : stijl.titel;
+  const titelKlasse = [label ? stijl.label : stijl.titel, icoon ? stijl.metIcoon : undefined]
+    .filter(Boolean)
+    .join(' ');
+  const titelInhoud = icoon ? (
+    <>
+      <Icoon naam={icoon} />
+      {titel}
+    </>
+  ) : (
+    titel
+  );
   const kop = titel ? (
     <div
       className={[
@@ -50,11 +65,11 @@ export function Kaart({
     >
       {actie ? (
         <div className={stijl.titelrij}>
-          <Kop className={titelKlasse}>{titel}</Kop>
+          <Kop className={titelKlasse}>{titelInhoud}</Kop>
           {actie}
         </div>
       ) : (
-        <Kop className={titelKlasse}>{titel}</Kop>
+        <Kop className={titelKlasse}>{titelInhoud}</Kop>
       )}
       {ondertitel && <p className={stijl.ondertitel}>{ondertitel}</p>}
     </div>
