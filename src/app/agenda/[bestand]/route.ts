@@ -1,7 +1,9 @@
 // De agenda-feed (UC-008, R24): /agenda/<token>.ics, met ?wat=diensten voor alleen je eigen diensten. Een agenda-app haalt hem zelf op,
 // zonder sessie: het token is de toegang. De lessen uit proefroute 1 (Fase-0-plan 4):
 //
-// - alleen over https (een weigering, geen doorverwijzing: een verkeerd ingesteld abonnement faalt meteen);
+// - ook over http (besluit 10-12-2026): de Android-knop geeft Google een webcal://-link en Google haalt die over http op; https in die
+//   link weigert Google. Afweging: wie het verkeer tussen agenda-app en Cloudflare afluistert, ziet het token en daarmee de alleen-lezen feed van
+//   één lid; een nieuwe link maken zet dat recht. De rest van de site blijft https-only (middleware);
 // - niets loggen (het token staat in de URL; Workers Logs staan uit, docs/hosting.md);
 // - een onbekend of vreemd token geeft altijd dezelfde 404, zodat niemand kan afleiden welke tokens bestaan;
 // - een storing van de database geeft 503, niet 404: anders gooit een agenda-app alle afspraken weg;
@@ -10,7 +12,6 @@
 import { maakAfspraak, leesFeed } from '@/lib/agenda/feed';
 import { maakAgenda } from '@/lib/agenda/ics';
 import { maakAnoniemeSupabase } from '@/lib/supabase/anoniem';
-import { veiligeVerbinding } from '@/lib/verbinding';
 
 const TEKST = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' };
 
@@ -24,7 +25,7 @@ export async function GET(
 ): Promise<Response> {
   const { bestand } = await params;
   const url = new URL(aanvraag.url);
-  if (!veiligeVerbinding(url) || !bestand.endsWith('.ics')) return NIET_GEVONDEN();
+  if (!bestand.endsWith('.ics')) return NIET_GEVONDEN();
   const token = bestand.slice(0, -'.ics'.length);
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(token)) return NIET_GEVONDEN();
   const alleenDiensten = url.searchParams.get('wat') === 'diensten';
