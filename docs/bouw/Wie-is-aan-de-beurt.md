@@ -16,10 +16,10 @@ Er is geen eigen lijst met tellers. Het staat op de plek waar de keuze wordt gem
 - **Keuzelijst:** wie dit seizoen nog geen dienst heeft staat bovenaan in een eigen groep, **Nog niet aan de beurt**; de rest staat
   daaronder op alfabet, met "— 1 dienst dit seizoen" bij wie er één heeft.
 - **Diensten en afmeldingen `/beheer/verdeling`** (sinds 10-12-2026; vervangt het raster met bolletjes en de lijst "Afmeldingen
-  per lid"): één rustige tabel met per lid de groep, het aantal diensten, hoe vaak het lid zich afmeldde (gepubliceerde
+  per lid"): één rustige tabel met per lid het aantal diensten, hoe vaak het lid zich afmeldde (gepubliceerde
   activiteiten van het seizoen) en de laatste en volgende dienst. Sorteren op elke kolomkop, zoeken op naam, filteren op groep;
-  een rij opent het lid. Drankhaler en fotograaf tellen apart en staan klein onder de naam. Rechts de totalen van het seizoen.
-  Op mobiel vallen groep en datums weg. Ingang: een eigen kaart "Indelen" op het beheeroverzicht, met hoeveel leden nog geen
+  een rij opent het lid. De groepen en drankhaler en fotograaf (die apart tellen) staan klein onder de naam, zodat de tabel in de hoofdkolom past. Rechts de totalen van het seizoen.
+  Op mobiel vallen de datums weg. Ingang: een eigen kaart "Indelen" op het beheeroverzicht, met hoeveel leden nog geen
   dienst hebben. `/beheer/afmeldingen` stuurt door naar deze tabel. Ontwerp: `admin-verdeling` in het visuele prototype.
 
 ## Wat er telt

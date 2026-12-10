@@ -84,11 +84,11 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
   const rij = (naam: string) =>
     tabel.getByRole('row').filter({ has: page.getByRole('link', { name: naam }) });
   // Geen dienst: de bak telt niet, een geannuleerde activiteit telt niet. Wel een afmelding.
-  await expect(rij(nog.naam).locator('td').nth(2)).toHaveText('0');
-  await expect(rij(nog.naam).locator('td').nth(3)).toHaveText('1');
-  await expect(rij(geannuleerd.naam).locator('td').nth(2)).toHaveText('0');
+  await expect(rij(nog.naam).locator('td').nth(1)).toHaveText('0');
+  await expect(rij(nog.naam).locator('td').nth(2)).toHaveText('1');
+  await expect(rij(geannuleerd.naam).locator('td').nth(1)).toHaveText('0');
   // Wel diensten: gewoon programma, concept en oud papier tellen mee.
-  await expect(rij(vaak.naam).locator('td').nth(2)).toHaveText('3');
+  await expect(rij(vaak.naam).locator('td').nth(1)).toHaveText('3');
   // De minste diensten eerst.
   const namen = await tabel.getByRole('link').allTextContents();
   expect(namen.indexOf(nog.naam)).toBeLessThan(namen.indexOf(vaak.naam));

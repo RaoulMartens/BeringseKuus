@@ -139,7 +139,7 @@ test('het bestuur ziet hoe vaak ieder lid zich dit seizoen afmeldde', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Diensten en afmeldingen' })).toBeVisible();
 
   const rij = page.getByRole('row').filter({ has: page.getByRole('link', { name: lies.naam }) });
-  await expect(rij.locator('td').nth(3)).toHaveText('1');
+  await expect(rij.locator('td').nth(2)).toHaveText('1');
 });
 
 test('het oud papier-schema gaat in één keer in de concepten', async ({ page }) => {
