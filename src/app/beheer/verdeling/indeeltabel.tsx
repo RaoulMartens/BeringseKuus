@@ -1,7 +1,8 @@
 'use client';
 
 // De tabel van "Diensten en afmeldingen": zoeken op naam, filteren op groep en sorteren op elke kolom, zonder de pagina te herladen. De
-// rijen komen van de server; dit is alleen de weergave. Een rij opent het lid (de naam is de link, de hele rij is klikbaar).
+// rijen komen van de server; dit is alleen de weergave. Een rij opent het lid (de naam is de link, de hele rij is klikbaar). De groepen staan
+// onder de naam, niet in een eigen kolom: zo past de tabel in de hoofdkolom en zijn alle rijen even hoog.
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -13,7 +14,6 @@ import stijl from './verdeling.module.css';
 
 const KOLOMMEN: { kolom: IndeelKolom; kop: string; getal?: boolean; breed?: boolean }[] = [
   { kolom: 'naam', kop: 'Naam' },
-  { kolom: 'groep', kop: 'Groep', breed: true },
   { kolom: 'diensten', kop: 'Diensten', getal: true },
   { kolom: 'afgemeld', kop: 'Afgemeld', getal: true },
   { kolom: 'laatste', kop: 'Laatste dienst', breed: true },
@@ -88,54 +88,55 @@ export function Indeeltabel({ rijen, groepen }: { rijen: IndeelRij[]; groepen: s
       {zichtbaar.length === 0 ? (
         <p className={stijl.leeg}>Geen lid gevonden.</p>
       ) : (
-        <table className={stijl.tabel}>
-          <thead>
-            <tr>
-              {KOLOMMEN.map(({ kolom, kop, getal, breed }) => {
-                const actief = sortering.kolom === kolom;
+        <div className={stijl.schuif}>
+          <table className={stijl.tabel}>
+            <thead>
+              <tr>
+                {KOLOMMEN.map(({ kolom, kop, getal, breed }) => {
+                  const actief = sortering.kolom === kolom;
+                  return (
+                    <th
+                      key={kolom}
+                      scope="col"
+                      className={[getal ? stijl.getal : undefined, breed ? stijl.breed : undefined]
+                        .filter(Boolean)
+                        .join(' ')}
+                      aria-sort={actief ? (sortering.oplopend ? 'ascending' : 'descending') : undefined}
+                    >
+                      <button type="button" className={stijl.sorteer} onClick={() => sorteer(kolom)}>
+                        {kop}
+                        {actief && <span aria-hidden="true">{sortering.oplopend ? ' ↑' : ' ↓'}</span>}
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {zichtbaar.map((rij) => {
+                const onder = [rij.groepen.join(', '), apartTekst(rij)].filter(Boolean).join(' · ');
                 return (
-                  <th
-                    key={kolom}
-                    scope="col"
-                    className={[getal ? stijl.getal : undefined, breed ? stijl.breed : undefined]
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-sort={actief ? (sortering.oplopend ? 'ascending' : 'descending') : undefined}
-                  >
-                    <button type="button" className={stijl.sorteer} onClick={() => sorteer(kolom)}>
-                      {kop}
-                      {actief && <span aria-hidden="true">{sortering.oplopend ? ' ↑' : ' ↓'}</span>}
-                    </button>
-                  </th>
+                  <tr key={rij.lidId}>
+                    <td>
+                      <Link href={`/beheer/leden/${rij.lidId}`} className={stijl.naam}>
+                        {rij.naam}
+                      </Link>
+                      {onder && <span className={stijl.onder}>{onder}</span>}
+                    </td>
+                    <td className={stijl.getal}>
+                      <Getal aantal={rij.diensten} soort="dienst" />
+                    </td>
+                    <td className={stijl.getal}>
+                      <Getal aantal={rij.afgemeld} soort="af" />
+                    </td>
+                    <td className={stijl.breed}>{datum(rij.laatste)}</td>
+                    <td className={stijl.breed}>{datum(rij.volgende)}</td>
+                  </tr>
                 );
               })}
-            </tr>
-          </thead>
-          <tbody>
-            {zichtbaar.map((rij) => {
-              const apart = apartTekst(rij);
-              return (
-                <tr key={rij.lidId}>
-                  <td>
-                    <Link href={`/beheer/leden/${rij.lidId}`} className={stijl.naam}>
-                      {rij.naam}
-                    </Link>
-                    {apart && <span className={stijl.apart}>{apart}</span>}
-                  </td>
-                  <td className={stijl.breed}>{rij.groepen.join(', ') || '–'}</td>
-                  <td className={stijl.getal}>
-                    <Getal aantal={rij.diensten} soort="dienst" />
-                  </td>
-                  <td className={stijl.getal}>
-                    <Getal aantal={rij.afgemeld} soort="af" />
-                  </td>
-                  <td className={stijl.breed}>{datum(rij.laatste)}</td>
-                  <td className={stijl.breed}>{datum(rij.volgende)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
