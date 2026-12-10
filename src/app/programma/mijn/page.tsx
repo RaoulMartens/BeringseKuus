@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 
 import { Datumblok } from '@/components/datumblok/datumblok';
 import { Kaart } from '@/components/kaart/kaart';
-import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Seizoenslijn } from '@/components/seizoenslijn/seizoenslijn';
@@ -17,6 +16,7 @@ import { maakSupabase } from '@/lib/supabase/server';
 
 import stijl from '../programma.module.css';
 
+import { AgendakaartMobiel, AgendakaartZijkolom } from './agendakaart';
 import { leesAfmeldingen, leesDiensten } from './gegevens';
 
 export const metadata: Metadata = { title: 'Mijn diensten – Ledenplatform' };
@@ -55,17 +55,11 @@ export default async function MijnDiensten() {
       zijkolom={
         <>
           {seizoenslijn.length > 0 && <Seizoenslijn stops={seizoenslijn} />}
-          <Kaart titel="In je agenda" label>
-            <p className={stijl.leeg}>
-              Alle activiteiten of alleen je diensten in de agenda van je telefoon.
-            </p>
-            <Knop href="/agenda" soort="secundair" icoon="kalender">
-              Zet in je agenda
-            </Knop>
-          </Kaart>
+          <AgendakaartZijkolom />
         </>
       }
     >
+      <AgendakaartMobiel />
       {diensten.komend.length === 0 ? (
         <Kaart titel="Komende diensten" label>
           <p className={stijl.leeg}>Je staat nog nergens als dienst ingedeeld.</p>

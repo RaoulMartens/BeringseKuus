@@ -66,6 +66,19 @@
   padding-bottom: var(--padding-card);
 }
 
+/* een icoon voor de titel: 24 px, zonder vlak, in de kleur van de titel (.wf-titel-icoon) */
+.metIcoon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.metIcoon svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
 .ondertitel {
   margin: 0;
   font-size: 0.875rem;

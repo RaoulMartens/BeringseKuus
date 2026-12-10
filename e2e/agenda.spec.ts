@@ -34,7 +34,8 @@ test('een lid zet de activiteiten in zijn agenda: link, feed, gekoppeld en een n
 }) => {
   await logInAlsLid(page);
   await page.goto('/programma/mijn');
-  await page.getByRole('link', { name: 'Zet in je agenda' }).click();
+  // Op een groot scherm de knop in de zijkolom, op een telefoon de hele kaart bovenaan.
+  await page.locator('a[href="/agenda"]:visible').click();
   await expect(page).toHaveURL(/\/agenda$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zet de activiteiten in je agenda');
   await expect(page.getByText('Je agenda is gekoppeld')).toHaveCount(0);
