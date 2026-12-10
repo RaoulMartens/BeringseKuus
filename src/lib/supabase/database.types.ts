@@ -1020,6 +1020,20 @@ export type Database = {
         };
         Returns: Json;
       };
+      afmelding_zetten: {
+        Args: { p_activiteit_id: string; p_afgemeld: boolean; p_lid_id: string };
+        Returns: undefined;
+      };
+      afmeldingen_lezen: {
+        Args: { p_activiteit_id: string };
+        Returns: {
+          achternaam: string;
+          afgemeld: boolean;
+          lid_id: string;
+          plek: string;
+          voornaam: string;
+        }[];
+      };
       agenda_feed: { Args: { p_alleen_diensten?: boolean; p_token: string }; Returns: Json };
       agenda_koppeling: { Args: Record<PropertyKey, never>; Returns: Json };
       agenda_token_vernieuwen: { Args: Record<PropertyKey, never>; Returns: Json };
