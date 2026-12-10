@@ -144,6 +144,7 @@ function Ledenbeheerkaart({
       taak: teBevestigen === 0 ? null : ingangTekst(teBevestigen),
     },
     { href: '/beheer/wijzigingen', naam: 'Wijzigingen', taak: 'Wie deed wat' },
+    { href: '/beheer/afmeldingen', naam: 'Afmeldingen per lid', taak: 'Hoe vaak iemand zich afmeldde' },
   ];
   return (
     <Kaart titel="Ledenbeheer" label lijst>
