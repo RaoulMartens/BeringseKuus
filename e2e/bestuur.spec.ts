@@ -126,7 +126,7 @@ test('het bestuur zet achteraf afmeldingen goed, ook bij een activiteit die al g
 
 test('het bestuur ziet hoe vaak ieder lid zich dit seizoen afmeldde', async ({ page }) => {
   aangemaakt.push(await logInAlsBeheerder(page));
-  const lies = maakTestlid('Lies', kenmerk);
+  const lies = maakTestlid('Wendy', kenmerk);
   const activiteit = crypto.randomUUID();
   psql(`
     insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, status)
