@@ -22,9 +22,14 @@ Gebouwd 08-12-2026. Migratie `20261209120000_agenda_feed.sql`, databasetest `age
   5.4), want het scherm toont de link opnieuw.
 - **`agenda_feed` is de enige functie die anon mag uitvoeren** (de rechtentest is daarop aangepast): een agenda-app heeft geen sessie. De
   app-Worker krijgt zo geen beheersleutel van Supabase. Een onbekend token geeft niets prijs; de route geeft dan altijd dezelfde 404.
-- De lessen uit proefroute 1 (Fase-0-plan 4): alleen https, niets loggen, `Cache-Control: private, no-store`, vaste UID per activiteit
+- De lessen uit proefroute 1 (Fase-0-plan 4): niets loggen, `Cache-Control: private, no-store`, vaste UID per activiteit
   met `SEQUENCE` (de versie) en `LAST-MODIFIED`, 503 bij een storing (anders gooit een agenda-app alles weg), het token via POST.
-- De middleware slaat `/agenda/*.ics` over: geen sessie, geen doorverwijzing naar https (de route weigert http zelf).
+- De middleware slaat `/agenda/*.ics` over: geen sessie, geen doorverwijzing naar https.
+- **Sinds 10-12-2026 ook over http** (besluit van de bouwer; draait "alleen https" uit proefroute 1 en review PR11-01 terug). De
+  Android-knop (`render?cid=webcal://…`) liet Google de agenda toevoegen, maar Google haalt een webcal-abonnement over http op en kreeg
+  een 404; `cid=https://…` weigert Google ("kan de agenda niet toevoegen"). Afweging: over http kan wie het verkeer tussen agenda-app
+  en Cloudflare afluistert het token zien, en daarmee de alleen-lezen feed van één lid; "Nieuwe link maken" zet dat recht. De links
+  die het scherm toont blijven https of webcal, en de rest van de site blijft https-only.
 
 ## Nog niet
 
