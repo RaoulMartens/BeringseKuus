@@ -146,44 +146,68 @@ export function Activiteitformulier({
                 defaultValue={waarde('naam')}
                 fout={fouten.naam}
               />
-              {/* Wanneer: de datum en de drie tijden in één rij (op een telefoon de datum eerst, daaronder de tijden). */}
-              <div className={stijl.wanneer}>
-                <Veld
-                  id="datum"
-                  name="datum"
-                  label="Datum *"
-                  type="date"
-                  icoon="kalender"
-                  defaultValue={waarde('datum')}
-                  fout={fouten.datum}
-                />
-                <Veld
-                  id="verzameltijd"
-                  name="verzameltijd"
-                  label="Verzameltijd"
-                  type="time"
-                  icoon="klok"
-                  defaultValue={waarde('verzameltijd')}
-                  fout={fouten.verzameltijd}
-                />
-                <Veld
-                  id="starttijd"
-                  name="starttijd"
-                  label="Starttijd *"
-                  type="time"
-                  icoon="klok"
-                  defaultValue={waarde('starttijd')}
-                  fout={fouten.starttijd}
-                />
-                <Veld
-                  id="eindtijd"
-                  name="eindtijd"
-                  label={oudPapier ? 'Eindtijd' : 'Eindtijd *'}
-                  type="time"
-                  icoon="klok"
-                  defaultValue={waarde('eindtijd')}
-                  fout={fouten.eindtijd}
-                />
+              {/* Wanneer: de datum en de drie tijden in één rij (op een telefoon de datum eerst, daaronder de tijden). Met "Geen vaste
+                  tijd" aangevinkt verdwijnen de tijden (CSS :has, zonder state); de server negeert ze dan ook. */}
+              <div className={stijl.wanneerblok}>
+                <div className={stijl.wanneer}>
+                  <Veld
+                    id="datum"
+                    name="datum"
+                    label="Datum *"
+                    type="date"
+                    icoon="kalender"
+                    defaultValue={waarde('datum')}
+                    fout={fouten.datum}
+                  />
+                  <div className={stijl.tijdveld}>
+                    <Veld
+                      id="verzameltijd"
+                      name="verzameltijd"
+                      label="Verzameltijd"
+                      type="time"
+                      icoon="klok"
+                      defaultValue={waarde('verzameltijd')}
+                      fout={fouten.verzameltijd}
+                    />
+                    <Veld
+                      id="starttijd"
+                      name="starttijd"
+                      label="Starttijd *"
+                      type="time"
+                      icoon="klok"
+                      defaultValue={waarde('starttijd')}
+                      fout={fouten.starttijd}
+                    />
+                    <Veld
+                      id="eindtijd"
+                      name="eindtijd"
+                      label={oudPapier ? 'Eindtijd' : 'Eindtijd *'}
+                      type="time"
+                      icoon="klok"
+                      defaultValue={waarde('eindtijd')}
+                      fout={fouten.eindtijd}
+                    />
+                  </div>
+                </div>
+                <label className={stijl.extern}>
+                  <input
+                    type="checkbox"
+                    name="geen_vaste_tijd"
+                    value="ja"
+                    defaultChecked={waarde('geen_vaste_tijd') === 'ja'}
+                    key={staat.kenmerk}
+                    aria-describedby={fouten.geen_vaste_tijd ? 'geen_vaste_tijd-fout' : undefined}
+                  />
+                  <span>
+                    Geen vaste tijd
+                    <small>Ieder kiest zelf wanneer die dag, bijvoorbeeld donateurskaarten verkopen.</small>
+                    {fouten.geen_vaste_tijd && (
+                      <small id="geen_vaste_tijd-fout" className={stijl.fout}>
+                        {fouten.geen_vaste_tijd}
+                      </small>
+                    )}
+                  </span>
+                </label>
               </div>
               {activiteitId === null && (
                 <Veld

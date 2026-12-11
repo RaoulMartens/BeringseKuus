@@ -58,6 +58,8 @@ export interface ActiviteitVelden {
   groepen: string[];
   /** Een externe bijeenkomst (receptie, liedjesfestival, machtsoverdracht): telt voor de bestuursleden mee. */
   extern: boolean;
+  /** Geen vaste tijd (opdrachtgever, 11-12-2026): ieder kiest zelf wanneer die dag; dan zijn er geen tijden en mag publiceren zonder. */
+  geen_vaste_tijd: boolean;
 }
 
 export type Uitkomst =
@@ -113,6 +115,7 @@ const SCHEMA = z.object({
   }, z.number('Vul een getal van 1 of meer in.').int('Vul een heel getal in.').min(1, 'Vul een getal van 1 of meer in.').max(100000, 'Dit getal is te groot.').nullable()),
   groepen: z.array(z.uuid('Kies een groep uit de lijst.')),
   extern: z.boolean(),
+  geen_vaste_tijd: z.boolean(),
 });
 
 const TIJDELIJK = /^[A-Za-z0-9_-]{1,40}$/;
@@ -354,6 +357,12 @@ export function maakReeksRegels(
       aantallen.set(wijziging.rol_type, (aantallen.get(wijziging.rol_type) ?? 0) + 1);
     }
   }
+  if (velden.geen_vaste_tijd) {
+    return {
+      ok: false,
+      fouten: { geen_vaste_tijd: 'Geen vaste tijd kan alleen bij één dag. Kies 1 dag, of vul de tijden in.' },
+    };
+  }
   const plekken = [...aantallen].map(([rol_type, n]) => ({ rol_type, aantal: n }));
   if (plekken.some((plek) => plek.aantal > 20)) {
     return { ok: false, fouten: { plekken: 'Hooguit 20 plekken per rol.' } };
@@ -398,7 +407,14 @@ export function leesFormulier(formulier: FormData): Uitkomst {
     min_aanwezigen: tekstVan(formulier, 'min_aanwezigen'),
     groepen: formulier.getAll('groep').filter((waarde): waarde is string => typeof waarde === 'string'),
     extern: tekstVan(formulier, 'extern') === 'ja',
+    geen_vaste_tijd: tekstVan(formulier, 'geen_vaste_tijd') === 'ja',
   };
+  // Zonder vaste tijd tellen de tijdvelden niet (ze staan dan ook niet in beeld): wat er nog in stond, gaat niet mee en geeft geen fout.
+  if (invoer.geen_vaste_tijd) {
+    invoer.verzameltijd = '';
+    invoer.starttijd = '';
+    invoer.eindtijd = '';
+  }
   const velden = SCHEMA.safeParse(invoer);
   const fouten: Record<string, string> = {};
   if (!velden.success) {
@@ -632,10 +648,12 @@ export function nogNodigOmTePubliceren(a: {
   eindverantwoordelijkeHeeftTelefoon: boolean;
   /** Oud papier heeft geen eindtijd en geen eindverantwoordelijke nodig (bestuur, 7-12-2026). */
   oudPapier?: boolean;
+  /** Geen vaste tijd: dan zijn starttijd en eindtijd niet nodig (opdrachtgever, 11-12-2026). */
+  geenVasteTijd?: boolean;
 }): string[] {
   const lijst: string[] = [];
-  if (!a.starttijd) lijst.push('Starttijd');
-  if (!a.eindtijd && !a.oudPapier) lijst.push('Eindtijd');
+  if (!a.starttijd && !a.geenVasteTijd) lijst.push('Starttijd');
+  if (!a.eindtijd && !a.oudPapier && !a.geenVasteTijd) lijst.push('Eindtijd');
   if (!a.locatie) lijst.push('Locatie');
   if (a.oudPapier) return lijst;
   if (!a.heeftEindverantwoordelijke) lijst.push('Eindverantwoordelijke');
@@ -659,6 +677,7 @@ export const TEKSTVELDEN = [
   'afmeld_deadline',
   'min_aanwezigen',
   'extern',
+  'geen_vaste_tijd',
   'aantal_dagen',
 ] as const;
 

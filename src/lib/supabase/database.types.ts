@@ -112,6 +112,7 @@ export type Database = {
           eindigt_om: string;
           eindtijd: string | null;
           extern: boolean;
+          geen_vaste_tijd: boolean;
           id: string;
           locatie: string | null;
           min_aanwezigen: number | null;
@@ -139,6 +140,7 @@ export type Database = {
           eindigt_om?: never;
           eindtijd?: string | null;
           extern?: boolean;
+          geen_vaste_tijd?: boolean;
           id?: string;
           locatie?: string | null;
           min_aanwezigen?: number | null;
@@ -165,6 +167,7 @@ export type Database = {
           eindigt_om?: never;
           eindtijd?: string | null;
           extern?: boolean;
+          geen_vaste_tijd?: boolean;
           id?: string;
           locatie?: string | null;
           min_aanwezigen?: number | null;
