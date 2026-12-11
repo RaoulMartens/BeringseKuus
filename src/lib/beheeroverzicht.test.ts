@@ -311,6 +311,13 @@ describe('maakRij', () => {
     });
   });
 
+  it('telt een lege BOB-plek niet mee: de BOB is optioneel', () => {
+    const rij = maakRij({ ...basis, lege_plekken: 3, lege_plekken_per_rol: { werker: 2, bob: 1 } }, null)[0];
+    expect(rij).toMatchObject({ legePlekken: 2, legePlekkenPerRol: { werker: 2 } });
+    const alleenBob = maakRij({ ...basis, lege_plekken: 1, lege_plekken_per_rol: { bob: 1 } }, null)[0];
+    expect(alleenBob).toMatchObject({ legePlekken: 0, legePlekkenPerRol: {} });
+  });
+
   it('slaat een status over die we niet kennen', () => {
     expect(maakRij({ ...basis, status: 'verwijderd' }, null)).toEqual([]);
   });

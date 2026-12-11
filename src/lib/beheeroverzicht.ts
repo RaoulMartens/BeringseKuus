@@ -85,6 +85,9 @@ export function leesPlekkenPerRol(json: unknown): Record<string, number> {
   return uit;
 }
 
+/** Een rol waarvan een lege plek niets in de weg staat: geen taak, niet "nog leeg" bij publiceren (opdrachtgever, 11-12-2026). */
+export const OPTIONELE_ROL = 'bob';
+
 export function opsomming(delen: string[]): string {
   if (delen.length <= 1) return delen.join('');
   return `${delen.slice(0, -1).join(', ')} en ${delen[delen.length - 1]}`;
@@ -229,6 +232,8 @@ export function maakRij(
   tijd: string | null,
 ): OverzichtRij[] {
   if (!isActiviteitStatus(rij.status)) return [];
+  // De BOB is optioneel (opdrachtgever, 11-12-2026): een lege BOB-plek is geen taak en telt niet mee bij "diensten nog in te delen".
+  const { [OPTIONELE_ROL]: legeBob = 0, ...legePlekkenPerRol } = leesPlekkenPerRol(rij.lege_plekken_per_rol);
   return [
     {
       activiteitId: rij.activiteit_id,
@@ -239,8 +244,8 @@ export function maakRij(
       eindtijdOntbreekt: rij.eindtijd_ontbreekt,
       locatieOntbreekt: rij.locatie_ontbreekt,
       eindverantwoordelijkeOntbreekt: rij.eindverantwoordelijke_ontbreekt,
-      legePlekken: rij.lege_plekken,
-      legePlekkenPerRol: leesPlekkenPerRol(rij.lege_plekken_per_rol),
+      legePlekken: Math.max(0, rij.lege_plekken - legeBob),
+      legePlekkenPerRol,
       aanwezigen: rij.aanwezigen,
       aanwezigenRaad: rij.aanwezigen_raad,
       minAanwezigen: rij.min_aanwezigen,

@@ -5,7 +5,7 @@
 // activiteit, en een concept wordt nooit meer een concept. Er staat bewust niet dat iemand bericht krijgt: dat gaat in
 // deze versie nog niet uit (Datamodel-fase-2.md, O-1).
 
-import { opsomming } from '@/lib/beheeroverzicht';
+import { OPTIONELE_ROL, opsomming } from '@/lib/beheeroverzicht';
 import { plekAantal, vergelijkRollen } from '@/lib/rollen';
 
 export interface PlekVoorBevestiging {
@@ -13,10 +13,14 @@ export interface PlekVoorBevestiging {
   bezetterId: string | null;
 }
 
-/** "1 werker-plek, 2 drankhaler-plekken": wat er nog leeg is (zonder de eindverantwoordelijke, die moet er zijn); leeg als alles is ingedeeld. */
+/** "1 werker-plek, 2 drankhaler-plekken": wat er nog leeg is (zonder de eindverantwoordelijke, die moet er zijn, en zonder de BOB, die is optioneel); leeg als alles is ingedeeld. */
 export function nogLeegTekst(plekken: PlekVoorBevestiging[]): string | null {
   const leeg = plekken.filter(
-    (plek) => plek.bezetterId === null && plek.rol !== 'eindverantwoordelijke' && plek.rol !== 'bak',
+    (plek) =>
+      plek.bezetterId === null &&
+      plek.rol !== 'eindverantwoordelijke' &&
+      plek.rol !== 'bak' &&
+      plek.rol !== OPTIONELE_ROL,
   );
   const rollen = [...new Set(leeg.map((plek) => plek.rol))].sort(vergelijkRollen);
   const delen = rollen.map((rol) => plekAantal(rol, leeg.filter((plek) => plek.rol === rol).length));
