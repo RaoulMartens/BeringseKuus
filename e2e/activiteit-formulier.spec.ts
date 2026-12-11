@@ -71,7 +71,7 @@ test('een nieuw concept aanmaken met een doelgroep en plekken, en terug in het o
   await expect(page.getByText(`${naam} is opgeslagen als concept.`)).toBeVisible();
   const rij = page.getByRole('listitem').filter({ hasText: naam });
   await expect(rij).toContainText('concept');
-  await expect(rij).toContainText('Eindverantwoordelijke invullen, 3 plekken indelen');
+  await expect(rij).toContainText('Eindverantwoordelijke invullen, 2 tappers indelen');
 
   const id = activiteitId(naam);
   expect(psql(`select status, notitie, versie from public.activiteiten where id = '${id}';`).trim()).toBe(
