@@ -24,7 +24,8 @@ describe('nogLeegTekst', () => {
         { rol: 'werker', bezetterId: 'a' },
       ]),
     ).toBe('2 werker-plekken, 1 drankhaler-plek');
-    expect(nogLeegTekst([{ rol: 'bob', bezetterId: null }])).toBe('1 BOB-plek');
+    // De BOB is optioneel: een lege BOB-plek staat niet bij wat er nog leeg is.
+    expect(nogLeegTekst([{ rol: 'bob', bezetterId: null }])).toBeNull();
   });
 
   it('noemt een eigen rol bij zijn naam, na de vaste rollen; de bak en de eindverantwoordelijke niet', () => {
