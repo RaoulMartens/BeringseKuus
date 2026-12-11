@@ -125,6 +125,12 @@ describe('kiesWelkom', () => {
 });
 
 describe('maakTijdlijn', () => {
+  it('zonder vaste tijd staat er één regel, met de locatie', () => {
+    expect(maakTijdlijn(activiteit({ verzameltijd: null, starttijd: null, eindtijd: null }))).toEqual([
+      { tijd: 'Hele dag', wat: 'Geen vaste tijd', plek: 'Gemeenschapshuis De Kuus, Kerkstraat 12' },
+    ]);
+  });
+
   it('zonder bus verzamel je bij de locatie en begint de activiteit daar', () => {
     expect(maakTijdlijn(activiteit())).toEqual([
       { tijd: '18:30', wat: 'Verzamelen', plek: 'Gemeenschapshuis De Kuus, Kerkstraat 12' },
@@ -190,7 +196,7 @@ describe('maakTijdlijn', () => {
     ]);
     expect(
       maakTijdlijn(activiteit({ verzameltijd: null, starttijd: null, eindtijd: null, locatie: null })),
-    ).toEqual([]);
+    ).toEqual([{ tijd: 'Hele dag', wat: 'Geen vaste tijd' }]);
   });
 
   it('laat zonder locatie de plaats weg', () => {

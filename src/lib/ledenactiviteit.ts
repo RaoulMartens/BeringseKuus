@@ -96,6 +96,8 @@ export function maakTijdlijn(a: LedenActiviteit): Stop[] {
   voeg(a.busVertrektijd, 'Bus vertrekt', { icoon: 'bus' });
   voeg(a.starttijd, 'Begint');
   voeg(a.eindtijd, 'Is afgelopen');
+  // Geen vaste tijd (opdrachtgever, 11-12-2026): ieder kiest zelf wanneer die dag. Eén regel, zodat de locatie toch een plek heeft.
+  if (stops.length === 0) stops.push({ tijd: 'Hele dag', wat: 'Geen vaste tijd' });
 
   const locatie = a.locatie?.trim();
   const busplek = a.busLocatie?.trim();

@@ -76,3 +76,22 @@
   font: 400 0.875rem/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
+
+/* Geen vaste tijd: de drie tijdvelden staan gewoon in de rij van Wanneer (display: contents) en verdwijnen als het vinkje aan staat. */
+.wanneerblok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-field);
+}
+
+.tijdveld {
+  display: contents;
+}
+
+.wanneerblok:has(input[name='geen_vaste_tijd']:checked) .tijdveld {
+  display: none;
+}
+
+.fout {
+  color: var(--status-fout-tekst);
+}

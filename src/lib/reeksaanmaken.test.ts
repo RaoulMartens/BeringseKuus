@@ -32,6 +32,7 @@ const VELDEN: ActiviteitVelden = {
   min_aanwezigen: 4,
   groepen: ['g1'],
   extern: false,
+  geen_vaste_tijd: false,
 };
 
 describe('leesAantalDagen', () => {
@@ -63,6 +64,11 @@ describe('verschuifDatum', () => {
 });
 
 describe('maakReeksRegels', () => {
+  it('weigert geen vaste tijd bij meerdere dagen', () => {
+    const uit = maakReeksRegels({ ...VELDEN, geen_vaste_tijd: true }, [], 3);
+    expect(uit.ok).toBe(false);
+  });
+
   const PLEKKEN: Wijziging[] = [
     { handeling: 'plek_toevoegen', rol_type: 'tapper', tijdelijk_id: 'n1' },
     { handeling: 'plek_toevoegen', rol_type: 'tapper', tijdelijk_id: 'n2' },

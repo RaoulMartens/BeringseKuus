@@ -43,9 +43,28 @@ describe('leesFormulier: de velden', () => {
         afmeld_deadline: null,
         min_aanwezigen: null,
         extern: false,
+        geen_vaste_tijd: false,
         groepen: [],
       },
       wijzigingen: [],
+    });
+  });
+
+  it('laat de tijden weg bij geen vaste tijd, ook als er nog een (foute) tijd in een veld stond', () => {
+    const uit = leesFormulier(
+      formulier({
+        ...MINIMAAL,
+        geen_vaste_tijd: 'ja',
+        starttijd: '19:00',
+        eindtijd: 'xx',
+        verzameltijd: '18:30',
+      }),
+    );
+    expect(uit.ok && uit.velden).toMatchObject({
+      geen_vaste_tijd: true,
+      verzameltijd: null,
+      starttijd: null,
+      eindtijd: null,
     });
   });
 
@@ -279,6 +298,12 @@ describe('nogNodigOmTePubliceren', () => {
         eindverantwoordelijkeHeeftTelefoon: false,
       }),
     ).toEqual(['Starttijd', 'Eindtijd', 'Locatie', 'Eindverantwoordelijke']);
+  });
+
+  it('vraagt zonder vaste tijd niet om starttijd en eindtijd', () => {
+    expect(
+      nogNodigOmTePubliceren({ ...compleet, starttijd: null, eindtijd: null, geenVasteTijd: true }),
+    ).toEqual([]);
   });
 
   it('vraagt bij oud papier niet om een eindtijd en eindverantwoordelijke', () => {
