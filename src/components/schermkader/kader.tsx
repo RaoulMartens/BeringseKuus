@@ -3,7 +3,7 @@
 // onderdeel dat in de browser draait (de foutpagina, die moet werken als de server of de database niet antwoordt).
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 
 import { Bovenbalk, type MenuOnderdeel } from '@/components/bovenbalk/bovenbalk';
 import { Icoon } from '@/components/icoon/icoon';
@@ -11,6 +11,7 @@ import { Kopvlak } from '@/components/kopvlak/kopvlak';
 import { VERENIGING } from '@/lib/vereniging';
 
 import stijl from './schermkader.module.css';
+import { TerugLink } from './terug';
 
 interface Eigenschappen {
   onderdelen?: MenuOnderdeel[];
@@ -24,6 +25,18 @@ interface Eigenschappen {
   terug?: { href: string; tekst: string };
   zijkolom?: ReactNode;
   children: ReactNode;
+}
+
+/** De vaste terug-link van de pagina, zolang de browser het spoor nog niet heeft gelezen. */
+function VasteTerug({ terug, klasse }: { terug: { href: string; tekst: string }; klasse?: string }) {
+  return (
+    <nav className={klasse} aria-label="Terug">
+      <Link href={terug.href}>
+        <Icoon naam="pijl-links" />
+        {terug.tekst}
+      </Link>
+    </nav>
+  );
 }
 
 export function Kader({
@@ -47,14 +60,10 @@ export function Kader({
         gebruiker={gebruiker}
       />
       <main>
-        {terug && (
-          <nav className={stijl.terug} aria-label="Terug">
-            <Link href={terug.href}>
-              <Icoon naam="pijl-links" />
-              {terug.tekst}
-            </Link>
-          </nav>
-        )}
+        {/* useSearchParams vraagt om een Suspense-grens; tot de browser het spoor heeft gelezen, staat de vaste link er. */}
+        <Suspense fallback={terug ? <VasteTerug terug={terug} klasse={stijl.terug} /> : null}>
+          <TerugLink titel={titel} vast={terug} klasse={stijl.terug} />
+        </Suspense>
         <Kopvlak titel={titel} datum={datum} groot={groot} />
         <div className={stijl.inhoud}>
           <div className={stijl.hoofd}>{children}</div>

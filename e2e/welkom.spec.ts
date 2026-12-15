@@ -186,10 +186,8 @@ test('een afgemeld lid ziet dat; een activiteit zonder indeling, bus en notitie 
   await expect(page.getByRole('heading', { level: 1, name: naam })).toBeVisible();
   // De dag staat klein boven de naam in het kopvlak.
   await expect(page.getByText(/^[A-Z][a-z]+ \d+ [a-z]+$/).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Terug naar het programma' })).toHaveAttribute(
-    'href',
-    '/programma',
-  );
+  // Terug gaat naar de pagina waar je vandaan kwam: het inloggen eindigt op Mijn account (logInAlsLid), niet op het programma.
+  await expect(page.getByRole('link', { name: 'Terug naar Mijn account' })).toHaveAttribute('href', '/mijn');
   // Wat niet is ingevuld, staat er niet: geen regel over de bus of de notitie (ontwerpregel: toon alleen wat is ingevuld).
   await expect(page.getByText(/nog niet ingevuld/)).toHaveCount(0);
   await expect(page.getByText('Bus vertrekt')).toHaveCount(0);
