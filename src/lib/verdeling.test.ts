@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   apartTekst,
-  externTekst,
+  externSamenvatting,
+  externStand,
   maakExternOverzicht,
   maakIndeeltabel,
   maakVerdeling,
@@ -100,8 +101,8 @@ describe('externe bijeenkomsten van het bestuur', () => {
     );
     const ad = rijen.find((rij) => rij.lidId === 'a');
     const bo = rijen.find((rij) => rij.lidId === 'b');
-    expect(ad).toMatchObject({ bijgewoond: 3, nogTeGaan: 1, klaar: true });
-    expect(bo).toMatchObject({ bijgewoond: 2, nogTeGaan: 1, klaar: false });
+    expect(ad).toMatchObject({ bijgewoond: 3, nogTeGaan: 1, klaar: true, afgemeld: 0 });
+    expect(bo).toMatchObject({ bijgewoond: 2, nogTeGaan: 1, klaar: false, afgemeld: 1 });
   });
 
   it('zet wie er het minst heeft vooraan', () => {
@@ -119,10 +120,19 @@ describe('externe bijeenkomsten van het bestuur', () => {
     expect(rij).toMatchObject({ bijgewoond: 2, nogTeGaan: 2 });
   });
 
-  it('zegt het in woorden', () => {
-    expect(externTekst({ bijgewoond: 1, nogTeGaan: 2 })).toBe('1 van 3 bijgewoond, nog 2 gepland');
-    expect(externTekst({ bijgewoond: 0, nogTeGaan: 0 })).toBe('0 van 3 bijgewoond');
-    expect(externTekst({ bijgewoond: 4, nogTeGaan: 1 })).toBe('3 van 3 bijgewoond');
+  it('geeft per lid alleen de stand; meer dan 3 is 3 van 3', () => {
+    expect(externStand({ bijgewoond: 1 })).toBe('1 van 3');
+    expect(externStand({ bijgewoond: 0 })).toBe('0 van 3');
+    expect(externStand({ bijgewoond: 4 })).toBe('3 van 3');
+  });
+
+  it('zegt één keer bovenaan wat voor iedereen geldt', () => {
+    expect(externSamenvatting(bijeenkomsten, '2027-01-21')).toBe(
+      'Minimaal 3 per seizoen. 3 geweest, nog 1 gepland.',
+    );
+    expect(externSamenvatting(bijeenkomsten, '2026-11-01')).toBe('Minimaal 3 per seizoen. Nog 4 gepland.');
+    expect(externSamenvatting(bijeenkomsten, '2027-04-01')).toBe('Minimaal 3 per seizoen. 4 geweest.');
+    expect(externSamenvatting([], '2027-04-01')).toBe('Minimaal 3 per seizoen.');
   });
 });
 

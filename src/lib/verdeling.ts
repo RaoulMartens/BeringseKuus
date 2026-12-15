@@ -144,6 +144,8 @@ export interface ExternRij {
   nogTeGaan: number;
   /** Het minimum is gehaald. */
   klaar: boolean;
+  /** Voor hoeveel externe bijeenkomsten van het seizoen het lid zich afmeldde (voorbij of nog te komen). */
+  afgemeld: number;
 }
 
 /**
@@ -168,17 +170,27 @@ export function maakExternOverzicht(
         bijgewoond,
         nogTeGaan: komt.length - bijgewoond,
         klaar: bijgewoond >= MIN_EXTERNE_BIJEENKOMSTEN,
+        afgemeld: bijeenkomsten.length - komt.length,
       };
     })
     .sort((a, b) => a.bijgewoond - b.bijgewoond || a.naam.localeCompare(b.naam, 'nl'));
 }
 
-/** "1 van 3 bijgewoond, nog 2 gepland", "3 van 3 bijgewoond". */
-export function externTekst(rij: Pick<ExternRij, 'bijgewoond' | 'nogTeGaan'>): string {
-  const basis = `${Math.min(rij.bijgewoond, MIN_EXTERNE_BIJEENKOMSTEN)} van ${MIN_EXTERNE_BIJEENKOMSTEN} bijgewoond`;
-  return rij.nogTeGaan > 0 && rij.bijgewoond < MIN_EXTERNE_BIJEENKOMSTEN
-    ? `${basis}, nog ${rij.nogTeGaan} gepland`
-    : basis;
+/** De stand van één bestuurslid: "1 van 3" (meer dan 3 telt als 3, het minimum is gehaald). */
+export function externStand(rij: Pick<ExternRij, 'bijgewoond'>): string {
+  return `${Math.min(rij.bijgewoond, MIN_EXTERNE_BIJEENKOMSTEN)} van ${MIN_EXTERNE_BIJEENKOMSTEN}`;
+}
+
+/** Wat voor iedereen geldt, één keer boven de lijst: "Minimaal 3 per seizoen. 3 geweest, nog 4 gepland." */
+export function externSamenvatting(bijeenkomsten: readonly ExterneBijeenkomst[], vandaag: string): string {
+  const geweest = bijeenkomsten.filter((bijeenkomst) => bijeenkomst.datum < vandaag).length;
+  const gepland = bijeenkomsten.length - geweest;
+  const delen = [
+    ...(geweest > 0 ? [`${geweest} geweest`] : []),
+    ...(gepland > 0 ? [`${geweest > 0 ? 'nog ' : 'Nog '}${gepland} gepland`] : []),
+  ];
+  const stand = delen.join(', ');
+  return `Minimaal ${MIN_EXTERNE_BIJEENKOMSTEN} per seizoen.${stand ? ` ${stand.charAt(0).toUpperCase()}${stand.slice(1)}.` : ''}`;
 }
 
 // ===== Diensten en afmeldingen (bestuur, 10-12-2026) =====
