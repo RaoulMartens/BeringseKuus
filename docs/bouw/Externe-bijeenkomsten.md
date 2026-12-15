@@ -10,8 +10,11 @@ P&M Liedjesfestival en de Machtsoverdracht.
 
 - Een activiteit heeft een vlag `extern` (kolom op `activiteiten`, standaard uit). De beheerder zet hem met het vinkje "Externe
   bijeenkomst" onder "Voor wie" in het formulier; `activiteit_opslaan` verwerkt hem met de rest van het formulier (veld `extern`).
-- Het beheeroverzicht toont de kaart "Bestuur: externe bijeenkomsten" zodra er een gepubliceerde externe bijeenkomst in het seizoen is. Per
-  bestuurslid staat er "n van 3 bijgewoond, nog m gepland", het lid met de minste vooraan. De teller blokkeert niets.
+- Het beheeroverzicht toont de kaart "Bestuur: externe bijeenkomsten" zodra er een gepubliceerde externe bijeenkomst in het seizoen is. Onder de
+  kop staat één keer wat voor iedereen geldt ("Minimaal 3 per seizoen. 3 geweest, nog 4 gepland."); per bestuurslid alleen de naam
+  en de stand ("1 van 3", ook "3 van 3": geen kleur en geen "Klaar"), het lid met de minste vooraan, en een tweede regel "n keer
+  afgemeld" alleen bij wie zich voor een externe bijeenkomst afmeldde (ontwerp 15-12-2026, eerst stond alles per regel en liep de
+  tekst over twee regels). De teller blokkeert niets.
 - Bijgewoond = de bijeenkomst is voorbij (datum voor vandaag), gepubliceerd, en het lid heeft zich niet afgemeld.
 - Het bestuur = de leden van de groep "Bestuur" die meetellen (actief, geen beheeraccount).
 

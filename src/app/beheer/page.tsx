@@ -25,7 +25,7 @@ import { aantalTeBevestigen, ingangTekst } from '@/lib/beheerders';
 import { ledenIngangTekst, maakLedenoverzicht } from '@/lib/leden';
 import { huidigeGebruiker } from '@/lib/gebruiker';
 import { dagTekst, maandKort, vandaagInNederland } from '@/lib/programma';
-import { maakExternOverzicht, maakVerdeling } from '@/lib/verdeling';
+import { externSamenvatting, maakExternOverzicht, maakVerdeling } from '@/lib/verdeling';
 import { naamUitLog } from '@/lib/verwijderen';
 import { maakSupabase } from '@/lib/supabase/server';
 
@@ -324,7 +324,12 @@ export default async function Beheer({
           <Aanmaken />
           <Ledenbeheerkaart nogNietIngelogd={nogNietIngelogd} teBevestigen={teBevestigen} />
           {verdelingsleden.length > 0 && <Indelenkaart nogNiet={verdeling.nogNiet} />}
-          {externOverzicht.length > 0 && <ExterneBijeenkomstenKaart rijen={externOverzicht} />}
+          {externOverzicht.length > 0 && (
+            <ExterneBijeenkomstenKaart
+              rijen={externOverzicht}
+              samenvatting={externSamenvatting(extern.bijeenkomsten, vandaagInNederland(new Date()))}
+            />
+          )}
         </>
       }
     >

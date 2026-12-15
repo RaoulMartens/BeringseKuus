@@ -114,6 +114,39 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
   await expect(page).toHaveURL(new RegExp(`/beheer/leden/${vaak.id}`));
 });
 
+test('de kaart externe bijeenkomsten zegt één keer wat geldt en per bestuurslid alleen de stand', async ({
+  page,
+}, info) => {
+  // Een seizoen ver in het verleden (per schermbreedte een eigen), zodat beide bijeenkomsten geweest zijn.
+  const j = info.project.name === 'telefoon' ? 2003 : 2005;
+  aangemaakt.push(await logInAlsBeheerder(page));
+  const trouw = maakTestlid('Trouw', kenmerk);
+  const weg = maakTestlid('Weg', kenmerk);
+  const eerste = maakActiviteit(`E2E Verdeling receptie een ${kenmerk}`, `${j}-11-20`);
+  const tweede = maakActiviteit(`E2E Verdeling receptie twee ${kenmerk}`, `${j + 1}-01-10`);
+  psql(`
+    update public.activiteiten set extern = true where id in ('${eerste}', '${tweede}');
+    insert into public.lid_groep (lid_id, groep_id)
+    select l, g.id from unnest(array['${trouw.id}', '${weg.id}']::uuid[]) l, public.groepen g where g.naam = 'Bestuur';
+    insert into public.afmeldingen (activiteit_id, lid_id) values ('${tweede}', '${weg.id}');
+  `);
+
+  await page.goto(`/beheer?seizoen=${j}`);
+  const kaart = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Bestuur: externe bijeenkomsten' }) });
+  await expect(kaart.getByText('Minimaal 3 per seizoen. 2 geweest.')).toBeVisible();
+  const rijTrouw = kaart.getByRole('listitem').filter({ hasText: trouw.naam });
+  const rijWeg = kaart.getByRole('listitem').filter({ hasText: weg.naam });
+  await expect(rijTrouw).toContainText('2 van 3');
+  await expect(rijTrouw).not.toContainText('afgemeld');
+  await expect(rijWeg).toContainText('1 van 3');
+  await expect(rijWeg).toContainText('1 keer afgemeld');
+  // Wie de minste heeft staat bovenaan.
+  const namen = await kaart.getByRole('listitem').filter({ hasText: kenmerk }).allTextContents();
+  expect(namen[0]).toContain(weg.naam);
+});
+
 test('de keuzelijst zet wie nog niet aan de beurt is geweest bovenaan in een eigen groep', async ({
   page,
 }) => {
