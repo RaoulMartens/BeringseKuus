@@ -4,7 +4,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -102,13 +102,21 @@ select is((select afgemeld from public.afmeldingen_lezen('00000000-0000-4000-800
   'een activiteit die al geweest is: afmelden kan, twee keer is geen fout');
 reset role;
 select is((select count(*)::int from public.aanwezigheid where lid_id = current_setting('test.lid')::uuid), 0, 'het vinkje bij de aanwezigheid is weg');
-select is((select count(*)::int from public.wijzigingen_log where actie = 'afgemeld' and omschrijving like '%00000000-0000-4000-8000-0000000000e1'), 1,
-  'één regel in het log, zonder naam');
+select is((select count(*)::int from public.wijzigingen_log where actie = 'afgemeld' and omschrijving like '%00000000-0000-4000-8000-0000000000e1 lid %'), 1,
+  'één regel in het log, zonder naam of reden (alleen id''s)');
 select pg_temp.als('t_beheer', 'aal2');
 set local role authenticated;
 select public.afmelding_zetten('00000000-0000-4000-8000-0000000000e1', current_setting('test.lid')::uuid, false);
 select is((select afgemeld from public.afmeldingen_lezen('00000000-0000-4000-8000-0000000000e1') where lid_id = current_setting('test.lid')::uuid), false,
   'de afmelding weghalen kan ook');
+select is((select omschrijving from public.wijzigingen_lezen('afmeldingen') order by id desc limit 1),
+  (select format('Afmelding van %s %s voor %s (%s) weggehaald', l.voornaam, l.achternaam, a.naam, to_char(a.datum, 'DD-MM-YYYY'))
+     from public.leden l, public.activiteiten a where l.id = current_setting('test.lid')::uuid and a.id = '00000000-0000-4000-8000-0000000000e1'),
+  'het log noemt het lid, ook als de afmelding weg is');
+select is((select omschrijving from public.wijzigingen_lezen('afmeldingen') order by id desc offset 1 limit 1),
+  (select format('%s %s afgemeld voor %s (%s)', l.voornaam, l.achternaam, a.naam, to_char(a.datum, 'DD-MM-YYYY'))
+     from public.leden l, public.activiteiten a where l.id = current_setting('test.lid')::uuid and a.id = '00000000-0000-4000-8000-0000000000e1'),
+  'en wie het bestuur afmeldde');
 
 -- ===== 3. Wat niet kan =====
 select is(public.t_rz($$ select public.afmelding_zetten('00000000-0000-4000-8000-0000000000e1', current_setting('test.dienst')::uuid, true) $$), 'heeft_plek',
