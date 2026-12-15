@@ -50,6 +50,13 @@ test('een beheerder ziet het wijzigingenlog, filtert en bladert', async ({ page 
   await expect(page.getByText(`Lid ${kenmerk} toegevoegd en uitgenodigd`)).toBeVisible();
   await page.getByRole('link', { name: new RegExp(`Lid ${kenmerk} toegevoegd`) }).click();
   await expect(page).toHaveURL(new RegExp(`/beheer/leden/${lid.id}$`));
+  // Terug gaat naar waar je vandaan kwam, met hetzelfde filter (niet naar de vaste lijst Leden).
+  await page.getByRole('link', { name: 'Terug naar Wijzigingen' }).click();
+  await expect(page).toHaveURL(/\/beheer\/wijzigingen\?soort=leden$/);
+  // En daar niet heen en weer: Terug gaat niet terug naar het lid.
+  await expect(page.getByRole('navigation', { name: 'Terug' }).getByRole('link')).not.toHaveText(
+    /Terug naar Loes/,
+  );
 
   // Het filter staat in de adresbalk en toont alleen die soort.
   await page.goto('/beheer/wijzigingen?soort=leden');
