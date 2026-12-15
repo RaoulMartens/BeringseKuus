@@ -64,6 +64,9 @@ describe('leesWijzigingen', () => {
   it('linkt naar de activiteit of het lid, anders niet', () => {
     expect(doelHref({ doel: { soort: 'activiteit', id: ID } })).toBe(`/beheer/activiteiten/${ID}`);
     expect(doelHref({ doel: { soort: 'lid', id: ID } })).toBe(`/beheer/leden/${ID}`);
+    expect(doelHref({ doel: { soort: 'afmeldingen', id: ID } })).toBe(
+      `/beheer/activiteiten/${ID}/afmeldingen`,
+    );
     expect(doelHref({ doel: null })).toBeNull();
   });
 });

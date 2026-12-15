@@ -6,13 +6,14 @@ import { z } from 'zod';
 
 export const PER_PAGINA = 50;
 
-export const SOORTEN = ['alles', 'diensten', 'activiteiten', 'leden', 'beheer'] as const;
+export const SOORTEN = ['alles', 'diensten', 'activiteiten', 'afmeldingen', 'leden', 'beheer'] as const;
 export type Soort = (typeof SOORTEN)[number];
 
 export const SOORT_LABEL: Record<Soort, string> = {
   alles: 'Alles',
   diensten: 'Diensten',
   activiteiten: 'Activiteiten',
+  afmeldingen: 'Afmeldingen',
   leden: 'Leden',
   beheer: 'Beheer',
 };
@@ -28,7 +29,7 @@ export interface Wijziging {
   moment: string;
   door: string;
   omschrijving: string;
-  doel: { soort: 'activiteit' | 'lid'; id: string } | null;
+  doel: { soort: 'activiteit' | 'afmeldingen' | 'lid'; id: string } | null;
 }
 
 const Rij = z.object({
@@ -36,7 +37,7 @@ const Rij = z.object({
   moment: z.string(),
   door: z.string(),
   omschrijving: z.string(),
-  doel_soort: z.enum(['activiteit', 'lid']).nullable(),
+  doel_soort: z.enum(['activiteit', 'afmeldingen', 'lid']).nullable(),
   doel_id: z.uuid().nullable(),
 });
 
@@ -68,7 +69,9 @@ export function leesWijzigingen(json: unknown): Wijziging[] {
 /** Waar een regel naartoe linkt, als het kan. */
 export function doelHref(w: Pick<Wijziging, 'doel'>): string | null {
   if (!w.doel) return null;
-  return w.doel.soort === 'activiteit' ? `/beheer/activiteiten/${w.doel.id}` : `/beheer/leden/${w.doel.id}`;
+  if (w.doel.soort === 'activiteit') return `/beheer/activiteiten/${w.doel.id}`;
+  if (w.doel.soort === 'afmeldingen') return `/beheer/activiteiten/${w.doel.id}/afmeldingen`;
+  return `/beheer/leden/${w.doel.id}`;
 }
 
 /** De pagina met het filter en, om verder terug te bladeren, het id van de laatste regel die je zag. */

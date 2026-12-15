@@ -58,6 +58,12 @@ test('een beheerder ziet het wijzigingenlog, filtert en bladert', async ({ page 
   await expect(page.getByText(`${lid.naam} ingedeeld als werker bij Proef ${kenmerk}`)).toBeVisible();
   await expect(page.getByText(`Lid ${kenmerk} toegevoegd`)).toHaveCount(0);
 
+  // Afmeldingen staan onder hun eigen kopje.
+  await page.getByRole('link', { name: 'Afmeldingen', exact: true }).click();
+  await expect(page).toHaveURL(/\/beheer\/wijzigingen\?soort=afmeldingen$/);
+  await expect(page.getByText(`afgemeld voor activiteit ${kenmerk}`)).toBeVisible();
+  await expect(page.getByText(`Lid ${kenmerk} toegevoegd`)).toHaveCount(0);
+
   // Bladeren: 50 per keer, "Toon oudere wijzigingen" brengt de rest.
   await page.goto('/beheer/wijzigingen?soort=activiteiten');
   await expect(page.getByRole('link', { name: 'Toon oudere wijzigingen' })).toBeVisible();

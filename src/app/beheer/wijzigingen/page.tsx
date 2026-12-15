@@ -68,7 +68,7 @@ export default async function Wijzigingen({
           <Kaart>
             <p className={stijl.hulp}>
               Wie wat wanneer heeft gewijzigd, van nieuw naar oud. Alleen beheerders zien dit. Afmeldingen
-              staan er niet in, ook niet de reden.
+              staan onder hun eigen kopje, zonder de reden.
             </p>
           </Kaart>
         </>
