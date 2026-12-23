@@ -390,6 +390,10 @@ test('afmelden met een dienst: de overdracht staat, ook als het afmelden daarna 
      where ag.activiteit_id = '${id}'
     on conflict do nothing;
   `);
+  // Het minimum geldt alleen als een groep met bezettingsregels tot de doelgroep hoort (20261223100000): de testgroep krijgt die regels.
+  psql(
+    `update public.groepen set bezettingsregels = true where id in (select groep_id from public.activiteit_groep where activiteit_id = '${id}');`,
+  );
   psql(
     `update public.activiteiten set min_aanwezigen = 3, afmeld_deadline = now() - interval '1 day' where id = '${id}';`,
   );

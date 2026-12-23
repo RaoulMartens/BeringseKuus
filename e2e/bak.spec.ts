@@ -72,8 +72,8 @@ test('de beheerder zet de bak aan, vooraf gevuld met de Raad van Elf, kiest wie 
   await expect(schakelaar).toHaveAttribute('aria-checked', 'true');
   // Vooraf gevuld: prins, adjudant en vorst leeg, en de leden van de Raad van Elf (onze twee staan erbij).
   await expect(page.getByLabel('Prins', { exact: true })).toHaveValue('');
-  await expect(page.getByLabel('Adjudant')).toHaveValue('');
-  await expect(page.getByLabel('Vorst')).toHaveValue('');
+  await expect(page.getByLabel('Adjudant', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Vorst', { exact: true })).toHaveValue('');
   const gekozen = await page
     .locator('select[id^="bak-plek-"]')
     .evaluateAll((selects) => selects.map((select) => (select as HTMLSelectElement).value));

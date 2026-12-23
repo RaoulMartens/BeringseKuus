@@ -226,6 +226,10 @@ async function tegelijk(a: Aanroep, b: Aanroep): Promise<{ foutA: string; foutB:
 test('twee afmeldingen tegelijk bij het minimum: de tweede ziet de afmelding van de eerste en wordt geweigerd', async () => {
   // In de eigen groep, dus precies de negen testleden aanwezig.
   const act = maakActiviteit({ doelgroep: true });
+  // Het minimum geldt alleen als een groep met bezettingsregels tot de doelgroep hoort (20261223100000): de testgroep krijgt die regels.
+  psql(
+    `update public.groepen set bezettingsregels = true where id in (select groep_id from public.activiteit_groep where activiteit_id = '${act}');`,
+  );
   // Deadline voorbij en het minimum één onder wat er nu aanwezig is: één afmelding mag, de tweede zou eronder komen.
   const n = Number(psql(`select intern.aantal_aanwezigen_raad('${act}');`).trim());
   expect(n).toBe(alleLeden.length);
