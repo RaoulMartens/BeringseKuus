@@ -335,7 +335,7 @@ export function Activiteitformulier({
               <Veld
                 id="afmeld_deadline"
                 name="afmeld_deadline"
-                label="Afmeld-deadline"
+                label="Afmeld-deadline Raad van Elf"
                 type="datetime-local"
                 hulp="Leeg: vrij afmelden tot het einde."
                 defaultValue={waarde('afmeld_deadline')}
@@ -351,6 +351,15 @@ export function Activiteitformulier({
                 hulp="Alleen voor de Raad van Elf, en alleen met een afmeld-deadline. 0 of leeg: geen minimum."
                 defaultValue={waarde('min_aanwezigen')}
                 fout={fouten.min_aanwezigen}
+              />
+              <Veld
+                id="afmeld_deadline_aanhang"
+                name="afmeld_deadline_aanhang"
+                label="Afmeld-deadline aanhang"
+                type="datetime-local"
+                hulp="Voor de aanhang van RV11 en bestuur. Daarna kunnen zij zich niet meer zelf afmelden. Leeg: geen deadline."
+                defaultValue={waarde('afmeld_deadline_aanhang')}
+                fout={fouten.afmeld_deadline_aanhang}
               />
             </div>
           </Kaart>

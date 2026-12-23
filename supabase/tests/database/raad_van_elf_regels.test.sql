@@ -5,6 +5,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(15);
 
+-- Deze test gebruikt de groep van de aanhang als gewone groep; het eigen schema van de aanhang (20261223120000) staat hier uit.
+update public.groepen set aanhang = false where naam = 'Aanhang van RV11 en bestuur';
+
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
 
@@ -70,7 +73,7 @@ select set_config('test.dame', (select lid::text from pg_temp.gebruikers where n
 
 insert into public.lid_groep (lid_id, groep_id)
 select current_setting(v.k)::uuid, g.id
-  from (values ('test.raad1', 'Raad van Elf'), ('test.raad2', 'Raad van Elf'), ('test.dame', 'Dames')) v(k, naam)
+  from (values ('test.raad1', 'Raad van Elf'), ('test.raad2', 'Raad van Elf'), ('test.dame', 'Aanhang van RV11 en bestuur')) v(k, naam)
   join public.groepen g on g.naam = v.naam;
 
 -- ===== Wie onder de regels valt =====

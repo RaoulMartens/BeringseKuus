@@ -102,7 +102,7 @@ reset role;
 -- ===== De groep Prins, adjudant en vorst =====
 select is((select array_agg(naam order by volgorde) from public.groepen
             where vereniging_id = 'b3a17e00-0000-4000-8000-000000000001'),
-  array['Bestuur', 'Raad van Elf', 'Dames', 'Prins, adjudant en vorst', 'Overige leden'],
+  array['Bestuur', 'Raad van Elf', 'Aanhang van RV11 en bestuur', 'Prins, adjudant en vorst', 'Overige leden'],
   'de groep Prins, adjudant en vorst bestaat, vóór Overige leden');
 
 select * from finish();

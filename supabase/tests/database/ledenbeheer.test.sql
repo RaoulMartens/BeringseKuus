@@ -100,7 +100,7 @@ update public.leden set alleen_beheer = true where id = pg_temp.lid('t_beheeracc
 insert into public.leden (voornaam, achternaam, type) values ('t_extern', '', 'extern');
 
 insert into public.lid_groep (lid_id, groep_id) values
-  (pg_temp.lid('t_lid'), pg_temp.groep('Dames')),
+  (pg_temp.lid('t_lid'), pg_temp.groep('Aanhang van RV11 en bestuur')),
   (pg_temp.lid('t_lid'), pg_temp.groep('Bestuur')),
   (pg_temp.lid('t_ander'), pg_temp.groep('Overige leden'));
 
@@ -120,7 +120,7 @@ select set_config('test.adm2', pg_temp.lid('t_adm2')::text, true);
 select set_config('test.mark', pg_temp.lid('t_mark')::text, true);
 select set_config('test.acc', pg_temp.lid('t_beheeracc')::text, true);
 select set_config('test.extern', (select id::text from public.leden where voornaam = 't_extern'), true);
-select set_config('test.dames', pg_temp.groep('Dames')::text, true);
+select set_config('test.dames', pg_temp.groep('Aanhang van RV11 en bestuur')::text, true);
 select set_config('test.bestuur', pg_temp.groep('Bestuur')::text, true);
 select set_config('test.versie_b', (select versie::text from public.activiteiten where id = current_setting('test.b')::uuid), true);
 
@@ -151,7 +151,7 @@ select is((select count(*)::int from public.leden_beheer_lijst() where lid_id = 
 select is((select count(*)::int from public.leden_beheer_lijst()
             where lid_id in (current_setting('test.extern')::uuid, current_setting('test.acc')::uuid)), 0,
   'een externe helper en een beheeraccount staan er niet in');
-select is((select groepen from public.leden_beheer_lijst() where lid_id = current_setting('test.lid')::uuid), array['Bestuur', 'Dames'],
+select is((select groepen from public.leden_beheer_lijst() where lid_id = current_setting('test.lid')::uuid), array['Bestuur', 'Aanhang van RV11 en bestuur'],
   'de groepen staan er op volgorde bij');
 select is((select ooit_ingelogd from public.leden_beheer_lijst() where lid_id = current_setting('test.lid')::uuid), false,
   'wie nog nooit is ingelogd, staat als zodanig in de lijst');

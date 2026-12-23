@@ -35,7 +35,7 @@ test('een beheerder wijzigt een lid, zet het op inactief en maakt het weer actie
   aangemaakt.push(await logInAlsBeheerder(page));
   const lid = maakTestlid('Truus', kenmerk);
   psql(`
-    insert into public.lid_groep (lid_id, groep_id) select '${lid.id}', id from public.groepen where naam = 'Dames';
+    insert into public.lid_groep (lid_id, groep_id) select '${lid.id}', id from public.groepen where naam = 'Aanhang van RV11 en bestuur';
     with a as (insert into public.activiteiten (naam, datum) values ('${activiteitNaam}', current_date + 30) returning id)
     insert into public.rol_slots (activiteit_id, rol_type, bezetter_id) select id, 'werker', '${lid.id}' from a;
   `);

@@ -68,7 +68,7 @@ select pg_temp.maak('t_ingelogd');
 update auth.users set last_sign_in_at = now() where email = 't_ingelogd@example.com';
 
 select set_config('test.ingelogd', (select lid::text from pg_temp.gebruikers where naam = 't_ingelogd'), true);
-select set_config('test.dames', (select id::text from public.groepen where naam = 'Dames'), true);
+select set_config('test.dames', (select id::text from public.groepen where naam = 'Aanhang van RV11 en bestuur'), true);
 select set_config('test.bestuur', (select id::text from public.groepen where naam = 'Bestuur'), true);
 
 -- ===== 1. Wie het mag =====

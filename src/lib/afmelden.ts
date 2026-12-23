@@ -184,6 +184,12 @@ export function vertaalAfmeldfout(code: string, detail: unknown): AfmeldUitkomst
       return { soort: 'afgemeld' };
     case 'onder_ondergrens':
       return { soort: 'ondergrens', ondergrens: ondergrensUitDetail(detail) };
+    case 'deadline_aanhang':
+      return {
+        soort: 'melding',
+        tekst:
+          'De afmeld-deadline voor de aanhang is voorbij. Kun je niet komen, neem dan contact op met de eindverantwoordelijke.',
+      };
     case 'afmeldlimiet':
       return {
         soort: 'melding',

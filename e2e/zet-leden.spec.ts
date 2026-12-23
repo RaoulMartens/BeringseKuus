@@ -46,7 +46,7 @@ function aantal(voorwaarde: string): number {
 
 const eerste = [
   KOP,
-  `Anna;Voorbeeld;${adres('anna')};0612345678;Bestuur|Dames;ja;ja;lid`,
+  `Anna;Voorbeeld;${adres('anna')};0612345678;Bestuur|Aanhang van RV11 en bestuur;ja;ja;lid`,
   `Bert;Voorbeeld;${adres('bert')};;Raad van Elf;;;lid`,
   `Carla;Helper;${adres('carla')};06 87 65 43 21;;;;extern`,
 ].join('\n');
@@ -81,7 +81,7 @@ test('doorvoeren maakt de leden met inlogaccount, telefoon, groepen en aanmerkin
     psql(
       `select string_agg(g.naam, ',' order by g.naam) from public.lid_groep k join public.groepen g on g.id = k.groep_id join public.leden_prive p on p.lid_id = k.lid_id where p.email = '${adres('anna')}';`,
     ).trim(),
-  ).toBe('Bestuur,Dames');
+  ).toBe('Aanhang van RV11 en bestuur,Bestuur');
   // Het script maakt nooit een beheerder.
   expect(aantal('p.is_admin')).toBe(0);
 });
@@ -201,7 +201,7 @@ test('een groepswijziging die een ingedeeld lid zijn dienst laat kwijtraken word
   `);
 
   // Naar een andere groep: het lid zou zijn eigen dienst niet meer zien, dus het script weigert en wijzigt niets.
-  const weg = await zetLedenIn(beheerClient, lijst('Dames'), true);
+  const weg = await zetLedenIn(beheerClient, lijst('Aanhang van RV11 en bestuur'), true);
   expect(weg.uitkomst).toBeNull();
   expect(weg.fouten.join('')).toContain('ziet dit lid 1 activiteit niet meer waar hij is ingedeeld');
   const groepen = () =>
@@ -211,9 +211,9 @@ test('een groepswijziging die een ingedeeld lid zijn dienst laat kwijtraken word
   expect(groepen()).toBe('Bestuur');
 
   // Een groep erbij haalt niets weg en mag.
-  const erbij = await zetLedenIn(beheerClient, lijst('Bestuur|Dames'), true);
+  const erbij = await zetLedenIn(beheerClient, lijst('Bestuur|Aanhang van RV11 en bestuur'), true);
   expect(erbij.uitkomst).toMatchObject({ bijgewerkt: 1, mislukt: [] });
-  expect(groepen()).toBe('Bestuur,Dames');
+  expect(groepen()).toBe('Aanhang van RV11 en bestuur,Bestuur');
 });
 
 test('een onderbroken import laat een half lid achter dat de volgende run afmaakt (CR-16)', async () => {
@@ -225,7 +225,7 @@ test('een onderbroken import laat een half lid achter dat de volgende run afmaak
   psql(
     `insert into public.leden (auth_user_id, voornaam, achternaam, type) values ('${gemaakt.data.user.id}', 'Hans', 'Half', 'lid');`,
   );
-  const lijst = `${KOP}\nHans;Half;${email};0611111111;Dames;;;lid\n`;
+  const lijst = `${KOP}\nHans;Half;${email};0611111111;Aanhang van RV11 en bestuur;;;lid\n`;
 
   const proef = await zetLedenIn(beheerClient, lijst, false);
   expect(proef.fouten).toEqual([]);

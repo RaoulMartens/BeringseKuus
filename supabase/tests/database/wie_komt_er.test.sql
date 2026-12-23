@@ -5,6 +5,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(18);
 
+-- Deze test gebruikt de groep van de aanhang als gewone groep; het eigen schema van de aanhang (20261223120000) staat hier uit.
+update public.groepen set aanhang = false where naam = 'Aanhang van RV11 en bestuur';
+
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -89,7 +92,7 @@ values ('f4000000-0000-4000-8000-0000000000aa', '00000000-0000-0000-0000-0000000
         'geenlid@example.com', now(), now());
 insert into pg_temp.gebruikers values ('t_geenlid', 'f4000000-0000-4000-8000-0000000000aa', null);
 
-select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Dames'), true);
+select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Aanhang van RV11 en bestuur'), true);
 insert into public.lid_groep (lid_id, groep_id) values
   (current_setting('test.t_bert')::uuid, current_setting('test.g_dames')::uuid),
   (current_setting('test.t_jan')::uuid, current_setting('test.g_dames')::uuid);

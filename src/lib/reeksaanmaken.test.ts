@@ -29,6 +29,7 @@ const VELDEN: ActiviteitVelden = {
   bus_locatie: null,
   notitie: 'Neem een pen mee',
   afmeld_deadline: '2027-02-24T20:00',
+  afmeld_deadline_aanhang: null,
   min_aanwezigen: 4,
   groepen: ['g1'],
   extern: false,

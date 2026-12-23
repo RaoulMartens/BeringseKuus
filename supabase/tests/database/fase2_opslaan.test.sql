@@ -107,7 +107,7 @@ select set_config('test.l_drie', pg_temp.lid('t_drie')::text, true);
 select set_config('test.l_ext', pg_temp.lid('t_ext', 'extern')::text, true);
 select set_config('test.l_inactief', pg_temp.lid('t_inactief', 'lid', false)::text, true);
 select set_config('test.g_bestuur', (select id::text from public.groepen where naam = 'Bestuur'), true);
-select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Dames'), true);
+select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Aanhang van RV11 en bestuur'), true);
 insert into public.lid_groep (lid_id, groep_id) values
   (current_setting('test.l_een')::uuid, current_setting('test.g_bestuur')::uuid),
   (current_setting('test.l_ev')::uuid, current_setting('test.g_bestuur')::uuid),

@@ -156,7 +156,7 @@ test('een fout staat bij het veld en wat je had ingevuld blijft staan', async ({
   await page.getByLabel('Eindtijd *').fill('20:00');
   await page.getByLabel('Locatie *').fill('Testlocatie');
   await openVoorWie(page);
-  await page.getByRole('checkbox', { name: /Dames/ }).check();
+  await page.getByRole('checkbox', { name: /Aanhang van RV11 en bestuur/ }).check();
   await voegPlekToe(page, 'drankhaler');
   await opslaan(page).click();
 
@@ -164,7 +164,7 @@ test('een fout staat bij het veld en wat je had ingevuld blijft staan', async ({
   await expect(page.getByLabel('Naam *')).toHaveValue(naam);
   await expect(page.getByLabel('Locatie *')).toHaveValue('Testlocatie');
   await openVoorWie(page);
-  await expect(page.getByRole('checkbox', { name: /Dames/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Aanhang van RV11 en bestuur/ })).toBeChecked();
   await openVoorWie(page);
   await expect(page.getByRole('checkbox', { name: /Iedereen/ })).not.toBeChecked();
   await expect(page.getByRole('button', { name: 'Nieuwe plek 1 van drankhaler weghalen' })).toBeVisible();
