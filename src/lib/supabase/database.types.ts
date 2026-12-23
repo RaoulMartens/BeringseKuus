@@ -691,6 +691,63 @@ export type Database = {
           },
         ];
       };
+      oud_papier_herinneringen: {
+        Row: {
+          aangemaakt: string;
+          activiteit_id: string;
+          fout: string | null;
+          lid_id: string;
+          status: string;
+          vereniging_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          aangemaakt?: string;
+          activiteit_id: string;
+          fout?: string | null;
+          lid_id: string;
+          status?: string;
+          vereniging_id?: string;
+        };
+        Update: {
+          aangemaakt?: string;
+          activiteit_id?: string;
+          fout?: string | null;
+          lid_id?: string;
+          status?: string;
+          vereniging_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'oud_papier_herinneringen_activiteit_id_fkey';
+            columns: ['activiteit_id'];
+            isOneToOne: false;
+            referencedRelation: 'activiteiten';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'oud_papier_herinneringen_activiteit_id_fkey';
+            columns: ['activiteit_id'];
+            isOneToOne: false;
+            referencedRelation: 'mijn_activiteiten';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'oud_papier_herinneringen_lid_id_fkey';
+            columns: ['lid_id'];
+            isOneToOne: false;
+            referencedRelation: 'leden';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'oud_papier_herinneringen_vereniging_id_fkey';
+            columns: ['vereniging_id'];
+            isOneToOne: false;
+            referencedRelation: 'verenigingen';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       rol_slots: {
         Row: {
           activiteit_id: string;
@@ -1205,6 +1262,30 @@ export type Database = {
       meld_af: { Args: { p_activiteit_id: string; p_toelichting?: string }; Returns: Json };
       oud_papier_aanmaken: { Args: { p_maanden?: number; p_vandaag?: string }; Returns: number };
       oud_papier_aanvullen: { Args: { p_proef?: boolean }; Returns: Json };
+      oud_papier_herinneringen_claimen: {
+        Args: { p_dagen?: number };
+        Returns: {
+          activiteit_id: string;
+          datum: string;
+          email: string;
+          lid_id: string;
+          locatie: string;
+          tijd: string;
+          voornaam: string;
+        }[];
+      };
+      oud_papier_herinneringen_voorbeeld: {
+        Args: { p_dagen?: number };
+        Returns: {
+          activiteit_id: string;
+          datum: string;
+          email: string;
+          lid_id: string;
+          locatie: string;
+          tijd: string;
+          voornaam: string;
+        }[];
+      };
       oud_papier_schema_importeren: { Args: { p_proef?: boolean; p_regels: Json }; Returns: Json };
       oud_papier_standaard_zetten: { Args: { p_locatie?: string; p_starttijd?: string }; Returns: number };
       ruil_dienst: { Args: { p_rol_slot_id: string; p_vervanger_id: string }; Returns: Json };
