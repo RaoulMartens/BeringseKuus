@@ -109,10 +109,20 @@ const SCHEMA = z.object({
       .refine((tekst) => geldigeDatum(tekst.slice(0, 10)), 'Dit is geen datum.')
       .nullable(),
   ),
-  min_aanwezigen: z.preprocess((waarde) => {
-    const schoon = leeg(waarde);
-    return schoon === null ? null : typeof schoon === 'string' ? Number(schoon) : schoon;
-  }, z.number('Vul een getal van 1 of meer in.').int('Vul een heel getal in.').min(1, 'Vul een getal van 1 of meer in.').max(100000, 'Dit getal is te groot.').nullable()),
+  min_aanwezigen: z.preprocess(
+    (waarde) => {
+      const schoon = leeg(waarde);
+      return schoon === null ? null : typeof schoon === 'string' ? Number(schoon) : schoon;
+    },
+    z
+      .number('Vul een getal van 0 of meer in.')
+      .int('Vul een heel getal in.')
+      .min(0, 'Vul een getal van 0 of meer in.')
+      .max(100000, 'Dit getal is te groot.')
+      .nullable()
+      // 0 betekent: geen minimum (de opdrachtgever, 23-12-2026). Opgeslagen als leeg, zoals een leeg veld.
+      .transform((getal) => (getal === 0 ? null : getal)),
+  ),
   groepen: z.array(z.uuid('Kies een groep uit de lijst.')),
   extern: z.boolean(),
   geen_vaste_tijd: z.boolean(),

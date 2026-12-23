@@ -103,6 +103,11 @@ describe('leesFormulier: de velden', () => {
     expect(uit.ok && uit.velden.min_aanwezigen).toBeNull();
   });
 
+  it('leest 0 als geen minimum', () => {
+    const uit = leesFormulier(formulier({ ...MINIMAAL, min_aanwezigen: '0' }));
+    expect(uit.ok && uit.velden.min_aanwezigen).toBeNull();
+  });
+
   it('zegt per veld wat er niet klopt, in de woorden van het ontwerp', () => {
     const uit = leesFormulier(
       formulier({
@@ -111,7 +116,7 @@ describe('leesFormulier: de velden', () => {
         starttijd: '25:00',
         verzameltijd: '9',
         afmeld_deadline: 'morgen',
-        min_aanwezigen: '0',
+        min_aanwezigen: '-1',
         groep: 'geen-uuid',
       }),
     );
@@ -123,7 +128,7 @@ describe('leesFormulier: de velden', () => {
         starttijd: 'Vul een tijd in zoals 14:00.',
         verzameltijd: 'Vul een tijd in zoals 14:00.',
         afmeld_deadline: 'Vul een datum en tijd in.',
-        min_aanwezigen: 'Vul een getal van 1 of meer in.',
+        min_aanwezigen: 'Vul een getal van 0 of meer in.',
         groepen: 'Kies een groep uit de lijst.',
       },
     });
