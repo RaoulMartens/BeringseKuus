@@ -34,6 +34,19 @@ body {
   outline-offset: var(--focus-offset);
 }
 
+/* Elk tekstveld en elke keuzelijst krijgt bij focus dezelfde stand als een veld uit de componentenset (veld.module.css, stijl.css
+   sectie 7): een donkere rand van 1 px met een zachte ring, niet de dikke rode rand hierboven. :where houdt de specificiteit laag,
+   zodat een eigen focusstijl in een component voorgaat. Een bestandsknop, vinkje of keuzerondje houdt de rode rand. */
+:where(
+  input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden']),
+  select,
+  textarea
+):focus-visible {
+  outline: none;
+  border-color: var(--neutraal-tekst);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--neutraal-tekst) 10%, transparent);
+}
+
 /* Wie in zijn systeem minder beweging heeft gekozen, krijgt geen overgangen (WCAG 2.3.3, Bouwbesluiten 4.8). De kleuren
    springen dan direct naar hun hoverstand. */
 @media (prefers-reduced-motion: reduce) {
