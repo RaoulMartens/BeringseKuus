@@ -5,6 +5,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(15);
 
+-- Deze test gebruikt de groep van de aanhang als gewone groep; het eigen schema van de aanhang (20261223120000) staat hier uit.
+update public.groepen set aanhang = false where naam = 'Aanhang van RV11 en bestuur';
+
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
 

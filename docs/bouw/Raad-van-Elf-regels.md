@@ -34,6 +34,8 @@ Gevraagd door de opdrachtgever op 8 en 23 december ("andere afmelddeadline dames
   Daarna kan een lid van de aanhang zich niet meer zelf afmelden: `meld_af` geeft `deadline_aanhang` en het scherm verwijst naar de
   eindverantwoordelijke. Leeg = geen deadline, zoals voorheen.
 - Een lid dat ook in de Raad zit, volgt de regels van de Raad.
+- Eigen schema: wie alleen in de aanhang zit, doet bij "Iedereen" niet mee (`intern.alleen_aanhang` in `lid_mag_zien` en
+  `aantal_aanwezigen`). De aanhang ziet een activiteit en telt mee alleen als hun groep bij *Voor wie* staat.
 - Niet meegenomen: een reeks (meer dagen tegelijk), kopiëren en de Excel-import zetten deze deadline niet; de beheerder vult hem per
   activiteit in. Bij de ledenimport heet de groep voortaan "Aanhang van RV11 en bestuur".
 

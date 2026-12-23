@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(13);
 
 -- ===== Hulpen (alleen in deze transactie) =====
 create temp table gebruikers (naam text primary key, uid uuid not null, lid uuid);
@@ -81,7 +81,16 @@ insert into public.activiteiten (id, naam, datum, starttijd, eindtijd, locatie, 
    timestamptz '2020-01-01 12:00'),
   ('00000000-0000-4000-8000-0000000000e2', 'T Zonder deadline', '2099-06-02', '19:00', '23:00', 'T Zaal', 'gepubliceerd', null),
   ('00000000-0000-4000-8000-0000000000e3', 'T Aanhang later', '2099-06-03', '19:00', '23:00', 'T Zaal', 'gepubliceerd',
-   timestamptz '2099-01-01 12:00');
+   timestamptz '2099-01-01 12:00'),
+  ('00000000-0000-4000-8000-0000000000e5', 'T Iedereen', '2099-06-05', '19:00', '23:00', 'T Zaal', 'gepubliceerd', null);
+insert into public.activiteit_groep (activiteit_id, groep_id)
+select a.id, g.id
+  from (values ('00000000-0000-4000-8000-0000000000e1'::uuid), ('00000000-0000-4000-8000-0000000000e2'::uuid),
+               ('00000000-0000-4000-8000-0000000000e3'::uuid)) a(id)
+  cross join public.groepen g
+ where g.naam in ('Aanhang van RV11 en bestuur', 'Raad van Elf', 'Bestuur');
+insert into public.lid_groep (lid_id, groep_id)
+select (select lid from pg_temp.gebruikers where naam = 't_gewoon'), id from public.groepen where naam = 'Bestuur';
 
 select pg_temp.als('t_aanhang');
 set local role authenticated;
@@ -116,6 +125,14 @@ select public.activiteit_opslaan('00000000-0000-4000-8000-0000000000e4',
 reset role;
 select is((select afmeld_deadline_aanhang from public.activiteiten where id = '00000000-0000-4000-8000-0000000000e4'),
   timestamptz '2099-05-30T20:00:00+02:00', 'activiteit_opslaan bewaart de deadline voor de aanhang');
+
+-- ===== Eigen schema: bij Iedereen doet wie alleen in de aanhang zit niet mee =====
+select is(intern.alleen_aanhang(current_setting('test.aanhang')::uuid), true, 'alleen in de aanhang');
+select is(intern.alleen_aanhang(current_setting('test.ra')::uuid), false, 'ook in de Raad: niet alleen aanhang');
+select is(intern.lid_mag_zien('00000000-0000-4000-8000-0000000000e5', current_setting('test.aanhang')::uuid), false,
+  'een activiteit voor Iedereen ziet de aanhang niet');
+select is(intern.lid_mag_zien('00000000-0000-4000-8000-0000000000e3', current_setting('test.aanhang')::uuid), true,
+  'met de aanhang bij Voor wie wel');
 
 select * from finish();
 rollback;

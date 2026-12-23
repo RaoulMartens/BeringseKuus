@@ -4,7 +4,10 @@
 -- - Een activiteit krijgt een tweede, losse deadline `afmeld_deadline_aanhang`. Daarna kan een lid van de aanhang zich niet meer zelf
 --   afmelden (`deadline_aanhang`). Leeg = geen deadline: voor alle bestaande activiteiten verandert er dus niets.
 -- - Een lid dat ook in de Raad zit, volgt de regels van de Raad (20261208120000).
--- Alleen toevoegingen: een nieuwe lege kolom, een nieuw kenmerk, een nieuwe naam. Er verdwijnt niets.
+-- - Een eigen schema voor de aanhang: bij "Iedereen" (geen groepen bij Voor wie) doet wie alleen in de aanhang zit niet mee. Zij zien
+--   een activiteit en tellen mee als aanwezig alleen als hun groep bij Voor wie staat (zoals bij elke groep: wie buiten de doelgroep
+--   valt, ziet de activiteit niet, ook niet als hij er is ingedeeld; R22).
+-- Verder alleen toevoegingen: een nieuwe lege kolom, een nieuw kenmerk, een nieuwe naam. Er verdwijnt geen gegeven.
 
 alter table public.groepen add column aanhang boolean not null default false;
 update public.groepen set naam = 'Aanhang van RV11 en bestuur', aanhang = true where naam = 'Dames';
@@ -655,4 +658,63 @@ begin
 
   return jsonb_build_object('activiteit_id', v_act.id, 'aanwezigen', v_aanwezig - 1);
 end
+$$;
+
+
+-- Alleen in de aanhang: in een groep met het kenmerk aanhang en in geen andere groep. Wie ook in de Raad of het bestuur zit, doet bij
+-- "Iedereen" gewoon mee.
+create function intern.alleen_aanhang(p_lid uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+           select 1 from public.lid_groep lg join public.groepen g on g.id = lg.groep_id
+            where lg.lid_id = p_lid and g.aanhang)
+     and not exists (
+           select 1 from public.lid_groep lg join public.groepen g on g.id = lg.groep_id
+            where lg.lid_id = p_lid and not g.aanhang)
+$$;
+revoke all on function intern.alleen_aanhang(uuid) from public, anon, authenticated;
+
+create or replace function intern.lid_mag_zien(p_activiteit uuid, p_lid uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select p_lid is not null and exists (
+    select 1
+      from public.activiteiten a
+     where a.id = p_activiteit
+       and a.status in ('gepubliceerd', 'geannuleerd')
+       and (
+         (not exists (select 1 from public.activiteit_groep ag where ag.activiteit_id = a.id)
+          and not intern.alleen_aanhang(p_lid))
+         or exists (
+           select 1
+             from public.activiteit_groep ag
+             join public.lid_groep lg on lg.groep_id = ag.groep_id
+            where ag.activiteit_id = a.id and lg.lid_id = p_lid
+         )
+         or exists (select 1 from public.leden b where b.id = p_lid and b.alleen_beheer)
+       )
+  )
+$$;
+
+create or replace function intern.aantal_aanwezigen(p_activiteit uuid) returns int
+language sql stable security definer
+set search_path = ''
+as $$
+  select count(*)::int
+    from public.leden l
+   where l.actief and l.type = 'lid' and not l.alleen_beheer
+     and (
+       (not exists (select 1 from public.activiteit_groep ag where ag.activiteit_id = p_activiteit)
+        and not intern.alleen_aanhang(l.id))
+       or exists (
+         select 1
+           from public.activiteit_groep ag
+           join public.lid_groep lg on lg.groep_id = ag.groep_id
+          where ag.activiteit_id = p_activiteit and lg.lid_id = l.id
+       )
+     )
+     and not exists (select 1 from public.afmeldingen af where af.activiteit_id = p_activiteit and af.lid_id = l.id)
 $$;
