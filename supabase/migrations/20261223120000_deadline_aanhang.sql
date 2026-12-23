@@ -13,6 +13,8 @@ alter table public.groepen add column aanhang boolean not null default false;
 update public.groepen set naam = 'Aanhang van RV11 en bestuur', aanhang = true where naam = 'Dames';
 
 alter table public.activiteiten add column afmeld_deadline_aanhang timestamptz;
+-- Ingelogd lezen per kolom (zoals extern en geen_vaste_tijd): zonder dit faalt het formulier van beheer.
+grant select (afmeld_deadline_aanhang) on public.activiteiten to authenticated;
 
 create function intern.in_aanhang(p_lid uuid) returns boolean
 language sql stable security definer
