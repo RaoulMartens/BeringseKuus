@@ -78,6 +78,32 @@ run schrijft dan één regel in de logs en doet niets. Zo zet je het aan, eerst 
    verwijderen, het formulier van een gepubliceerde activiteit, en de pagina na een overdracht (ruilen). Dat is een
    aparte wijziging, te doen op het moment dat de mail echt aan gaat; niet eerder, want de teksten moeten waar zijn.
 
+## Herinnering voor oud papier (23-12-2026)
+
+Wie bij het ophalen van oud papier is ingedeeld, krijgt vijf dagen van tevoren een mail (gevraagd door de opdrachtgever):
+"Jij bent over 5 dagen aan de beurt om oud papier op te halen: vrijdag 5 februari. Je wordt om 13.00 uur verwacht bij
+Kesselke. Succes en veel plezier!" Dag, verzameltijd (of anders de begintijd) en plek komen uit de activiteit. Migratie
+`20261223130000`, tests `oud_papier_herinnering.test.sql` en `scripts/taken-oud-papier-herinnering.test.ts`.
+
+- **Wanneer:** elke ochtend om 08:00 (Nederlandse wintertijd; de taak van 07:00 UTC), voor de gepubliceerde
+  oud-papieracties op precies vijf dagen later. Alleen wie er dan op een plek staat, actief lid is, geen beheeraccount is en
+  zich niet heeft afgemeld.
+- **Nooit twee keer:** de database legt per lid per activiteit vast dat de herinnering is verstuurd (tabel
+  `oud_papier_herinneringen`), vóór het versturen. Een mislukte mail (`mislukt` met de foutcode van Postmark) wordt niet
+  opnieuw geprobeerd.
+- **Schakelaar** `OUD_PAPIER_HERINNERING` bij de Worker `ledenplatform-taken` (type *Secret*, net als de andere). Niet gezet:
+  er gebeurt niets. Los van `BERICHT_TEST_ADRES`: de gewone berichten veranderen er niet door.
+
+Aanzetten:
+
+1. **Kijken wie hem zou krijgen** (verstuurt niets): in Supabase, SQL Editor,
+   `select datum, tijd, locatie, voornaam from public.oud_papier_herinneringen_voorbeeld(5);` (of een ander aantal dagen).
+2. **Proefmail:** zet `OUD_PAPIER_HERINNERING` op `test` en `OUD_PAPIER_HERINNERING_TEST_ADRES` op je eigen adres. De volgende
+   ochtend krijg je één mail met [TEST], voor de eerstvolgende oud-papieractie met iemand erop (binnen 31 dagen). Er wordt
+   niets vastgelegd en geen lid krijgt iets.
+3. **Aan:** zet `OUD_PAPIER_HERINNERING` op `aan` en verwijder het testadres. Vanaf de volgende ochtend krijgen de leden hem.
+   Uitzetten: de schakelaar weghalen.
+
 ## Wat je ziet als het misgaat
 
 - `mislukt` met fout `postmark_<code>`: Postmark weigerde (401: token fout; 422: afzenderadres niet geverifieerd of het

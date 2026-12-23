@@ -20,7 +20,9 @@ import {
   groepeer,
   inStukken,
   maakMail,
+  maakOudPapierMail,
   moetOverslaan,
+  type OudPapierHerinnering,
   type ActiviteitStand,
   type Berichtregel,
   type Groep,
@@ -36,6 +38,12 @@ interface Omgeving {
   SITE_URL?: string;
   /** Alleen voor de proef: staat dit gezet, dan gaat elke mail naar dit adres (met [TEST] in het onderwerp), niet naar het lid. */
   BERICHT_TEST_ADRES?: string;
+  /**
+   * De schakelaar van de herinnering voor oud papier. Niet gezet of iets anders: er gebeurt niets. "test": één proefmail naar
+   * OUD_PAPIER_HERINNERING_TEST_ADRES, zonder iets vast te leggen. "aan": de leden krijgen hem.
+   */
+  OUD_PAPIER_HERINNERING?: string;
+  OUD_PAPIER_HERINNERING_TEST_ADRES?: string;
 }
 
 interface Db {
@@ -400,6 +408,123 @@ export async function zetHerinneringenKlaar(env: Omgeving): Promise<number> {
   return aantal;
 }
 
+/** Hoeveel dagen van tevoren de herinnering voor oud papier gaat (opdrachtgever, 23-12-2026). */
+const OUD_PAPIER_DAGEN = 5;
+
+export interface HerinneringUitkomst {
+  verstuurd: number;
+  mislukt: number;
+}
+
+async function postmark(
+  token: string,
+  afzender: string,
+  adres: string,
+  mail: { onderwerp: string; tekst: string; html: string },
+) {
+  try {
+    const antwoord = await fetch('https://api.postmarkapp.com/email', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        'x-postmark-server-token': token,
+      },
+      body: JSON.stringify({
+        From: afzender,
+        To: adres,
+        Subject: mail.onderwerp,
+        TextBody: mail.tekst,
+        HtmlBody: mail.html,
+        MessageStream: 'outbound',
+        TrackOpens: false,
+        TrackLinks: 'None',
+      }),
+    });
+    return antwoord.ok ? null : `postmark_${antwoord.status}`;
+  } catch {
+    return 'postmark_onbereikbaar';
+  }
+}
+
+/**
+ * De herinnering voor oud papier (elke ochtend). Staat de schakelaar niet op "aan" of "test", dan gebeurt er niets. Bij "aan" legt de
+ * database eerst vast wie hem krijgt (hooguit één keer per lid per activiteit) en geeft alleen die terug; daarna gaat de mail. Een
+ * mislukte mail wordt niet opnieuw geprobeerd: liever geen herinnering dan twee. Bij "test" gaat er één proefmail naar het
+ * testadres, voor de eerstvolgende oud-papieractie met iemand erop (binnen 31 dagen), en wordt er niets vastgelegd.
+ */
+export async function stuurOudPapierHerinneringen(env: Omgeving): Promise<HerinneringUitkomst> {
+  const uitkomst: HerinneringUitkomst = { verstuurd: 0, mislukt: 0 };
+  const stand = env.OUD_PAPIER_HERINNERING?.trim().toLowerCase();
+  if (stand !== 'aan' && stand !== 'test') return uitkomst;
+  const { SUPABASE_URL, SUPABASE_SECRET_KEY, POSTMARK_TOKEN, BERICHT_AFZENDER } = env;
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !POSTMARK_TOKEN || !BERICHT_AFZENDER) {
+    console.log('oud papier herinnering: geheimen of afzender ontbreken, niets verstuurd');
+    return uitkomst;
+  }
+  const db: Db = { SUPABASE_URL, SUPABASE_SECRET_KEY };
+  const instellingen = {
+    siteUrl: env.SITE_URL?.trim() || null,
+    ondertekening: env.BERICHT_ONDERTEKENING?.trim() || 'Het ledenplatform',
+  };
+
+  if (stand === 'test') {
+    const testAdres = env.OUD_PAPIER_HERINNERING_TEST_ADRES?.trim();
+    if (!testAdres) {
+      console.log('oud papier herinnering: test zonder testadres, niets verstuurd');
+      return uitkomst;
+    }
+    for (let dagen = 0; dagen <= 31; dagen += 1) {
+      const antwoord = await supabase(db, 'rpc/oud_papier_herinneringen_voorbeeld', {
+        method: 'POST',
+        body: JSON.stringify({ p_dagen: dagen }),
+      });
+      if (!antwoord.ok) throw new Error(`oud papier herinnering voorbeeld mislukt: ${antwoord.status}`);
+      const [eerste] = (await antwoord.json()) as OudPapierHerinnering[];
+      if (!eerste) continue;
+      const mail = maakOudPapierMail(eerste, instellingen);
+      const fout = await postmark(POSTMARK_TOKEN, BERICHT_AFZENDER, testAdres, {
+        ...mail,
+        onderwerp: `[TEST] ${mail.onderwerp}`,
+      });
+      if (fout) uitkomst.mislukt += 1;
+      else uitkomst.verstuurd += 1;
+      break;
+    }
+    console.log(
+      `oud papier herinnering (test): ${uitkomst.verstuurd} verstuurd, ${uitkomst.mislukt} mislukt`,
+    );
+    return uitkomst;
+  }
+
+  const claim = await supabase(db, 'rpc/oud_papier_herinneringen_claimen', {
+    method: 'POST',
+    body: JSON.stringify({ p_dagen: OUD_PAPIER_DAGEN }),
+  });
+  if (!claim.ok) throw new Error(`oud papier herinnering vastleggen mislukt: ${claim.status}`);
+  const herinneringen = (await claim.json()) as OudPapierHerinnering[];
+  for (const herinnering of herinneringen) {
+    const fout = await postmark(
+      POSTMARK_TOKEN,
+      BERICHT_AFZENDER,
+      herinnering.email,
+      maakOudPapierMail(herinnering, instellingen),
+    );
+    const velden = fout ? { status: 'mislukt', fout } : { status: 'verstuurd', fout: null };
+    const pad = `oud_papier_herinneringen?activiteit_id=eq.${herinnering.activiteit_id}&lid_id=eq.${herinnering.lid_id}`;
+    const bijgewerkt = await supabase(db, pad, {
+      method: 'PATCH',
+      body: JSON.stringify(velden),
+      headers: { prefer: 'return=minimal' },
+    }).catch(() => null);
+    if (!bijgewerkt?.ok) console.error('oud papier herinnering: stand vastleggen mislukt');
+    if (fout) uitkomst.mislukt += 1;
+    else uitkomst.verstuurd += 1;
+  }
+  console.log(`oud papier herinnering: ${uitkomst.verstuurd} verstuurd, ${uitkomst.mislukt} mislukt`);
+  return uitkomst;
+}
+
 const takenWorker = {
   async scheduled(gebeurtenis: { cron?: string }, env: Omgeving): Promise<void> {
     // Twee onafhankelijke taken in één run: een storing in de ene houdt de andere niet tegen. Alleen de soort fout in de log, geen
@@ -407,7 +532,10 @@ const takenWorker = {
     let mislukt: unknown = null;
     const taken =
       gebeurtenis.cron === HERINNERING_CRON
-        ? ([['herinneringen', () => zetHerinneringenKlaar(env)]] as const)
+        ? ([
+            ['herinneringen', () => zetHerinneringenKlaar(env)],
+            ['oud papier herinnering', () => stuurOudPapierHerinneringen(env)],
+          ] as const)
         : gebeurtenis.cron === OUD_PAPIER_CRON
           ? ([['oud papier', () => maakOudPapier(env)]] as const)
           : ([

@@ -182,3 +182,73 @@ export function maakMail(groep: Groep, voornaam: string, instellingen: MailInste
     html: `<!doctype html><html lang="nl"><body style="font-family:sans-serif;line-height:1.5;color:#222">${hoofdtekst}</body></html>`,
   };
 }
+
+/** Wat de herinnering voor oud papier nodig heeft (uit oud_papier_herinneringen_claimen). */
+export interface OudPapierHerinnering {
+  activiteit_id: string;
+  lid_id: string;
+  voornaam: string;
+  email: string;
+  /** JJJJ-MM-DD */
+  datum: string;
+  /** HH:MM:SS, of leeg als er geen verzameltijd en geen begintijd is. */
+  tijd: string | null;
+  locatie: string | null;
+}
+
+/** "13:00:00" wordt "13.00", "09:00:00" wordt "9.00". */
+export function leesbareTijd(tijd: string): string {
+  const delen = /^(\d{2}):(\d{2})/.exec(tijd);
+  if (!delen) return tijd;
+  return `${Number(delen[1])}.${delen[2]}`;
+}
+
+/**
+ * De herinnering vijf dagen vóór het ophalen van oud papier (opdrachtgever, 23-12-2026). Dag, tijd en plek komen uit de activiteit,
+ * zodat de mail klopt als die ooit verandert; wat niet is ingevuld, laat de zin weg.
+ */
+export function maakOudPapierMail(herinnering: OudPapierHerinnering, instellingen: MailInstellingen): Mail {
+  const dag = leesbareDatum(herinnering.datum);
+  const tijd = herinnering.tijd ? leesbareTijd(herinnering.tijd) : null;
+  const plek = herinnering.locatie?.trim() || null;
+  const verwacht =
+    tijd && plek
+      ? `Je wordt om ${tijd} uur verwacht bij ${plek}.`
+      : tijd
+        ? `Je wordt om ${tijd} uur verwacht.`
+        : plek
+          ? `Je wordt verwacht bij ${plek}.`
+          : null;
+  const link = instellingen.siteUrl
+    ? `${instellingen.siteUrl.replace(/\/+$/, '')}/programma/${herinnering.activiteit_id}`
+    : null;
+  const onderwerp = 'Over 5 dagen: oud papier ophalen';
+  const zin = `Jij bent over 5 dagen aan de beurt om oud papier op te halen: ${dag}.`;
+
+  const tekst = [
+    `Hoi ${herinnering.voornaam},`,
+    '',
+    verwacht ? `${zin} ${verwacht}` : zin,
+    '',
+    'Succes en veel plezier!',
+    '',
+    ...(link ? [`Bekijk je dienst: ${link}`, ''] : []),
+    'Groet,',
+    instellingen.ondertekening,
+    '',
+  ].join('\n');
+
+  const hoofdtekst =
+    `<p>Hoi ${html(herinnering.voornaam)},</p>` +
+    `<p>Jij bent over 5 dagen aan de beurt om oud papier op te halen: <strong>${html(dag)}</strong>.` +
+    (verwacht ? ` ${html(verwacht)}` : '') +
+    '</p>' +
+    '<p>Succes en veel plezier!</p>' +
+    (link ? `<p><a href="${html(link)}">Bekijk je dienst</a></p>` : '') +
+    `<p>Groet,<br>${html(instellingen.ondertekening)}</p>`;
+  return {
+    onderwerp,
+    tekst,
+    html: `<!doctype html><html lang="nl"><body style="font-family:sans-serif;line-height:1.5;color:#222">${hoofdtekst}</body></html>`,
+  };
+}
