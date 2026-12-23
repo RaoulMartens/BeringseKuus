@@ -89,7 +89,7 @@ select pg_temp.maak('t_jan');    -- Dames en Raad van Elf
 update public.leden set actief = false where id = current_setting('test.t_gina')::uuid;
 update public.leden set type = 'extern', auth_user_id = null where id = current_setting('test.t_hugo')::uuid;
 update public.leden set alleen_beheer = true where id = current_setting('test.t_boris')::uuid;
-select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Dames'), true);
+select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Aanhang van RV11 en bestuur'), true);
 select set_config('test.g_raad', (select id::text from public.groepen where naam = 'Raad van Elf'), true);
 insert into public.lid_groep (lid_id, groep_id) values
   (current_setting('test.t_bert')::uuid, current_setting('test.g_dames')::uuid),

@@ -102,6 +102,7 @@ export type Database = {
         Row: {
           aangemaakt: string;
           afmeld_deadline: string | null;
+          afmeld_deadline_aanhang: string | null;
           bak_actief: boolean;
           begint_om: string;
           bijgewerkt: string;
@@ -130,6 +131,7 @@ export type Database = {
         Insert: {
           aangemaakt?: string;
           afmeld_deadline?: string | null;
+          afmeld_deadline_aanhang?: string | null;
           bak_actief?: boolean;
           begint_om?: never;
           bijgewerkt?: string;
@@ -157,6 +159,7 @@ export type Database = {
         Update: {
           aangemaakt?: string;
           afmeld_deadline?: string | null;
+          afmeld_deadline_aanhang?: string | null;
           bak_actief?: boolean;
           begint_om?: never;
           bijgewerkt?: string;
@@ -447,6 +450,7 @@ export type Database = {
       };
       groepen: {
         Row: {
+          aanhang: boolean;
           bezettingsregels: boolean;
           id: string;
           naam: string;
@@ -455,6 +459,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          aanhang?: boolean;
           bezettingsregels?: boolean;
           id?: string;
           naam: string;
@@ -462,6 +467,7 @@ export type Database = {
           volgorde: number;
         };
         Update: {
+          aanhang?: boolean;
           bezettingsregels?: boolean;
           id?: string;
           naam?: string;

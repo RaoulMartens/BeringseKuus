@@ -80,7 +80,7 @@ insert into pg_temp.gebruikers values ('t_onbekend', gen_random_uuid(), null);
 
 -- Truus zit in twee groepen (Dames en Raad van Elf), Ton in Bestuur, Mark in geen.
 insert into public.lid_groep (lid_id, groep_id)
-select (select lid from pg_temp.gebruikers where naam = 't_truus'), id from public.groepen where naam in ('Dames', 'Raad van Elf');
+select (select lid from pg_temp.gebruikers where naam = 't_truus'), id from public.groepen where naam in ('Aanhang van RV11 en bestuur', 'Raad van Elf');
 insert into public.lid_groep (lid_id, groep_id)
 select (select lid from pg_temp.gebruikers where naam = 't_ton'), id from public.groepen where naam = 'Bestuur';
 
@@ -95,7 +95,7 @@ insert into public.activiteiten (naam, datum, starttijd, eindtijd, locatie, stat
   ('T Raad', '2099-03-06', '20:00', '23:00', 'De Kuus', 'gepubliceerd');
 insert into public.activiteit_groep (activiteit_id, groep_id)
 select a.id, g.id from public.activiteiten a join public.groepen g
-  on (a.naam, g.naam) in (('T Bestuur', 'Bestuur'), ('T Dames', 'Dames'), ('T Raad', 'Raad van Elf'));
+  on (a.naam, g.naam) in (('T Bestuur', 'Bestuur'), ('T Dames', 'Aanhang van RV11 en bestuur'), ('T Raad', 'Raad van Elf'));
 
 -- Plekken: één bezet door Truus en één leeg bij T Gepubliceerd; één leeg bij het concept.
 insert into public.rol_slots (activiteit_id, rol_type, bezetter_id)

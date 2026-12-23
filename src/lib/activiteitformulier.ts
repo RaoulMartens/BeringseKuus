@@ -54,6 +54,8 @@ export interface ActiviteitVelden {
   bus_locatie: string | null;
   notitie: string | null;
   afmeld_deadline: string | null;
+  /** Eigen deadline voor de aanhang van de Raad en het bestuur (23-12-2026); leeg = geen. */
+  afmeld_deadline_aanhang: string | null;
   min_aanwezigen: number | null;
   groepen: string[];
   /** Een externe bijeenkomst (receptie, liedjesfestival, machtsoverdracht): telt voor de bestuursleden mee. */
@@ -102,6 +104,14 @@ const SCHEMA = z.object({
   bus_locatie: optioneleTekst(200),
   notitie: optioneleTekst(TEKENS_NOTITIE),
   afmeld_deadline: z.preprocess(
+    leeg,
+    z
+      .string()
+      .regex(TIJDSTIP, 'Vul een datum en tijd in.')
+      .refine((tekst) => geldigeDatum(tekst.slice(0, 10)), 'Dit is geen datum.')
+      .nullable(),
+  ),
+  afmeld_deadline_aanhang: z.preprocess(
     leeg,
     z
       .string()
@@ -414,6 +424,7 @@ export function leesFormulier(formulier: FormData): Uitkomst {
     bus_locatie: tekstVan(formulier, 'bus_locatie'),
     notitie: tekstVan(formulier, 'notitie'),
     afmeld_deadline: tekstVan(formulier, 'afmeld_deadline'),
+    afmeld_deadline_aanhang: tekstVan(formulier, 'afmeld_deadline_aanhang'),
     min_aanwezigen: tekstVan(formulier, 'min_aanwezigen'),
     groepen: formulier.getAll('groep').filter((waarde): waarde is string => typeof waarde === 'string'),
     extern: tekstVan(formulier, 'extern') === 'ja',
@@ -685,6 +696,7 @@ export const TEKSTVELDEN = [
   'bus_locatie',
   'notitie',
   'afmeld_deadline',
+  'afmeld_deadline_aanhang',
   'min_aanwezigen',
   'extern',
   'geen_vaste_tijd',

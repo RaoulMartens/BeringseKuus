@@ -39,7 +39,7 @@ test.beforeAll(({}, info) => {
              (values ('eindverantwoordelijke'), ('tapper'), ('tapper'), ('drankhaler')) r(rol)
        where a.naam = '${avond}';
     insert into public.activiteit_groep (activiteit_id, groep_id)
-      select a.id, g.id from public.activiteiten a, public.groepen g where a.naam = '${avond}' and g.naam = 'Dames';
+      select a.id, g.id from public.activiteiten a, public.groepen g where a.naam = '${avond}' and g.naam = 'Aanhang van RV11 en bestuur';
   `);
 });
 
@@ -133,7 +133,7 @@ test('een seizoen kopiëren: alles schuift mee, 11 november blijft staan, en het
     psql(
       `select g.naam from public.activiteit_groep ag join public.groepen g on g.id = ag.groep_id where ag.activiteit_id = ${nieuweAvond};`,
     ).trim(),
-  ).toBe('Dames');
+  ).toBe('Aanhang van RV11 en bestuur');
   expect(
     psql(
       `select count(*) from public.activiteiten where naam = '${avond}' and datum = '${j + 1}-01-22' and status = 'gepubliceerd';`,

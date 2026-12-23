@@ -24,6 +24,19 @@ Bij een activiteit voor alleen het bestuur (verkoop van donateurskaarten) vroeg 
   bestuur zit, en het beheeroverzicht toont geen minimum.
 - In het formulier mag *Minimaal aanwezig* 0 zijn: 0 of leeg is geen minimum (opgeslagen als leeg).
 
+## Eigen afmeld-deadline voor de aanhang (23-12-2026)
+
+Gevraagd door de opdrachtgever op 8 en 23 december ("andere afmelddeadline dames"). Migratie `20261223120000`, databasetest
+`deadline_aanhang.test.sql`:
+
+- De groep Dames heet "Aanhang van RV11 en bestuur" en heeft het kenmerk `groepen.aanhang`.
+- Een activiteit heeft naast de deadline van de Raad een eigen `afmeld_deadline_aanhang` (formulier: "Afmeld-deadline aanhang").
+  Daarna kan een lid van de aanhang zich niet meer zelf afmelden: `meld_af` geeft `deadline_aanhang` en het scherm verwijst naar de
+  eindverantwoordelijke. Leeg = geen deadline, zoals voorheen.
+- Een lid dat ook in de Raad zit, volgt de regels van de Raad.
+- Niet meegenomen: een reeks (meer dagen tegelijk), kopiëren en de Excel-import zetten deze deadline niet; de beheerder vult hem per
+  activiteit in. Bij de ledenimport heet de groep voortaan "Aanhang van RV11 en bestuur".
+
 ## Aannames
 
 - "Raad van 11" is de groep met bezettingsregels; per vereniging in te stellen met `update public.groepen set bezettingsregels = true where naam = '…'`.

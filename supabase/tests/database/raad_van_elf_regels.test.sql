@@ -70,7 +70,7 @@ select set_config('test.dame', (select lid::text from pg_temp.gebruikers where n
 
 insert into public.lid_groep (lid_id, groep_id)
 select current_setting(v.k)::uuid, g.id
-  from (values ('test.raad1', 'Raad van Elf'), ('test.raad2', 'Raad van Elf'), ('test.dame', 'Dames')) v(k, naam)
+  from (values ('test.raad1', 'Raad van Elf'), ('test.raad2', 'Raad van Elf'), ('test.dame', 'Aanhang van RV11 en bestuur')) v(k, naam)
   join public.groepen g on g.naam = v.naam;
 
 -- ===== Wie onder de regels valt =====

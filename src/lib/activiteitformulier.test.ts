@@ -41,6 +41,7 @@ describe('leesFormulier: de velden', () => {
         bus_locatie: null,
         notitie: null,
         afmeld_deadline: null,
+        afmeld_deadline_aanhang: null,
         min_aanwezigen: null,
         extern: false,
         geen_vaste_tijd: false,

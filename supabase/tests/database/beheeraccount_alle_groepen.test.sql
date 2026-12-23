@@ -77,7 +77,7 @@ select pg_temp.maak('t_anna');         -- gewoon lid, in geen groep
 select pg_temp.maak('t_bert');         -- gewoon lid, in Dames
 update public.leden set alleen_beheer = true where id = current_setting('test.t_beheer')::uuid;
 
-select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Dames'), true);
+select set_config('test.g_dames', (select id::text from public.groepen where naam = 'Aanhang van RV11 en bestuur'), true);
 insert into public.lid_groep (lid_id, groep_id) values (current_setting('test.t_bert')::uuid, current_setting('test.g_dames')::uuid);
 
 select pg_temp.act('T F6 Dames', '2099-07-01');

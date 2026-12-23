@@ -50,7 +50,7 @@ test('een beheerder voegt een lid toe: formulier, bevestigen, melding en een opd
   await page.getByLabel('Voornaam').fill('Piet');
   await page.getByLabel('Achternaam').fill(kenmerk);
   await page.getByLabel('E-mailadres').fill(adres('piet'));
-  await page.getByLabel('Dames').check();
+  await page.getByLabel('Aanhang van RV11 en bestuur').check();
   await expect(page.getByText('Klaar om toe te voegen')).toBeVisible();
   await page.getByRole('link', { name: 'Lid toevoegen' }).click();
 
@@ -84,7 +84,7 @@ test('een beheerder voegt een lid toe: formulier, bevestigen, melding en een opd
   await page.getByLabel('Voornaam').fill('Dubbel');
   await page.getByLabel('Achternaam').fill(kenmerk);
   await page.getByLabel('E-mailadres').fill(adres('piet').toUpperCase());
-  await page.getByLabel('Dames').check();
+  await page.getByLabel('Aanhang van RV11 en bestuur').check();
   await page.getByRole('link', { name: 'Lid toevoegen' }).click();
   await page.getByRole('button', { name: 'Toevoegen en uitnodigen' }).click();
   await expect(page).toHaveURL(/\/beheer\/leden\/nieuw$/);
@@ -160,11 +160,11 @@ test('meerdere leden uit een Excel-bestand: controle met fout, dan alles of niet
   // Een bestand met een fout (adres kapot, een groep die niet bestaat): niets toevoegen.
   await kiesLedenbestand(page, [
     KOP,
-    ['Imppiet', kenmerk, adres('importpiet'), 'Dames', '06 12 34 56 78'],
-    ['Impmarie', kenmerk, 'kapot', 'Dames', null],
+    ['Imppiet', kenmerk, adres('importpiet'), 'Aanhang van RV11 en bestuur', '06 12 34 56 78'],
+    ['Impmarie', kenmerk, 'kapot', 'Aanhang van RV11 en bestuur', null],
     ['Jan', kenmerk, adres('importjan'), 'Bestaatniet', null],
-    ['Bestaand', kenmerk, bestaandAdres, 'Dames', null],
-    ['Voorbeeld: Piet', 'Aarts', 'voorbeeld@example.com', 'Dames', null],
+    ['Bestaand', kenmerk, bestaandAdres, 'Aanhang van RV11 en bestuur', null],
+    ['Voorbeeld: Piet', 'Aarts', 'voorbeeld@example.com', 'Aanhang van RV11 en bestuur', null],
   ]);
   await expect(page.getByText('1 voorbeeldregel is overgeslagen.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Regels met een fout (2)' })).toBeVisible();
@@ -183,9 +183,9 @@ test('meerdere leden uit een Excel-bestand: controle met fout, dan alles of niet
   await page.getByRole('button', { name: 'Ander bestand kiezen' }).first().click();
   await kiesLedenbestand(page, [
     KOP,
-    ['Imppiet', kenmerk, adres('importpiet'), 'Dames', '06 12 34 56 78'],
-    ['Impmarie', kenmerk, adres('importmarie'), 'Dames; Bestuur', null],
-    ['Bestaand', kenmerk, bestaandAdres, 'Dames', null],
+    ['Imppiet', kenmerk, adres('importpiet'), 'Aanhang van RV11 en bestuur', '06 12 34 56 78'],
+    ['Impmarie', kenmerk, adres('importmarie'), 'Aanhang van RV11 en bestuur; Bestuur', null],
+    ['Bestaand', kenmerk, bestaandAdres, 'Aanhang van RV11 en bestuur', null],
   ]);
   await expect(page.getByRole('heading', { name: 'Worden toegevoegd (2)' })).toBeVisible();
   await page.getByRole('button', { name: '2 leden toevoegen en uitnodigen' }).click();
