@@ -14,6 +14,16 @@ andere leden (bijvoorbeeld Dames) gelden ze niet.
 | Minimaal aanwezig alleen voor de Raad | Het minimum wordt vergeleken met `aantal_aanwezigen_raad` (Raad-leden in de doelgroep die niet zijn afgemeld). Alleen een afmelding van een Raad-lid kan door `onder_ondergrens` worden geblokkeerd; een ander lid kan zich altijd afmelden (dus ook "Dames: geen deadline"). Het beheeroverzicht vergelijkt met `aanwezigen_raad` en zegt "van de Raad van Elf". |
 | Maximaal 5 afmeldingen per seizoen | Een Raad-lid kan zich per seizoen 5 keer afmelden voor een seizoensactiviteit; de zesde geeft `afmeldlimiet` en het scherm zegt dat het lid contact opneemt met de Vorst. Oud papier telt niet mee. Intrekken van een afmelding verlaagt de teller. Een aanvraag- of goedkeuringsstap is er niet. |
 
+### Alleen als de Raad tot de doelgroep hoort (23-12-2026)
+
+Bij een activiteit voor alleen het bestuur (verkoop van donateurskaarten) vroeg het systeem toch een minimum van de Raad. Migratie
+`20261223100000`, databasetest `minimum_en_groep.test.sql`:
+
+- Het minimum geldt alleen bij "Iedereen" of als een groep met bezettingsregels in *Voor wie* staat. Anders geeft
+  `intern.aantal_aanwezigen_raad` leeg (null): `meld_af` en `dienst_overnemen` blokkeren dan niet, ook niet een raadslid dat in het
+  bestuur zit, en het beheeroverzicht toont geen minimum.
+- In het formulier mag *Minimaal aanwezig* 0 zijn: 0 of leeg is geen minimum (opgeslagen als leeg).
+
 ## Aannames
 
 - "Raad van 11" is de groep met bezettingsregels; per vereniging in te stellen met `update public.groepen set bezettingsregels = true where naam = '…'`.

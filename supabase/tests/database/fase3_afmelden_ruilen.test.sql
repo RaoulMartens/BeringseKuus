@@ -530,6 +530,9 @@ select set_config('test.n_dames', (select count(*)::text from public.leden l
     and exists (select 1 from public.lid_groep lg where lg.lid_id = l.id and lg.groep_id = current_setting('test.g_dames')::uuid)), true);
 select is(intern.aantal_aanwezigen(current_setting('test.t_f3_dames')::uuid), current_setting('test.n_dames')::int,
   'aantal aanwezigen bij een activiteit voor Dames: alleen de leden van Dames');
+-- Het minimum geldt alleen als een groep met bezettingsregels tot de doelgroep hoort (migratie 20261223100000). Hier krijgt Dames die
+-- regels, zodat de telling binnen de doelgroep te toetsen blijft.
+update public.groepen set bezettingsregels = true where naam = 'Dames';
 update public.activiteiten set afmeld_deadline = timestamptz '2020-01-01 12:00', min_aanwezigen = current_setting('test.n_dames')::int
  where id = current_setting('test.t_f3_dames')::uuid;
 select pg_temp.als('t_jan');

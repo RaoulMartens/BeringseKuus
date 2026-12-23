@@ -347,8 +347,8 @@ export function Activiteitformulier({
                 label="Minimaal aanwezig"
                 type="number"
                 inputMode="numeric"
-                min={1}
-                hulp="Zonder afmeld-deadline geldt dit minimum niet."
+                min={0}
+                hulp="Alleen voor de Raad van Elf, en alleen met een afmeld-deadline. 0 of leeg: geen minimum."
                 defaultValue={waarde('min_aanwezigen')}
                 fout={fouten.min_aanwezigen}
               />
