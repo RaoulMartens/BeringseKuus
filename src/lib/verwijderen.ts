@@ -3,7 +3,7 @@
 //
 // Een concept kan weg zonder dat iemand het merkt: leden zien het niet (R18). Een gepubliceerde activiteit kan sinds
 // 09-11-2026 ook weg, zolang hij nog niet is geweest (wens van de opdrachtgever; annuleren blijft buiten de MVP). Leden zien
-// hem dan niet meer, en er gaat nog geen bericht uit: de bevestigingspagina zegt dat, zodat de beheerder het zelf laat weten.
+// hem dan niet meer, en wie een plek had krijgt een mail: de bevestigingspagina zegt dat.
 
 /** Wat de bevestigingspagina van een gepubliceerde activiteit zegt over de afmeldingen; leeg als er geen zijn. */
 export function afgemeldTekst(aantal: number): string | null {

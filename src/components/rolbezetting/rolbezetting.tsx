@@ -82,7 +82,7 @@ export function Rolbezetting({
                         <Link
                           href={overnemen(naam.lidId)}
                           className={stijl.overnemen}
-                          aria-label={`Neem de dienst van ${naam.naam} over`}
+                          aria-label={`Neem over: dienst van ${naam.naam}`}
                         >
                           Neem over
                         </Link>

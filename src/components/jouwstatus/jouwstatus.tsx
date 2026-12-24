@@ -12,6 +12,7 @@
 import Link from 'next/link';
 import { useId } from 'react';
 
+import { Beltekst } from '@/components/beltekst/beltekst';
 import { Icoon } from '@/components/icoon/icoon';
 import { Knop } from '@/components/knop/knop';
 import type { AfmeldActie } from '@/lib/afmelden';
@@ -76,7 +77,11 @@ export function Jouwstatus({ regels }: { regels: StatusRegel[] }) {
                 </span>
               </p>
               {uitleg && <p className={stijl.uitleg}>{uitleg}</p>}
-              {regel.hulp && <p className={stijl.hulp}>{regel.hulp}</p>}
+              {regel.hulp && (
+                <p className={stijl.hulp}>
+                  <Beltekst>{regel.hulp}</Beltekst>
+                </p>
+              )}
               {regel.afmeldHref && (
                 <div className={stijl.knop}>
                   <Knop href={regel.afmeldHref} soort="negatief">

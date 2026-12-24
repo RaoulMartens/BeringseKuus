@@ -5,6 +5,7 @@
   background: var(--neutraal-kaart);
   border-radius: var(--radius-card);
   padding: var(--padding-card) 0 12px;
+  container-type: inline-size;
 }
 
 .filters {
@@ -98,6 +99,12 @@ th[aria-sort] .sorteer {
 
 .tabel tbody tr:last-child td {
   border-bottom: 0;
+}
+
+/* De naam met de groepen mag afbreken: anders duwt één lange regel de aantallen uit beeld. */
+.tabel td:first-child {
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 /* De hele rij is klikbaar: de link van de naam spant over de rij. */
@@ -199,7 +206,8 @@ th[aria-sort] .sorteer {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 700px) {
+/* Een smalle kaart (een telefoon, of een tablet met de zijkolom ernaast): alleen de naam en de twee aantallen. */
+@container (max-width: 580px) {
   .breed {
     display: none;
   }

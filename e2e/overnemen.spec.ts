@@ -45,7 +45,7 @@ test('het bestuur neemt een dienst over in drie klikken', async ({ page }) => {
 
   await page.goto(`/programma/${activiteit}`);
   await expect(page.getByText(lid.naam, { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /^Neem de dienst van .* over$/ }).click();
+  await page.getByRole('link', { name: /^Neem over: dienst van / }).click();
 
   // De bevestigingspagina: wat er gebeurt, met het werkwoord op de knop.
   await expect(
@@ -88,7 +88,7 @@ test('een gewoon lid neemt een dienst over; wie hem had staat op afgemeld', asyn
   `);
 
   await page.goto(`/programma/${activiteit}`);
-  await page.getByRole('link', { name: `Neem de dienst van ${lid.naam} over` }).click();
+  await page.getByRole('link', { name: `Neem over: dienst van ${lid.naam}` }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: `Dienst van ${lid.naam} overnemen?` }),
   ).toBeVisible();

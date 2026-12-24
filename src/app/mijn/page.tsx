@@ -96,7 +96,11 @@ export default async function MijnAccount() {
           </div>
           <div>
             <dt>E-mailadres</dt>
-            <dd>{gebruiker.email}</dd>
+            <dd>
+              {/* Past het adres niet op één regel, dan breekt het voor de @ en niet midden in een woord. */}
+              {gebruiker.email.split('@')[0]}
+              <wbr />@{gebruiker.email.split('@')[1]}
+            </dd>
           </div>
           <div>
             <dt>Je bent</dt>

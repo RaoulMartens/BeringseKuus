@@ -1,6 +1,8 @@
 // Een dienst overnemen (bestuur): de adressen en de foutcodes van dienst_overnemen in woorden. De regels zelf staan in de database
 // (migratie 20261127140000); dit is de vertaling naar woorden en de route naar de bevestigingspagina.
 
+import { rolBij } from './rollen';
+
 /** De bevestigingspagina: de dienst van dit lid bij deze activiteit. Een lid (iemand is ziek) en het bestuur kunnen een dienst overnemen. */
 export function overnemenHref(activiteitId: string, lidId: string): string {
   return `/programma/${activiteitId}/overnemen/${lidId}`;
@@ -37,7 +39,7 @@ export function vertaalOvernemenfout(code: string, reden?: string): string {
 /** De melding op het activiteitscherm na het overnemen. */
 export function overgenomenMelding(rol: string): { vet: string; vervolg: string } {
   return {
-    vet: `Je hebt de dienst als ${rol} overgenomen.`,
+    vet: `Je hebt de dienst ${rolBij(rol)} overgenomen.`,
     vervolg:
       'Het lid dat de dienst had, krijgt hier een mail van en staat nu op afgemeld. Je staat in de rolbezetting.',
   };

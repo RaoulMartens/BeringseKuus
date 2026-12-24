@@ -29,6 +29,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Een link in een zin: de kleur van de tekst eromheen met een streep, niet het blauw van de browser. :where houdt de specificiteit
+   op nul, zodat elke eigen linkstijl in een component voorgaat. */
+:where(a) {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 :focus-visible {
   outline: 2px solid var(--thema-primair);
   outline-offset: var(--focus-offset);
@@ -45,6 +52,16 @@ body {
   outline: none;
   border-color: var(--neutraal-tekst);
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--neutraal-tekst) 10%, transparent);
+}
+
+/* Een veld heeft op een telefoon letters van 16 px: Safari op de iPhone zoomt in op een veld met kleinere letters en zoomt niet terug.
+   pointer: coarse vangt ook een telefoon op zijn kant. !important: het geldt voor elk veld, wat zijn component ook zegt. */
+@media (max-width: 700px), (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
 }
 
 /* Wie in zijn systeem minder beweging heeft gekozen, krijgt geen overgangen (WCAG 2.3.3, Bouwbesluiten 4.8). De kleuren

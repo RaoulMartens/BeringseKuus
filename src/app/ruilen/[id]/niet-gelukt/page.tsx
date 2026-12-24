@@ -8,6 +8,7 @@ import { Melding } from '@/components/melding/melding';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { rolLabel } from '@/lib/ledenactiviteit';
 import { langeDag } from '@/lib/programma';
+import { rolBij } from '@/lib/rollen';
 import { leesNietGelukt, leesTaak, ruilHref } from '@/lib/ruilen';
 
 import stijl from '../../../afmelden/afmelden.module.css';
@@ -55,7 +56,6 @@ export default async function OverdrachtNietGelukt({
   const naam = (await leesLidNaam(ctx.supabase, vervangerId.data)) ?? 'Deze persoon';
   const vervangerDienst =
     reden === 'dubbel' ? await leesDienstVan(ctx.supabase, activiteit.id, vervangerId.data) : null;
-  const vervangerRol = vervangerDienst ? (rolLabel(vervangerDienst.rol) ?? vervangerDienst.rol) : null;
   const rol = rolLabel(dienst.rol) ?? dienst.rol;
   const eigenNaam = `${ctx.gebruiker.voornaam} ${ctx.gebruiker.achternaam}`;
 
@@ -64,7 +64,7 @@ export default async function OverdrachtNietGelukt({
     reden === 'afgemeld'
       ? `${naam} heeft zich net afgemeld voor ${activiteit.naam}, terwijl jij aan het kiezen was. Iemand die er niet is kan geen dienst overnemen. Kies een ander lid.`
       : reden === 'dubbel'
-        ? `${naam} is net ${vervangerRol ? `als ${vervangerRol.toLowerCase()} ` : ''}ingedeeld bij ${activiteit.naam}, terwijl jij aan het kiezen was. Iemand kan maar één dienst per activiteit hebben. Kies een ander lid.`
+        ? `${naam} is net ${vervangerDienst ? `${rolBij(vervangerDienst.rol)} ` : ''}ingedeeld bij ${activiteit.naam}, terwijl jij aan het kiezen was. Iemand kan maar één dienst per activiteit hebben. Kies een ander lid.`
         : `${naam} kan deze dienst niet overnemen. Kies een ander lid.`;
 
   return (
@@ -78,7 +78,7 @@ export default async function OverdrachtNietGelukt({
       </Melding>
       <Kaart titel="Er is niets gewijzigd">
         <p className={stijl.tekst}>
-          Je staat nog steeds zelf op je dienst als {rol.toLowerCase()}. Er is geen lege plek ontstaan.
+          Je staat nog steeds zelf op je dienst {rolBij(dienst.rol)}. Er is geen lege plek ontstaan.
         </p>
         <dl className={stijl.rijen}>
           <div className={stijl.rij}>

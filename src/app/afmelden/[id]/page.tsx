@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 
+import { Beltekst } from '@/components/beltekst/beltekst';
 import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
 import { Melding } from '@/components/melding/melding';
@@ -9,13 +10,13 @@ import { Schermkader } from '@/components/schermkader/schermkader';
 import { Stappenbalk } from '@/components/stappenbalk/stappenbalk';
 import { afgemeldHref, deadlineTekst, maakAanbod } from '@/lib/afmelden';
 import { huidigeGebruiker } from '@/lib/gebruiker';
-import { rolLabel } from '@/lib/ledenactiviteit';
 import { langeDag, tijdTekst } from '@/lib/programma';
+import { rolBij } from '@/lib/rollen';
 import { ruilHref } from '@/lib/ruilen';
 import { huidigeAuthGebruiker } from '@/lib/sessie';
 import { maakSupabase } from '@/lib/supabase/server';
 
-import { leesDienstVan, leesLidNaam } from '../../ruilen/gegevens';
+import { leesContact, leesDienstVan, leesLidNaam } from '../../ruilen/gegevens';
 import { leesAfmeldActiviteit, leesEigenAfmelding, leesEigenRollen } from '../gegevens';
 import stijl from '../afmelden.module.css';
 
@@ -54,7 +55,9 @@ export default async function Afmelden({
 
   const nu = new Date();
   const rollen = await leesEigenRollen(supabase, activiteit.id, gebruiker.lidId);
-  const aanbod = maakAanbod(activiteit, nu, false, rollen);
+  // Wie een beheerrol heeft kan zich niet zelf afmelden: de uitleg noemt dan wie je belt.
+  const contact = rollen.length > 0 ? await leesContact(supabase, activiteit.id) : null;
+  const aanbod = maakAanbod(activiteit, nu, false, rollen, contact);
   const terug = { href: '/', tekst: 'Terug naar start' };
   const wat = `${activiteit.naam} — ${langeDag(activiteit.datum)}`;
 
@@ -63,7 +66,7 @@ export default async function Afmelden({
       <Schermkader actief="start" titel="Afmelden kan hier niet" terug={terug}>
         <Kaart titel={wat}>
           <p className={stijl.tekst}>
-            {aanbod.hulp ?? 'Voor deze activiteit kun je je niet (meer) afmelden.'}
+            <Beltekst>{aanbod.hulp ?? 'Voor deze activiteit kun je je niet (meer) afmelden.'}</Beltekst>
           </p>
         </Kaart>
       </Schermkader>
@@ -72,7 +75,6 @@ export default async function Afmelden({
 
   // Met een dienst: eerst overdragen. De aankondiging noemt beide stappen en wat er gebeurt als het halverwege stopt.
   if (rollen.length > 0) {
-    const rol = rolLabel(rollen[0] ?? '') ?? rollen[0] ?? 'je dienst';
     return (
       <Schermkader actief="start" titel="Afmelden in twee stappen" terug={terug}>
         <Stappenbalk
@@ -83,8 +85,8 @@ export default async function Afmelden({
         />
         <Kaart titel={wat}>
           <p className={stijl.tekst}>
-            Je bent {rol.toLowerCase()}. Een plek mag niet leegvallen, dus eerst draag je die dienst over aan
-            een ander lid; daarna meld je je af.
+            Je staat ingedeeld {rolBij(rollen[0] ?? '')}. Een plek mag niet leegvallen, dus eerst draag je die
+            dienst over aan een ander lid; daarna meld je je af.
           </p>
           <p className={stijl.tekst}>
             De overdracht kun je niet terugdraaien. Lukt het afmelden daarna niet, dan sta je aanwezig zonder
@@ -110,7 +112,7 @@ export default async function Afmelden({
   if (vervangerId?.success) {
     const dienst = await leesDienstVan(supabase, activiteit.id, vervangerId.data);
     const naam = dienst ? await leesLidNaam(supabase, vervangerId.data) : null;
-    if (dienst && naam) overdracht = { naam, rol: rolLabel(dienst.rol) ?? dienst.rol };
+    if (dienst && naam) overdracht = { naam, rol: dienst.rol };
   }
 
   return (
@@ -124,8 +126,8 @@ export default async function Afmelden({
             ]}
           />
           <Melding soort="succes">
-            Je dienst als {overdracht.rol.toLowerCase()} staat nu op naam van {overdracht.naam}. Je hebt geen
-            dienst meer, maar je staat nog wel op aanwezig.
+            Je dienst {rolBij(overdracht.rol)} staat nu op naam van {overdracht.naam}. Je hebt geen dienst
+            meer, maar je staat nog wel op aanwezig.
           </Melding>
         </>
       )}
