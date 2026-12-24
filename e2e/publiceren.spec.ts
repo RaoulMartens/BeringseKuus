@@ -86,7 +86,7 @@ test('Publiceren vraagt eerst een bevestiging; Annuleren laat het concept staan,
   await expect(page.getByRole('heading', { level: 1, name: `${naam} publiceren?` })).toBeVisible();
   // De samenvatting is een tabel: de naam van het gegeven links, de waarde ernaast.
   await expect(page.getByText('Zichtbaar voor', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^Alle \d+ actieve leden$/)).toBeVisible();
+  await expect(page.getByText(/^Alle \d+ actieve leden(, zonder de aanhang)?$/)).toBeVisible();
   await expect(page.getByText('Eindverantwoordelijke', { exact: true })).toBeVisible();
   await expect(page.getByText(/^Ger\d+ .*, 06 12 34 56 78$/)).toBeVisible();
   await expect(page.getByText('Terugzetten naar concept kan hierna niet meer.')).toBeVisible();

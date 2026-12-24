@@ -75,7 +75,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
   const afgelopen = activiteit.afgelopen;
 
   const gebruiker = await huidigeGebruiker();
-  const [{ groepen, aantalLeden }, kandidaten, rollen, afgemeld, eigenGroepen, raadsleden] =
+  const [{ groepen, aantalLeden, zonderAanhang }, kandidaten, rollen, afgemeld, eigenGroepen, raadsleden] =
     await Promise.all([
       leesGroepen(supabase),
       leesKandidaten(supabase, activiteit.id),
@@ -190,6 +190,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
         begin={{ tekst: activiteit.tekst, groepen: activiteit.gekozenGroepen }}
         groepen={groepen}
         aantalLeden={aantalLeden}
+        zonderAanhang={zonderAanhang}
         plekken={activiteit.plekken}
         eindverantwoordelijke={activiteit.eindverantwoordelijke}
         kandidaten={kandidaten}

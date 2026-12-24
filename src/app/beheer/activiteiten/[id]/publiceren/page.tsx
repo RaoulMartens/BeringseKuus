@@ -44,7 +44,7 @@ export default async function Publiceren({ params }: { params: Promise<{ id: str
   if (activiteit.status !== 'concept') redirect(terugHref);
 
   const gebruiker = await huidigeGebruiker();
-  const [{ groepen, aantalLeden }, eigenGroepen] = await Promise.all([
+  const [{ groepen, aantalLeden, zonderAanhang }, eigenGroepen] = await Promise.all([
     leesGroepen(supabase),
     gebruiker ? leesEigenGroepen(supabase, gebruiker.lidId) : Promise.resolve([]),
   ]);
@@ -85,7 +85,7 @@ export default async function Publiceren({ params }: { params: Promise<{ id: str
         <Lijst>
           <Lijstrij>
             <span className={stijl.sleutel}>Zichtbaar voor</span>
-            <span>{zichtbaarVoorTekst(activiteit.gekozenGroepen, groepen, aantalLeden)}</span>
+            <span>{zichtbaarVoorTekst(activiteit.gekozenGroepen, groepen, aantalLeden, zonderAanhang)}</span>
           </Lijstrij>
           <Lijstrij>
             <span className={stijl.sleutel}>Ingedeeld</span>

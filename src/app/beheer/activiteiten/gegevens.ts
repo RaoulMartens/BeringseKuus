@@ -17,13 +17,18 @@ import type { BestaandePlek, Eindverantwoordelijke, Rolkeuze } from './plekken';
 
 type Supabase = Awaited<ReturnType<typeof maakSupabase>>;
 
-/** De groepen met het aantal actieve leden per groep, en het aantal actieve leden in totaal ("Iedereen"), zonder beheeraccounts. */
-export async function leesGroepen(supabase: Supabase): Promise<{ groepen: Groep[]; aantalLeden: number }> {
+/**
+ * De groepen met het aantal actieve leden per groep, en het aantal actieve leden dat onder "Iedereen" valt, zonder beheeraccounts.
+ * Wie alleen in de aanhang zit, valt niet onder Iedereen (migratie 20261223120000); `zonderAanhang` zegt of dat iemand scheelt.
+ */
+export async function leesGroepen(
+  supabase: Supabase,
+): Promise<{ groepen: Groep[]; aantalLeden: number; zonderAanhang: boolean }> {
   const [groepen, koppelingen, leden] = await Promise.all([
-    supabase.from('groepen').select('id, naam').order('volgorde'),
+    supabase.from('groepen').select('id, naam, aanhang').order('volgorde'),
     supabase
       .from('lid_groep')
-      .select('groep_id, leden!inner(actief, type, alleen_beheer)')
+      .select('groep_id, lid_id, leden!inner(actief, type, alleen_beheer)')
       .eq('leden.actief', true)
       .eq('leden.type', 'lid')
       .eq('leden.alleen_beheer', false),
@@ -40,16 +45,23 @@ export async function leesGroepen(supabase: Supabase): Promise<{ groepen: Groep[
   if (leden.error) throw new Error(`leden niet te tellen: ${leden.error.code ?? leden.error.message}`);
 
   const perGroep = new Map<string, number>();
+  const aanhangGroepen = new Set(groepen.data.filter((groep) => groep.aanhang).map((groep) => groep.id));
+  // Per lid: zit het in een groep die niet de aanhang is?
+  const ookAndereGroep = new Map<string, boolean>();
   for (const koppeling of koppelingen.data) {
     perGroep.set(koppeling.groep_id, (perGroep.get(koppeling.groep_id) ?? 0) + 1);
+    const ander = !aanhangGroepen.has(koppeling.groep_id);
+    ookAndereGroep.set(koppeling.lid_id, (ookAndereGroep.get(koppeling.lid_id) ?? false) || ander);
   }
+  const alleenAanhang = [...ookAndereGroep.values()].filter((ander) => !ander).length;
   return {
     groepen: groepen.data.map((groep) => ({
       id: groep.id,
       naam: groep.naam,
       leden: perGroep.get(groep.id) ?? 0,
     })),
-    aantalLeden: leden.count ?? 0,
+    aantalLeden: Math.max(0, (leden.count ?? 0) - alleenAanhang),
+    zonderAanhang: alleenAanhang > 0,
   };
 }
 

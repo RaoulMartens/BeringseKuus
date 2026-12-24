@@ -43,6 +43,8 @@ interface Eigenschappen {
   begin: Begin;
   groepen: Groep[];
   aantalLeden: number;
+  /** De aanhang valt niet onder Iedereen: dan staat dat bij het aantal. */
+  zonderAanhang?: boolean;
   plekken: BestaandePlek[];
   eindverantwoordelijke: Eindverantwoordelijke;
   /** Wie er in de keuzelijsten van de plekken kan staan. */
@@ -65,8 +67,8 @@ interface Eigenschappen {
 
 const START: FormulierStaat = { fouten: {}, melding: null, waarden: null, kenmerk: 'start', bak: null };
 
-function ledenTekst(aantal: number): string {
-  return `${aantal} ${aantal === 1 ? 'lid' : 'leden'}`;
+function ledenTekst(aantal: number, zonderAanhang = false): string {
+  return `${aantal} ${aantal === 1 ? 'lid' : 'leden'}${zonderAanhang ? ', zonder de aanhang' : ''}`;
 }
 
 export function Activiteitformulier({
@@ -75,6 +77,7 @@ export function Activiteitformulier({
   begin,
   groepen,
   aantalLeden,
+  zonderAanhang = false,
   plekken,
   eindverantwoordelijke,
   kandidaten,
@@ -258,7 +261,7 @@ export function Activiteitformulier({
                 naam="groep"
                 legenda="Voor wie"
                 uitleg="Kies een of meer groepen (bijvoorbeeld Bestuur en Raad van Elf) en alleen die leden zien de activiteit."
-                alles={{ label: 'Iedereen', toelichting: ledenTekst(aantalLeden) }}
+                alles={{ label: 'Iedereen', toelichting: ledenTekst(aantalLeden, zonderAanhang) }}
                 opties={groepen.map((groep) => ({
                   waarde: groep.id,
                   label: groep.naam,

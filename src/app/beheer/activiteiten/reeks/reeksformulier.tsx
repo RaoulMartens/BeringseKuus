@@ -43,6 +43,8 @@ interface Eigenschappen {
   groepenStart: { ids: string[]; verschilt: boolean };
   groepen: Groep[];
   aantalLeden: number;
+  /** De aanhang valt niet onder Iedereen: dan staat dat bij het aantal. */
+  zonderAanhang?: boolean;
   leden: Lidkeuze[];
   /** De eindverantwoordelijke die alle dagen al hebben, of leeg als de dagen verschillen of er niemand is. */
   eindverantwoordelijke: string;
@@ -54,6 +56,7 @@ export function Reeksformulier({
   groepenStart,
   groepen,
   aantalLeden,
+  zonderAanhang = false,
   leden,
   eindverantwoordelijke,
 }: Eigenschappen) {
@@ -139,7 +142,10 @@ export function Reeksformulier({
             toelichting: `${groep.leden} leden`,
           }))}
           gekozen={waarden ? waarden.groepen : groepenStart.ids}
-          alles={{ label: 'Iedereen', toelichting: `${aantalLeden} leden` }}
+          alles={{
+            label: 'Iedereen',
+            toelichting: `${aantalLeden} leden${zonderAanhang ? ', zonder de aanhang' : ''}`,
+          }}
         />
       </Kaart>
 
