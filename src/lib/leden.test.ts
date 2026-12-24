@@ -11,7 +11,6 @@ import {
   leesLeden,
   leesLid,
   maakLedenoverzicht,
-  telWijzigingen,
   vertaalLedenfout,
   wijzigingenTekst,
   type LedenRij,
@@ -78,21 +77,9 @@ describe('regels in woorden', () => {
   });
 });
 
-describe('wijzigingen tellen', () => {
-  const begin = { telefoon: '06 12 34 56 78', groepen: ['a', 'b'], aanmerkingen: ['bob'] };
-
-  it('telt niets als er niets is gewijzigd, ook niet bij spaties om het nummer', () => {
-    expect(telWijzigingen(begin, { ...begin, telefoon: ' 06 12 34 56 78 ' })).toBe(0);
+describe('wijzigingenTekst', () => {
+  it('kiest enkelvoud, meervoud of niets', () => {
     expect(wijzigingenTekst(0)).toBe('Niets gewijzigd');
-  });
-
-  it('telt een gewijzigd nummer, een groep erbij of eraf en een aanmerking apart', () => {
-    expect(telWijzigingen(begin, { ...begin, telefoon: '06 99 99 99 99' })).toBe(1);
-    expect(telWijzigingen(begin, { ...begin, groepen: ['a'] })).toBe(1);
-    expect(telWijzigingen(begin, { ...begin, groepen: ['a', 'c'] })).toBe(2);
-    expect(
-      telWijzigingen(begin, { telefoon: '06 99 99 99 99', groepen: ['a', 'b', 'c'], aanmerkingen: [] }),
-    ).toBe(3);
     expect(wijzigingenTekst(1)).toBe('1 wijziging nog niet opgeslagen');
     expect(wijzigingenTekst(3)).toBe('3 wijzigingen nog niet opgeslagen');
   });

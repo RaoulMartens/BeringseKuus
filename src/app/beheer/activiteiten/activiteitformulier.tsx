@@ -6,15 +6,17 @@
 // De controle in de browser is uit (noValidate): de teksten van de server zijn de teksten uit het ontwerp, en voor een
 // schermlezer zijn ze overal hetzelfde.
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useEffect, useMemo, useRef } from 'react';
 
 import { Aankruislijst } from '@/components/aankruislijst/aankruislijst';
 import { Kaart } from '@/components/kaart/kaart';
 import { Melding } from '@/components/melding/melding';
+import { useNietOpgeslagen } from '@/components/nietopgeslagen/nietopgeslagen';
 import { Veld } from '@/components/veld/veld';
 import { Tekstvak } from '@/components/veld/tekstvak';
 import { TEKENS_NAAM, TEKENS_NOTITIE } from '@/lib/activiteitformulier';
 import { bakUitTekst, type BakPlek } from '@/lib/bak';
+import { leesInvoer, verschilActiviteit, type ActiviteitNamen, type Invoer } from '@/lib/nietopgeslagen';
 
 import { slaActiviteitOp, type FormulierStaat } from './acties';
 import { Bak } from './bak';
@@ -99,6 +101,41 @@ export function Activiteitformulier({
     if (staat.waarden) formulier.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [staat]);
 
+  // Wat er is gewijzigd sinds het scherm opende, voor de teller, de stippen en de vraag bij het weggaan. Het formulier zelf is de bron: de
+  // velden houden hun eigen waarde, en de plekken en de bak zetten verborgen velden neer (daarvoor de MutationObserver).
+  const { meld, velden } = useNietOpgeslagen();
+  const namen = useMemo<ActiviteitNamen>(
+    () => ({
+      plekken,
+      eindverantwoordelijke,
+      leden: Object.fromEntries(kandidaten.map((k) => [k.id, k.naam])),
+      groepen: Object.fromEntries(groepen.map((g) => [g.id, g.naam])),
+    }),
+    [plekken, eindverantwoordelijke, kandidaten, groepen],
+  );
+  const invoerBijBegin = useRef<Invoer | null>(null);
+  useEffect(() => {
+    const el = formulier.current;
+    if (!el) return;
+    const meet = () => {
+      const nu = leesInvoer(new FormData(el));
+      invoerBijBegin.current ??= nu;
+      const verschil = verschilActiviteit(invoerBijBegin.current, nu, namen);
+      meld({ ...verschil, naam: activiteitId === null ? nu.naam?.[0]?.trim() : undefined });
+    };
+    // Na een klik of toets eerst React laten tekenen, dan meten.
+    const straks = () => window.setTimeout(meet, 0);
+    meet();
+    const kijker = new MutationObserver(meet);
+    kijker.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['value'] });
+    for (const soort of ['input', 'change', 'reset']) el.addEventListener(soort, straks);
+    return () => {
+      kijker.disconnect();
+      for (const soort of ['input', 'change', 'reset']) el.removeEventListener(soort, straks);
+    };
+  }, [activiteitId, meld, namen, staat]);
+  const isGewijzigd = (veld: string): boolean => velden.includes(veld);
+
   // Wat er was ingevuld komt terug na een fout; anders de waarde van de activiteit.
   const waarde = (veld: string): string => staat.waarden?.tekst[veld] ?? begin.tekst[veld] ?? '';
 
@@ -147,6 +184,7 @@ export function Activiteitformulier({
                 label="Naam *"
                 maxLength={TEKENS_NAAM}
                 defaultValue={waarde('naam')}
+                gewijzigd={isGewijzigd('naam')}
                 fout={fouten.naam}
               />
               {/* Wanneer: de datum en de drie tijden in één rij (op een telefoon de datum eerst, daaronder de tijden). Met "Geen vaste
@@ -160,6 +198,7 @@ export function Activiteitformulier({
                     type="date"
                     icoon="kalender"
                     defaultValue={waarde('datum')}
+                    gewijzigd={isGewijzigd('datum')}
                     fout={fouten.datum}
                   />
                   <div className={stijl.tijdveld}>
@@ -170,6 +209,7 @@ export function Activiteitformulier({
                       type="time"
                       icoon="klok"
                       defaultValue={waarde('verzameltijd')}
+                      gewijzigd={isGewijzigd('verzameltijd')}
                       fout={fouten.verzameltijd}
                     />
                     <Veld
@@ -179,6 +219,7 @@ export function Activiteitformulier({
                       type="time"
                       icoon="klok"
                       defaultValue={waarde('starttijd')}
+                      gewijzigd={isGewijzigd('starttijd')}
                       fout={fouten.starttijd}
                     />
                     <Veld
@@ -188,6 +229,7 @@ export function Activiteitformulier({
                       type="time"
                       icoon="klok"
                       defaultValue={waarde('eindtijd')}
+                      gewijzigd={isGewijzigd('eindtijd')}
                       fout={fouten.eindtijd}
                     />
                   </div>
@@ -223,6 +265,7 @@ export function Activiteitformulier({
                   max={14}
                   hulp="1 is één dag. Meer: dezelfde activiteit op opeenvolgende dagen vanaf deze datum, als concepten. Je kunt ze daarna samen wijzigen en publiceren."
                   defaultValue={waarde('aantal_dagen') || '1'}
+                  gewijzigd={isGewijzigd('aantal_dagen')}
                   fout={fouten.aantal_dagen}
                 />
               )}
@@ -233,6 +276,7 @@ export function Activiteitformulier({
                 icoon="locatie"
                 maxLength={200}
                 defaultValue={waarde('locatie')}
+                gewijzigd={isGewijzigd('locatie')}
                 fout={fouten.locatie}
               />
               <div className={stijl.rij}>
@@ -244,6 +288,7 @@ export function Activiteitformulier({
                   icoon="bus"
                   hulp="Leeg: er rijdt geen bus."
                   defaultValue={waarde('bus_vertrektijd')}
+                  gewijzigd={isGewijzigd('bus_vertrektijd')}
                   fout={fouten.bus_vertrektijd}
                 />
                 <Veld
@@ -253,6 +298,7 @@ export function Activiteitformulier({
                   maxLength={200}
                   hulp="Leeg: de bus vertrekt van de vaste plek van de vereniging."
                   defaultValue={waarde('bus_locatie')}
+                  gewijzigd={isGewijzigd('bus_locatie')}
                   fout={fouten.bus_locatie}
                 />
               </div>
@@ -299,6 +345,7 @@ export function Activiteitformulier({
               maxLength={TEKENS_NOTITIE}
               hulp="Vrij tekstveld, mag later worden aangevuld."
               defaultValue={waarde('notitie')}
+              gewijzigd={isGewijzigd('notitie')}
               fout={fouten.notitie}
             />
           </Kaart>
@@ -342,6 +389,7 @@ export function Activiteitformulier({
                 type="datetime-local"
                 hulp="Leeg: vrij afmelden tot het einde."
                 defaultValue={waarde('afmeld_deadline')}
+                gewijzigd={isGewijzigd('afmeld_deadline')}
                 fout={fouten.afmeld_deadline}
               />
               <Veld
@@ -353,6 +401,7 @@ export function Activiteitformulier({
                 min={0}
                 hulp="Alleen voor de Raad van Elf, en alleen met een afmeld-deadline. 0 of leeg: geen minimum."
                 defaultValue={waarde('min_aanwezigen')}
+                gewijzigd={isGewijzigd('min_aanwezigen')}
                 fout={fouten.min_aanwezigen}
               />
               <Veld
@@ -362,6 +411,7 @@ export function Activiteitformulier({
                 type="datetime-local"
                 hulp="Voor de aanhang van RV11 en bestuur. Daarna kunnen zij zich niet meer zelf afmelden. Leeg: geen deadline."
                 defaultValue={waarde('afmeld_deadline_aanhang')}
+                gewijzigd={isGewijzigd('afmeld_deadline_aanhang')}
                 fout={fouten.afmeld_deadline_aanhang}
               />
             </div>

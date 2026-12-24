@@ -4,15 +4,17 @@
 // zodat het paneel "N wijzigingen nog niet opgeslagen" kan zeggen en de knop alleen groen is als er iets te bewaren is (ontwerpbesluit
 // 26-11-2026). De staat staat hier in één provider om beide kolommen heen; wat de database daarna doet, staat in lid_opslaan.
 
-import { createContext, useActionState, useContext, useState, type ReactNode } from 'react';
+import { createContext, useActionState, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { Aankruislijst } from '@/components/aankruislijst/aankruislijst';
 import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
 import { Melding } from '@/components/melding/melding';
+import { OngedaanKnop, useNietOpgeslagen } from '@/components/nietopgeslagen/nietopgeslagen';
 import { Statuspaneel } from '@/components/statuspaneel/statuspaneel';
 import { Veld } from '@/components/veld/veld';
-import { AANMERKINGEN, telWijzigingen, wijzigingenTekst } from '@/lib/leden';
+import { AANMERKINGEN, wijzigingenTekst } from '@/lib/leden';
+import { verschilLid, type LidWaarden as Waarden } from '@/lib/nietopgeslagen';
 
 import { slaLidOp, type LedenStaat } from '../acties';
 import stijl from '../leden.module.css';
@@ -20,11 +22,7 @@ import stijl from '../leden.module.css';
 const FORMULIER_ID = 'lid-formulier';
 const START: LedenStaat = { melding: null };
 
-interface Waarden {
-  telefoon: string;
-  groepen: string[];
-  aanmerkingen: string[];
-}
+const NAAM_AANMERKING = Object.fromEntries(AANMERKINGEN.map((a) => [a.waarde, a.label]));
 
 interface Kader {
   begin: Waarden;
@@ -42,13 +40,26 @@ function useKader(): Kader {
 }
 
 /** Omhult formulier en paneel, zodat ze dezelfde wijzigingen zien. */
-export function Lidscherm({ begin, children }: { begin: Waarden; children: ReactNode }) {
+export function Lidscherm({
+  begin,
+  groepen,
+  children,
+}: {
+  begin: Waarden;
+  /** De namen van de groepen, voor de lijst met wijzigingen. */
+  groepen: Record<string, string>;
+  children: ReactNode;
+}) {
   const [nu, zetNu] = useState<Waarden>(begin);
+  const { meld } = useNietOpgeslagen();
+  const teksten = verschilLid(begin, nu, { groepen, aanmerkingen: NAAM_AANMERKING });
+  // Na elke tekening, dus ook na een mislukte opslag; een melding zonder verschil doet niets.
+  useEffect(() => meld({ teksten }));
   const kader: Kader = {
     begin,
     nu,
     zet: (deel) => zetNu((vorige) => ({ ...vorige, ...deel })),
-    wijzigingen: telWijzigingen(begin, nu),
+    wijzigingen: teksten.length,
   };
   return <Staat.Provider value={kader}>{children}</Staat.Provider>;
 }
@@ -159,6 +170,7 @@ export function Lidpaneel({
       >
         Wijzigingen opslaan
       </Knop>
+      <OngedaanKnop />
     </Statuspaneel>
   );
 }

@@ -225,7 +225,9 @@ function Keuzelijst({
       <select
         id={naam}
         name={naam}
-        className={stijl.keuze}
+        className={[stijl.keuze, waarde !== (bezetterId ?? '') ? stijl.gewijzigd : undefined]
+          .filter(Boolean)
+          .join(' ')}
         defaultValue={waarde}
         onChange={(e) => onWijzig(e.target.value)}
       >

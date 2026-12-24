@@ -98,7 +98,12 @@ export function Bak({ begin, raadsleden, leden, fout }: Eigenschappen) {
                         </label>
                         <select
                           id={id}
-                          className={stijl.select}
+                          className={[
+                            stijl.select,
+                            plek.slotId && plek.bezetterId !== plek.verwacht ? stijl.gewijzigd : undefined,
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
                           value={plek.bezetterId ?? ''}
                           onChange={(e) => kies(index, e.target.value)}
                         >
