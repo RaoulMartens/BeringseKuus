@@ -7,6 +7,7 @@ import {
   leesNietGelukt,
   leesTaak,
   nietGeluktHref,
+  groepeerVervangers,
   redenTekst,
   ruilHref,
   stap2Href,
@@ -65,9 +66,44 @@ describe('leesTaak en leesNietGelukt', () => {
 
 describe('redenTekst', () => {
   it('zegt waarom iemand niet te kiezen is', () => {
-    expect(redenTekst('afgemeld')).toBe('Afgemeld voor deze activiteit');
-    expect(redenTekst('al_ingedeeld')).toBe('Staat al op een plek bij deze activiteit');
+    expect(redenTekst('afgemeld')).toBe('Afgemeld');
+    expect(redenTekst('al_ingedeeld')).toBe('Heeft al een plek');
+    expect(redenTekst('geen_raadslid')).toBe('Niet in de Raad van Elf');
     expect(redenTekst(null)).toBe('Kan nu niet overnemen');
+  });
+});
+
+describe('groepeerVervangers', () => {
+  const lid = (naam: string, reden: string | null = null) => ({
+    id: naam,
+    naam,
+    beschikbaar: reden === null,
+    reden,
+  });
+  const lijst = [
+    lid('Bèr Jacobs', 'afgemeld'),
+    lid('Hub Simons'),
+    lid('Frans Peeters', 'al_ingedeeld'),
+    lid('Marij Peeters'),
+    lid('Tiny Vossen', 'afgemeld'),
+  ];
+
+  it('splitst wie kan van wie niet kan, in dezelfde volgorde, en zet de namen per reden bij elkaar', () => {
+    const { kunnen, kunnenNiet, redenen } = groepeerVervangers(lijst);
+    expect(kunnen.map((v) => v.naam)).toEqual(['Hub Simons', 'Marij Peeters']);
+    expect(kunnenNiet).toHaveLength(3);
+    expect(redenen).toEqual([
+      { reden: 'Afgemeld', namen: ['Bèr Jacobs', 'Tiny Vossen'] },
+      { reden: 'Heeft al een plek', namen: ['Frans Peeters'] },
+    ]);
+  });
+
+  it('zoekt in beide groepen, zonder op hoofdletters, spaties eromheen en accenten te letten', () => {
+    const gezocht = groepeerVervangers(lijst, ' PEETERS ');
+    expect(gezocht.kunnen.map((v) => v.naam)).toEqual(['Marij Peeters']);
+    expect(gezocht.kunnenNiet.map((v) => v.naam)).toEqual(['Frans Peeters']);
+    expect(groepeerVervangers(lijst, 'ber').kunnenNiet.map((v) => v.naam)).toEqual(['Bèr Jacobs']);
+    expect(groepeerVervangers(lijst, 'xyz')).toEqual({ kunnen: [], kunnenNiet: [], redenen: [] });
   });
 });
 

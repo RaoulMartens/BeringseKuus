@@ -56,12 +56,44 @@ export function leesNietGelukt(waarde: string | string[] | undefined): NietGeluk
   return waarde === 'afgemeld' || waarde === 'dubbel' || waarde === 'ongeldig' ? waarde : null;
 }
 
-/** De reden onder een vervanger die niet te kiezen is. */
+export interface Vervanger {
+  id: string;
+  naam: string;
+  beschikbaar: boolean;
+  /** 'afgemeld', 'al_ingedeeld' of 'geen_raadslid' als iemand niet te kiezen is. */
+  reden: string | null;
+}
+
+/** Waarom iemand niet te kiezen is: naast de naam bij het zoeken, en als kopje boven de namen met dezelfde reden. */
 export function redenTekst(reden: string | null): string {
-  if (reden === 'afgemeld') return 'Afgemeld voor deze activiteit';
-  if (reden === 'al_ingedeeld') return 'Staat al op een plek bij deze activiteit';
-  if (reden === 'geen_raadslid') return 'Drankhaler is alleen voor de Raad van Elf';
+  if (reden === 'afgemeld') return 'Afgemeld';
+  if (reden === 'al_ingedeeld') return 'Heeft al een plek';
+  if (reden === 'geen_raadslid') return 'Niet in de Raad van Elf';
   return 'Kan nu niet overnemen';
+}
+
+/** Zonder hoofdletters en accenten, zodat "ber" ook Bèr vindt. */
+const zoekvorm = (tekst: string): string =>
+  tekst.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+/** De lijst met vervangers, gefilterd op naam: wie kan, wie niet kan, en de namen van wie niet kan per reden. */
+export function groepeerVervangers(
+  vervangers: Vervanger[],
+  zoek = '',
+): { kunnen: Vervanger[]; kunnenNiet: Vervanger[]; redenen: { reden: string; namen: string[] }[] } {
+  const gezocht = zoekvorm(zoek);
+  const gevonden = vervangers.filter((v) => zoekvorm(v.naam).includes(gezocht));
+  const kunnenNiet = gevonden.filter((v) => !v.beschikbaar);
+  const perReden = new Map<string, string[]>();
+  for (const v of kunnenNiet) {
+    const reden = redenTekst(v.reden);
+    perReden.set(reden, [...(perReden.get(reden) ?? []), v.naam]);
+  }
+  return {
+    kunnen: gevonden.filter((v) => v.beschikbaar),
+    kunnenNiet,
+    redenen: [...perReden].map(([reden, namen]) => ({ reden, namen })),
+  };
 }
 
 /** Een drankhaler-dienst gaat alleen naar een lid van de Raad van Elf (7-12-2026). */
