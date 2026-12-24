@@ -132,6 +132,9 @@ describe('de uitkomst van de controle', () => {
     expect(regelFoutTekst(undefined, ['Raad'])).toBe('De groep “Raad” bestaat niet.');
     expect(regelFoutTekst(undefined, ['A', 'B'])).toBe('De groepen “A”, “B” bestaan niet.');
     expect(regelFoutTekst('iets_anders')).toBe('Deze regel klopt niet.');
+    expect(regelFoutTekst(undefined, ['Dames'], ['Bestuur', 'Aanhang van RV11 en bestuur'])).toBe(
+      'De groep “Dames” bestaat niet. Kies uit: Bestuur, Aanhang van RV11 en bestuur.',
+    );
   });
 
   it('kiest een naam voor een regel, ook als die ontbreekt', () => {

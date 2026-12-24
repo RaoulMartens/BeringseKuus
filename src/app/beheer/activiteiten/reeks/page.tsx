@@ -94,6 +94,7 @@ export default async function ReeksBewerken({
         groepenStart={startGroepen(dagen)}
         groepen={groepen.groepen}
         aantalLeden={groepen.aantalLeden}
+        zonderAanhang={groepen.zonderAanhang}
         leden={kandidaten
           .filter((kandidaat) => !kandidaat.extern)
           .map((kandidaat) => ({

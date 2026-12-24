@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Nieuwe activiteit – Ledenplatform'
 export default async function NieuweActiviteit() {
   await eisBeheer();
   const supabase = await maakSupabase();
-  const [{ groepen, aantalLeden }, kandidaten, rollen, raadsleden] = await Promise.all([
+  const [{ groepen, aantalLeden, zonderAanhang }, kandidaten, rollen, raadsleden] = await Promise.all([
     leesGroepen(supabase),
     leesKandidaten(supabase),
     leesRollen(supabase),
@@ -58,6 +58,7 @@ export default async function NieuweActiviteit() {
         begin={{ tekst: { min_aanwezigen: '13' }, groepen: [] }}
         groepen={groepen}
         aantalLeden={aantalLeden}
+        zonderAanhang={zonderAanhang}
         plekken={[]}
         eindverantwoordelijke={{ slotId: null, bezetterId: null, naam: null, telefoon: null, nieuw: true }}
         kandidaten={kandidaten}

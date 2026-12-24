@@ -64,6 +64,7 @@ describe('zichtbaarVoorTekst', () => {
 
   it('zegt "alle leden" zonder doelgroep', () => {
     expect(zichtbaarVoorTekst([], groepen, 42)).toBe('Alle 42 actieve leden');
+    expect(zichtbaarVoorTekst([], groepen, 40, true)).toBe('Alle 40 actieve leden, zonder de aanhang');
   });
 
   it('noemt de groepen bij een doelgroep', () => {

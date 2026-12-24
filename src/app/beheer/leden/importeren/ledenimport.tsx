@@ -73,7 +73,16 @@ export function Ledenimport({ groepen }: { groepen: Groep[] }) {
         setRegels(
           antwoord.controle.regels.map((r) => {
             const slecht = onbekend.get(r.regel);
-            if (slecht) return { ...r, status: 'fout', tekst: regelFoutTekst(undefined, slecht) };
+            if (slecht)
+              return {
+                ...r,
+                status: 'fout',
+                tekst: regelFoutTekst(
+                  undefined,
+                  slecht,
+                  groepen.map((g) => g.naam),
+                ),
+              };
             return r.status === 'fout' ? { ...r, tekst: regelFoutTekst(r.code) } : r;
           }),
         );

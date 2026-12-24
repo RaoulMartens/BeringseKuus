@@ -214,11 +214,16 @@ export function leesLedenControle(json: unknown): LedenControle | null {
 }
 
 /** Wat er mis is met een regel, in woorden. `onbekend` zijn de groepsnamen die niet bestaan, als dat de oorzaak is. */
-export function regelFoutTekst(code: string | undefined, onbekend: string[] = []): string {
+export function regelFoutTekst(
+  code: string | undefined,
+  onbekend: string[] = [],
+  bestaand: string[] = [],
+): string {
   if (onbekend.length > 0) {
+    const kies = bestaand.length > 0 ? ` Kies uit: ${bestaand.join(', ')}.` : '';
     return onbekend.length === 1
-      ? `De groep “${onbekend[0]}” bestaat niet.`
-      : `De groepen ${onbekend.map((g) => `“${g}”`).join(', ')} bestaan niet.`;
+      ? `De groep “${onbekend[0]}” bestaat niet.${kies}`
+      : `De groepen ${onbekend.map((g) => `“${g}”`).join(', ')} bestaan niet.${kies}`;
   }
   switch (code) {
     case 'email_ongeldig':

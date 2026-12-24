@@ -42,12 +42,14 @@ export function zichtbaarVoorTekst(
   gekozenGroepen: string[],
   groepen: { id: string; naam: string }[],
   aantalLeden: number,
+  zonderAanhang = false,
 ): string {
   const namen = gekozenGroepen.flatMap((id) => {
     const groep = groepen.find((g) => g.id === id);
     return groep ? [groep.naam] : [];
   });
-  if (namen.length === 0) return `Alle ${aantalLeden} actieve leden`;
+  if (namen.length === 0)
+    return `Alle ${aantalLeden} actieve leden${zonderAanhang ? ', zonder de aanhang' : ''}`;
   return `Alleen leden van ${opsomming(namen)}`;
 }
 
