@@ -86,3 +86,9 @@
   border-bottom: 1px solid var(--neutraal-lijn);
   margin-bottom: 4px;
 }
+
+@supports (corner-shape: squircle) {
+  .reeks:last-child > .details:not([open]) > .samenvatting {
+    corner-shape: squircle;
+  }
+}

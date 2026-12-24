@@ -68,6 +68,8 @@
   margin: 0;
   font: 700 1.75rem/1.2857 var(--font-titel);
   letter-spacing: -0.01em;
+  /* een lange titel breekt in twee even lange regels: dan blijft er rechts plaats voor de confetti (die begint waar de tekst eindigt) */
+  text-wrap: balance;
 }
 
 /* de begroeting is groter, maar het kopvlak is even hoog als op elk ander scherm */

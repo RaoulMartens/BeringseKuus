@@ -114,7 +114,7 @@ export default async function MijnAccount() {
         </p>
         <Telefoonformulier nummer={prive?.telefoon ?? ''} onderaan={kwijt} />
       </Kaart>
-      <form action={logUit}>
+      <form action={logUit} className={stijl.uitloggen}>
         <Knop type="submit" soort="secundair">
           Uitloggen
         </Knop>

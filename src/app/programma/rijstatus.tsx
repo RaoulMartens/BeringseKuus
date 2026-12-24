@@ -1,4 +1,4 @@
-// Het label van een rij in het programma ("Concept", "Geannuleerd"). Een gepubliceerde activiteit heeft er geen. Op een groot
+// Het label van een rij in het programma ("concept", "geannuleerd"). Een gepubliceerde activiteit heeft er geen. Op een groot
 // scherm staat het rechts van de tekst, op een telefoon eronder (zie .rijInhoud in programma.module.css).
 
 import { Statuslabel } from '@/components/statuslabel/statuslabel';
@@ -8,13 +8,13 @@ export function Rijstatus({ status }: { status: ActiviteitStatus }) {
   if (status === 'concept')
     return (
       <Statuslabel status="concept" compactOpTelefoon>
-        Concept
+        concept
       </Statuslabel>
     );
   if (status === 'geannuleerd')
     return (
       <Statuslabel status="geannuleerd" compactOpTelefoon>
-        Geannuleerd
+        geannuleerd
       </Statuslabel>
     );
   return null;

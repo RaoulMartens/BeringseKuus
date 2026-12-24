@@ -9,7 +9,6 @@ import {
   leesInvoerDatum,
   lokaleDelen,
   maakKopie,
-  naarInvoer,
   naarKopieServerregels,
   nieuweDeadline,
   plusDagen,
@@ -73,8 +72,8 @@ describe('rekenen met datums', () => {
     expect(isVasteDatum('2027-01-11')).toBe(false);
   });
 
-  it('toont en leest een datum als dd-mm-jjjj', () => {
-    expect(naarInvoer('2028-02-11')).toBe('11-02-2028');
+  it('leest een datum uit het datumveld en als dd-mm-jjjj', () => {
+    expect(leesInvoerDatum('2028-02-11', 2027)).toBe('2028-02-11');
     expect(leesInvoerDatum('11-02-2028', 2027)).toBe('2028-02-11');
     expect(leesInvoerDatum('27 feb', 2027)).toBe('2028-02-27');
     expect(leesInvoerDatum('31-02-2028', 2027)).toBeNull();
@@ -86,11 +85,11 @@ describe('maakKopie', () => {
   it('schuift alles evenveel op als de activiteit met de bekende datum, en laat 11 november staan', () => {
     const regels = maakKopie(SEIZOEN, 'a4', '2028-02-27');
     expect(regels.map((r) => [r.bron.naam, r.datum, r.vast])).toEqual([
-      ['Elfde van de elfde', '11-11-2027', true],
-      ['Bonte Avond', '11-02-2028', false],
-      ['Bonte Avond', '12-02-2028', false],
-      ['Optocht', '27-02-2028', false],
-      ['Pulverkesbal', '28-02-2028', false],
+      ['Elfde van de elfde', '2027-11-11', true],
+      ['Bonte Avond', '2028-02-11', false],
+      ['Bonte Avond', '2028-02-12', false],
+      ['Optocht', '2028-02-27', false],
+      ['Pulverkesbal', '2028-02-28', false],
     ]);
   });
 
@@ -110,7 +109,7 @@ describe('maakKopie', () => {
   it('zet 11 november in het beginjaar van het nieuwe seizoen, ook als de nieuwe datum in januari valt', () => {
     // De Optocht valt in het nieuwe seizoen in januari 2029: het seizoen is 2028/2029, dus 11-11-2028.
     const regels = maakKopie(SEIZOEN, 'a4', '2029-01-14');
-    expect(regels[0]?.datum).toBe('11-11-2028');
+    expect(regels[0]?.datum).toBe('2028-11-11');
   });
 
   it('geeft niets als de activiteit met de bekende datum niet bestaat', () => {

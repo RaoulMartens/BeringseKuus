@@ -26,7 +26,7 @@ import {
   PLEK_WEGHALEN,
   TEKENS_HELPER,
 } from '@/lib/activiteitformulier';
-import { rolLabel, vergelijkRollen } from '@/lib/rollen';
+import { plekWoord, rolLabel, vergelijkRollen } from '@/lib/rollen';
 
 import type { Kandidaat } from './gegevens';
 
@@ -464,7 +464,7 @@ export function Plekken({
             {toevoegbaar && (
               <Knop soort="tekst" icoon="plus" icoonGewicht="bold" vol onClick={() => voegToe(rol)}>
                 <span className={stijl.verborgen}>Nog een </span>
-                {`${inZin}-plek`}
+                {plekWoord(rol)}
               </Knop>
             )}
           </section>

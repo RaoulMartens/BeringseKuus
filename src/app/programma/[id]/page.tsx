@@ -104,9 +104,11 @@ export default async function ActiviteitVoorLid({
       {gebruiker.isBeheerder &&
         activiteit.status === 'gepubliceerd' &&
         activiteit.eindigtOm <= nu.toISOString() && (
-          <Knop href={`/beheer/activiteiten/${activiteit.id}`} soort="tekst">
-            Indeling aanpassen
-          </Knop>
+          <p className={stijl.alleenKnop}>
+            <Knop href={`/beheer/activiteiten/${activiteit.id}`} soort="tekst">
+              Indeling aanpassen
+            </Knop>
+          </p>
         )}
       {gebruiker.isBeheerder && activiteit.status !== 'geannuleerd' && (
         <Aanwezigheidkaart activiteitId={activiteit.id} vanProgramma />

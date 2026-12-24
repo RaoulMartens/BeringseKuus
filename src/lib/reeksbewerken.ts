@@ -19,6 +19,9 @@ export const REEKSVELDEN = [
 ] as const;
 export type ReeksVeld = (typeof REEKSVELDEN)[number];
 
+/** Het formulier waar de knoppen in het statuspaneel bij horen. */
+export const REEKSFORMULIER_ID = 'reeksformulier';
+
 const TIJDVELDEN: readonly ReeksVeld[] = ['verzameltijd', 'starttijd', 'eindtijd', 'bus_vertrektijd'];
 const MAX_TEKST = 200;
 const MAX_NOTITIE = 2000;

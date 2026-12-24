@@ -216,7 +216,7 @@
       'nav beheer';
     align-items: center;
     height: auto;
-    padding-block: 4px 6px;
+    padding-block: 6px;
     row-gap: 0;
   }
 
@@ -262,7 +262,7 @@
    Mijn diensten en het rondje (docs/visueel/stijl.css sectie 15b) */
 @media (max-width: 430px) {
   .balk {
-    padding: 0 8px;
+    padding-inline: 8px;
   }
 
   .onderdeel {
@@ -276,7 +276,7 @@
 
 @media (max-width: 360px) {
   .balk {
-    padding: 0 4px;
+    padding-inline: 4px;
   }
 
   .onderdeel {

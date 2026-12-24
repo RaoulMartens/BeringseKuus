@@ -8,6 +8,7 @@ import { Knop } from '@/components/knop/knop';
 import { Veld } from '@/components/veld/veld';
 import { CODE_MELDINGEN } from '@/lib/mfa';
 
+import { Kopieerknop } from './kopieerknop';
 import { bevestigInstellen, type InstellenStaat } from '../acties';
 
 import stijl from './formulier.module.css';
@@ -48,6 +49,7 @@ export function InstellenFormulier({ factorId, qr, geheim }: Eigenschappen) {
           <br />
           <code className={stijl.sleutel}>{geheim}</code>
         </p>
+        <Kopieerknop tekst={geheim.replace(/\s/g, '')} />
       </Kaart>
       <Kaart titel="3. Typ de 6 cijfers uit de app">
         <p>Zie je in de app een code van 6 cijfers bij De Beringse Kuus? Typ die hier.</p>

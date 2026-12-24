@@ -89,10 +89,10 @@ test('het overzicht zegt per regel wat er te doen is, en verdeelt in aandacht en
   const opOrde = kaart(page, 'Op orde');
   const dienst = aandacht.getByRole('listitem').filter({ hasText: naam('dienst') });
   await expect(dienst).toContainText('1 werker indelen');
-  await expect(dienst).toContainText('— 18:00');
+  await expect(dienst).toContainText(', 18:00');
   const concept = aandacht.getByRole('listitem').filter({ hasText: naam('concept') });
   await expect(concept).toContainText(
-    'Starttijd, eindtijd, locatie en eindverantwoordelijke invullen, 2 werkers indelen',
+    'Starttijd, eindtijd, locatie en eindverantwoordelijke invullen · 2 werkers indelen',
   );
   await expect(concept).toContainText('concept');
   const orde = opOrde.getByRole('listitem').filter({ hasText: naam('orde') });

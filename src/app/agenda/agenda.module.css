@@ -162,15 +162,15 @@
   min-height: var(--control-default);
   padding: 0 var(--padding-control-x);
   border-radius: var(--radius-control);
-  background: var(--thema-primair);
-  color: var(--thema-op-primair);
+  background: var(--status-succes);
+  color: #ffffff;
   font: 700 0.875rem/1.4286 var(--font-tekst);
   text-decoration: none;
   transition: background-color 0.12s;
 }
 
 .knop:hover {
-  background: var(--thema-primair-hover);
+  background: var(--status-succes-tekst);
 }
 
 .knop:focus-visible {
@@ -311,5 +311,15 @@
   .kopieerrij > *,
   .slot > * {
     width: 100%;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  .tegel,
+  .platform,
+  .platformKop:focus-visible,
+  .knop,
+  .linkveld {
+    corner-shape: squircle;
   }
 }

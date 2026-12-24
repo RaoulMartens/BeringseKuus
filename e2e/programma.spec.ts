@@ -119,7 +119,7 @@ test('een beheerder met een code ziet ook het concept en de activiteit voor het 
 
   await expect(page.getByText(naam('komend'))).toBeVisible();
   const concept = page.getByRole('listitem').filter({ hasText: naam('concept') });
-  await expect(concept).toContainText('Concept');
+  await expect(concept).toContainText('concept');
   await expect(page.getByText(naam('bestuur'))).toBeVisible();
   // De activiteit voor het bestuur is voor deze beheerder als lid onzichtbaar (hij zit niet in die groep): de rij opent in
   // beheer in plaats van in een 404 (CR-12). Een gewone activiteit opent als lid.

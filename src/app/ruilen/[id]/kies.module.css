@@ -53,3 +53,9 @@
 .contact strong {
   white-space: nowrap;
 }
+
+@supports (corner-shape: squircle) {
+  .icoontegel {
+    corner-shape: squircle;
+  }
+}

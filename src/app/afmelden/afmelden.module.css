@@ -29,6 +29,15 @@
   margin: 0;
 }
 
+/* Tekst onder een lijst of andere tekst in een kaart krijgt lucht. */
+.rijen + .tekst,
+.tekst + .rijen,
+.tekst + .tekst,
+.tekst + .reden,
+.tekst + form {
+  margin-top: 12px;
+}
+
 .formulier {
   display: flex;
   flex-direction: column;

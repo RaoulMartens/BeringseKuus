@@ -78,7 +78,12 @@ function Regels({ regels, zonderKop }: { regels: OverzichtRegel[]; zonderKop?: b
                 <span className={stijl.tekst}>
                   <strong className={stijl.naam}>
                     {regel.naam}
-                    {regel.tijd && <span className={stijl.tijd}> — {regel.tijd}</span>}
+                    {regel.tijd && (
+                      <>
+                        {', '}
+                        <span className={stijl.tijd}>{regel.tijd}</span>
+                      </>
+                    )}
                   </strong>
                   {regel.taak && <span className={stijl.taak}>{regel.taak}</span>}
                   {!regel.taak && regel.aanwezigheid && (

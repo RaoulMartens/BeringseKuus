@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
+import { Knop } from '@/components/knop/knop';
 import { Schermkader } from '@/components/schermkader/schermkader';
+import { Statuspaneel } from '@/components/statuspaneel/statuspaneel';
 import { eisBeheer } from '@/lib/beheer';
 import { dagTekst } from '@/lib/programma';
-import { startGroepen, startwaarden, type DagWaarden } from '@/lib/reeksbewerken';
+import { REEKSFORMULIER_ID, startGroepen, startwaarden, type DagWaarden } from '@/lib/reeksbewerken';
 import { maakSupabase } from '@/lib/supabase/server';
 
 import { leesGroepen, leesKandidaten } from '../gegevens';
@@ -82,6 +84,34 @@ export default async function ReeksBewerken({
       actief="beheer"
       titel={`${naam} bewerken`}
       terug={{ href: '/beheer', tekst: 'Terug naar activiteiten' }}
+      zijkolom={
+        <Statuspaneel
+          status={`${rijen.data.length} concepten`}
+          stip="leeg"
+          uitleg="Leden zien de dagen pas als je publiceert."
+        >
+          <Knop
+            type="submit"
+            soort="positief"
+            icoon="verzenden"
+            formulier={REEKSFORMULIER_ID}
+            naam="actie"
+            waarde="publiceren"
+          >
+            {`Alle ${rijen.data.length} dagen publiceren`}
+          </Knop>
+          <Knop
+            type="submit"
+            soort="secundair"
+            icoon="opslaan"
+            formulier={REEKSFORMULIER_ID}
+            naam="actie"
+            waarde="opslaan"
+          >
+            Opslaan als concept
+          </Knop>
+        </Statuspaneel>
+      }
     >
       <Reeksformulier
         dagen={rijen.data.map((rij) => ({

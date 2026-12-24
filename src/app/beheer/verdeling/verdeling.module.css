@@ -226,3 +226,11 @@ th[aria-sort] .sorteer {
     flex-direction: column;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .kaart,
+  .zoek,
+  .groep {
+    corner-shape: squircle;
+  }
+}

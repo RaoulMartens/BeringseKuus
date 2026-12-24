@@ -76,13 +76,13 @@ test('een seizoen kopiëren: alles schuift mee, 11 november blijft staan, en het
   expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
   // Een datum in hetzelfde seizoen is geen nieuw seizoen.
-  await page.getByLabel(/valt dit seizoen op/).fill(`27-02-${j + 1}`);
+  await page.getByLabel(/valt dit seizoen op/).fill(`${j + 1}-02-27`);
   await page.getByRole('button', { name: 'Controleren' }).click();
   await expect(
     page.getByText('Kies een datum in een later seizoen dan het seizoen dat je kopieert.'),
   ).toBeVisible();
 
-  await page.getByLabel(/valt dit seizoen op/).fill(`27-02-${j + 2}`);
+  await page.getByLabel(/valt dit seizoen op/).fill(`${j + 2}-02-27`);
   await page.getByRole('button', { name: 'Controleren' }).click();
 
   // Het controlescherm: drie regels op nieuwe datum, de vaste datum als aparte regel, en wat het vorige seizoen was.
@@ -146,17 +146,17 @@ test('11 november komt in het beginjaar van het nieuwe seizoen, en een datum is 
 }, info) => {
   const j = beginjaar(info.project.name);
   await naarKopieerscherm(page, j);
-  await page.getByLabel(/valt dit seizoen op/).fill(`27-02-${j + 2}`);
+  await page.getByLabel(/valt dit seizoen op/).fill(`${j + 2}-02-27`);
   await page.getByRole('button', { name: 'Controleren' }).click();
 
   // De Elfde van de elfde staat op 11-11 van het beginjaar van het nieuwe seizoen.
-  await expect(page.getByLabel('Datum').first()).toHaveValue(`11-11-${j + 1}`);
+  await expect(page.getByLabel('Datum').first()).toHaveValue(`${j + 1}-11-11`);
 
-  // Een kapotte datum blokkeert het aanmaken, een goede maakt het weer vrij.
+  // Een lege datum blokkeert het aanmaken, een goede maakt het weer vrij.
   const eerste = page.getByLabel('Datum').first();
-  await eerste.fill(`31-02-${j + 2}`);
+  await eerste.fill('');
   await expect(page.getByText('Vul een datum in, bijvoorbeeld 11-02-2028.')).toBeVisible();
   await expect(page.getByRole('button', { name: /concepten aanmaken$/ })).toBeDisabled();
-  await eerste.fill(`12-11-${j + 1}`);
+  await eerste.fill(`${j + 1}-11-12`);
   await expect(page.getByRole('button', { name: '3 concepten aanmaken' })).toBeEnabled();
 });

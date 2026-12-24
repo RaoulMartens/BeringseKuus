@@ -46,9 +46,7 @@ export default function ToestelKwijt() {
           </li>
         </ol>
         <p>
-          <Knop href="/" soort="secundair">
-            Terug naar start
-          </Knop>
+          <Knop href="/">Terug naar start</Knop>
         </p>
       </Kaart>
     </Schermkader>

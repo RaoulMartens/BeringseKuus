@@ -22,7 +22,7 @@ export default async function InloggenBevestigen({ searchParams }: { searchParam
   return (
     <Schermkader gast titel="Inloggen">
       <Kaart titel="Je bent bijna binnen">
-        <p>Tik op de knop om in te loggen bij het ledenplatform.</p>
+        <p>Druk op de knop om in te loggen bij het ledenplatform.</p>
         <form action={bevestigInloggen}>
           <input type="hidden" name="token_hash" value={sleutel} />
           <p>

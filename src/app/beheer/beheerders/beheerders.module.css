@@ -134,3 +134,9 @@
     width: 100%;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .zoek {
+    corner-shape: squircle;
+  }
+}

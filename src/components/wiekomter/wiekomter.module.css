@@ -113,3 +113,11 @@
 .af.klein {
   border-width: 1px;
 }
+
+@supports (corner-shape: squircle) {
+  .kaart,
+  .lid[data-naam]:hover::after,
+  .lid[data-naam]:focus::after {
+    corner-shape: squircle;
+  }
+}

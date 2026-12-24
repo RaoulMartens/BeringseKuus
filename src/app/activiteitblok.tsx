@@ -108,7 +108,8 @@ export function maakStatusRegel(
     indeling.afgemeld,
     indeling.bak.some((plek) => plek.lidId === eigenLidId),
   );
-  const zin = statusZin(status);
+  const geweest = new Date(activiteit.eindigtOm).getTime() <= nu.getTime();
+  const zin = statusZin(status, geweest);
   // Welke knoppen er staan: afmelden zonder dienst, intrekken als je bent afgemeld, en een uitleg bij een beheerrol of dienst.
   const ev = indeling.plekken.find((plek) => plek.rol === 'eindverantwoordelijke');
   const aanbod = maakAanbod(
@@ -123,6 +124,7 @@ export function maakStatusRegel(
     naam: activiteit.naam,
     soort: zin.soort,
     tekst: zin.tekst,
+    ...(geweest ? { geweest } : {}),
     ...(beheren ? { beheerHref: `/beheer/activiteiten/${activiteit.id}` } : {}),
     ...(aanbod.afmelden ? { afmeldHref: afmeldenHref(activiteit.id) } : {}),
     ...(aanbod.overdragen ? { overdragenHref: ruilHref(activiteit.id) } : {}),

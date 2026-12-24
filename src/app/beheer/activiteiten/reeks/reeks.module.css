@@ -11,6 +11,16 @@
   gap: 16px;
 }
 
+/* De drie tijden in één rij, zoals in het formulier van één activiteit; de breedte van de kaart bepaalt of het klokje past. */
+.tijden {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
 .breed {
   grid-column: 1 / -1;
 }
@@ -97,12 +107,6 @@
   background-size: 16px 16px;
 }
 
-.knoppen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .noot {
   margin: 0;
   font-size: 0.875rem;
@@ -110,16 +114,14 @@
   color: var(--neutraal-tekst-zacht);
 }
 
+@supports (corner-shape: squircle) {
+  .select {
+    corner-shape: squircle;
+  }
+}
+
 @media (max-width: 700px) {
   .velden {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .knoppen {
-    flex-direction: column;
-  }
-
-  .knoppen > * {
-    width: 100%;
   }
 }

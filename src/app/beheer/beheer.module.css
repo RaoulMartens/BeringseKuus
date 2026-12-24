@@ -48,6 +48,7 @@
 }
 
 .tijd {
+  white-space: nowrap;
   font-weight: 400;
   color: var(--neutraal-tekst-zacht);
   font-variant-numeric: tabular-nums;
@@ -111,10 +112,17 @@
 }
 
 @media (max-width: 700px) {
+  /* twee knoppen naast elkaar (ontwerpbesluit); op een heel smalle telefoon onder elkaar */
   .alleenMobiel {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px;
+  }
+
+  .alleenMobiel > * {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    white-space: nowrap;
   }
 
   .nietOpMobiel {

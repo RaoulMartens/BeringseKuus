@@ -111,7 +111,7 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
 
   // Een lange regel met groepen breekt af: de aantallen blijven in beeld en de tabel schuift niet opzij.
   psql(`insert into public.lid_groep (lid_id, groep_id)
-        select '${vaak.id}', id from public.groepen on conflict do nothing;`);
+        select '${vaak.id}', id from public.groepen where naam not like 'E2E%' on conflict do nothing;`);
   await page.reload();
   await page.getByLabel('Zoek een lid').fill(vaak.naam);
   await expect(tabel.getByRole('link')).toHaveCount(1);
