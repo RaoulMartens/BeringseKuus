@@ -173,7 +173,7 @@ export function Oudpapierimport() {
       {[...perDatum.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([datum, namen]) => (
-          <Kaart key={datum} titel={schemaDatumTekst(datum)}>
+          <Kaart key={datum} titel={schemaDatumTekst(datum)} label>
             <ul className={stijl.schemanamen}>
               {namen.map((n) => (
                 <li key={n.naam}>

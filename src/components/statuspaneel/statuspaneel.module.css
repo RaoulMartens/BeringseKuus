@@ -147,3 +147,9 @@
     align-self: auto;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .paneel {
+    corner-shape: squircle;
+  }
+}

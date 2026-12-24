@@ -106,3 +106,9 @@
   height: 24px;
   flex-shrink: 0;
 }
+
+@supports (corner-shape: squircle) {
+  .kader {
+    corner-shape: squircle;
+  }
+}

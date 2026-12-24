@@ -167,8 +167,10 @@ test('twee activiteiten op één dag staan op tijd onder elkaar, met een regel p
   expect(tweede).toBeGreaterThan(eerste);
 
   const status = page.getByRole('region', { name: 'Jouw status' });
-  await expect(status.getByText(`${ochtend} — Je staat op aanwezig als werker.`)).toBeVisible();
-  await expect(status.getByText(`${middag} — Je staat op aanwezig, zonder dienst.`)).toBeVisible();
+  const regelVan = (naam: string) =>
+    status.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3, name: naam }) });
+  await expect(regelVan(ochtend).getByText('Je staat op aanwezig als werker.')).toBeVisible();
+  await expect(regelVan(middag).getByText('Je staat op aanwezig, zonder dienst.')).toBeVisible();
   expect(await geenZijwaartsSchuiven(page)).toBe(false);
 });
 

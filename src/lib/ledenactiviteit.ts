@@ -97,7 +97,7 @@ export function maakTijdlijn(a: LedenActiviteit): Stop[] {
   voeg(a.starttijd, 'Begint');
   voeg(a.eindtijd, 'Is afgelopen');
   // Geen vaste tijd (opdrachtgever, 11-12-2026): ieder kiest zelf wanneer die dag. Eén regel, zodat de locatie toch een plek heeft.
-  if (stops.length === 0) stops.push({ tijd: 'Hele dag', wat: 'Geen vaste tijd' });
+  if (stops.length === 0) stops.push({ tijd: 'Hele dag', wat: 'Kies zelf je tijd' });
 
   const locatie = a.locatie?.trim();
   const busplek = a.busLocatie?.trim();
@@ -203,16 +203,22 @@ export function maakJouwstatus(
 
 /**
  * De zin van het statuspaneel: "Je staat op aanwezig als werker.", "Je staat op aanwezig, zonder dienst.", "Je zit in de bak." of
- * "Je bent afgemeld."
+ * "Je bent afgemeld." Is de activiteit geweest, dan staat de zin in de verleden tijd.
  */
-export function statusZin(status: Jouwstatus): { soort: 'aanwezig' | 'afgemeld'; tekst: string } {
-  if (status.afgemeld) return { soort: 'afgemeld', tekst: 'Je bent afgemeld.' };
+export function statusZin(
+  status: Jouwstatus,
+  geweest = false,
+): { soort: 'aanwezig' | 'afgemeld'; tekst: string } {
+  const sta = geweest ? 'stond' : 'staat';
+  if (status.afgemeld)
+    return { soort: 'afgemeld', tekst: geweest ? 'Je was afgemeld.' : 'Je bent afgemeld.' };
   const diensten = status.rollen.filter((rol) => rol !== 'bak');
   if (diensten.length === 0 && status.rollen.length > 0)
-    return { soort: 'aanwezig', tekst: 'Je zit in de bak.' };
-  if (status.rollen.length === 0) return { soort: 'aanwezig', tekst: 'Je staat op aanwezig, zonder dienst.' };
+    return { soort: 'aanwezig', tekst: geweest ? 'Je zat in de bak.' : 'Je zit in de bak.' };
+  if (status.rollen.length === 0)
+    return { soort: 'aanwezig', tekst: `Je ${sta} op aanwezig, zonder dienst.` };
   return {
     soort: 'aanwezig',
-    tekst: `Je staat op aanwezig ${rolBij(...diensten)}.`,
+    tekst: `Je ${sta} op aanwezig ${rolBij(...diensten)}.`,
   };
 }

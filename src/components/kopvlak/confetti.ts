@@ -170,12 +170,13 @@ export function maakConfetti(
     // titel neemt daar meer ruimte). Waar de tekst eindigt, dimt de confetti weg.
     let einde = 0;
     if (tekst) {
-      const bereik = document.createRange();
-      bereik.selectNodeContents(tekst);
-      einde = Math.max(
-        0,
-        (bereik.getBoundingClientRect().right - kop.getBoundingClientRect().left + 12) / kop.clientWidth,
-      );
+      // Per regel tekst meten en niet het blok eromheen: dat is bij een titel van twee regels zo breed als het hele kopvlak.
+      const rechts = [...tekst.children].map((deel) => {
+        const bereik = document.createRange();
+        bereik.selectNodeContents(deel);
+        return bereik.getBoundingClientRect().right;
+      });
+      einde = Math.max(0, (Math.max(...rechts) - kop.getBoundingClientRect().left + 12) / kop.clientWidth);
     }
     gl.uniform1f(uE, einde);
     gl.uniform1f(uV, kop.clientWidth < 700 ? 0.36 : 0.12);

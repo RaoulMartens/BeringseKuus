@@ -82,12 +82,6 @@ export function isVasteDatum(iso: string): boolean {
   return iso.slice(5) === '11-11';
 }
 
-/** "2028-02-11" als "11-02-2028", zoals de beheerder het invult. */
-export function naarInvoer(iso: string): string {
-  const [j, m, d] = iso.split('-');
-  return `${d}-${m}-${j}`;
-}
-
 /** Wat de beheerder invult als datum, als JJJJ-MM-DD; zonder jaar neemt het systeem het jaar van het seizoen. */
 export function leesInvoerDatum(tekst: string, seizoen: number): string | null {
   return leesDatum(tekst, seizoen);
@@ -150,7 +144,7 @@ export function maakKopie(bron: BronActiviteit[], referentieId: string, nieuweDa
   return regels.map((regel, index) => ({
     nr: index + 1,
     bron: regel.bron,
-    datum: naarInvoer(regel.datum),
+    datum: regel.datum,
     oudeDatum: regel.oudeDatum,
     vast: regel.vast,
     meenemen: true,

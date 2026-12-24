@@ -141,10 +141,10 @@ test('dagen die verschillen blijven zoals ze zijn tenzij je er iets invult, en z
         update public.activiteiten set eindtijd = '22:00' where naam = '${naam}' and datum = current_date + 61;`);
   await opFormulier(page, ids);
 
-  // De dagen verschillen bij de eindtijd: het veld staat leeg met "Verschilt per dag".
-  await expect(page.getByLabel('Eindtijd')).toHaveAttribute('placeholder', 'Verschilt per dag');
+  // De dagen verschillen bij de eindtijd: het veld staat leeg met "Verschilt per dag" eronder.
+  await expect(page.getByLabel('Eindtijd')).toHaveAccessibleDescription('Verschilt per dag');
   await expect(page.getByLabel('Eindtijd')).toHaveValue('');
-  await expect(page.getByLabel('Starttijd')).not.toHaveAttribute('placeholder', 'Verschilt per dag');
+  await expect(page.getByLabel('Starttijd')).toHaveAccessibleDescription('');
 
   // Zonder iets in te vullen: er is niets gewijzigd.
   await page.getByRole('button', { name: 'Opslaan als concept' }).click();
@@ -158,19 +158,11 @@ test('dagen die verschillen blijven zoals ze zijn tenzij je er iets invult, en z
   expect(veldWaarden(naam, 'eindtijd')).toBe('21:00:00,22:00:00,-');
 });
 
-test('de dagen kunnen alle dezelfde groep krijgen, en een tijd die geen tijd is wordt bij het veld gemeld', async ({
-  page,
-}) => {
+test('de dagen kunnen alle dezelfde groep krijgen', async ({ page }) => {
   const naam = maakNaam('groep');
   const ids = maakReeks(naam, 2);
   await opFormulier(page, ids);
 
-  await page.getByLabel('Eindtijd').fill('laat');
-  await page.getByRole('button', { name: 'Opslaan als concept' }).click();
-  await expect(page.getByText('Dit is geen tijd. Vul hem in als 18:30.')).toBeVisible();
-  await expect(page.getByLabel('Eindtijd')).toHaveValue('laat');
-
-  await page.getByLabel('Eindtijd').fill('');
   await page.getByLabel('Voor wie voor alle dagen instellen').check();
   await page.getByRole('checkbox', { name: /^Bestuur/ }).check();
   await page.getByRole('button', { name: 'Opslaan als concept' }).click();

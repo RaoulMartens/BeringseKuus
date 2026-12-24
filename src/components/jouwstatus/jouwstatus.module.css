@@ -36,6 +36,13 @@
   flex-direction: column;
 }
 
+/* De naam van de activiteit boven de status, alleen bij meer activiteiten op één dag. */
+.naam {
+  margin: 0 0 4px;
+  font: 700 1rem/1.5 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
 /* 1 De status als kop: groot, in de titelletter, in de kleur van de status (groen aanwezig, de themakleur bij afgemeld). */
 .zin {
   margin: 0;

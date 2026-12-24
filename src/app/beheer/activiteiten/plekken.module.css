@@ -177,3 +177,11 @@ select.keuze {
 .toevoegen .toevoegRij > * {
   align-self: stretch;
 }
+
+@supports (corner-shape: squircle) {
+  .weg,
+  .keuze,
+  .invoer {
+    corner-shape: squircle;
+  }
+}

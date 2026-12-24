@@ -108,3 +108,15 @@
     display: none;
   }
 }
+
+/* Op een telefoon knoppen zo breed als de kaart; Wijzig blijft naast het nummer staan. */
+@media (max-width: 700px) {
+  .knoppen {
+    flex-direction: column;
+  }
+
+  .knoppen > *,
+  .uitloggen > * {
+    width: 100%;
+  }
+}

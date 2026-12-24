@@ -9,6 +9,8 @@ import { Melding } from '@/components/melding/melding';
 
 import { neemDienstOver, type OvernemenStaat } from '../acties';
 
+import stijl from '../../../../afmelden/afmelden.module.css';
+
 const START: OvernemenStaat = { melding: null };
 
 export function Overnemenformulier({
@@ -42,7 +44,7 @@ export function Overnemenformulier({
           ? `${voornaam} krijgt een mail dat je de dienst hebt overgenomen en staat daarna op afgemeld voor deze activiteit. ${voornaam} wordt niet gevraagd.`
           : `Deze activiteit is nog een concept: ${voornaam} krijgt er geen mail van. Zeg het zelf.`}
       </Melding>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+      <div className={stijl.knoppen}>
         <Knop type="submit" soort="positief" disabled={bezig}>
           Dienst overnemen
         </Knop>

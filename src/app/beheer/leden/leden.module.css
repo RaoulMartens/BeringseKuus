@@ -273,3 +273,11 @@
     min-height: 40px;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .zoek,
+  .bestand,
+  .bestand::file-selector-button {
+    corner-shape: squircle;
+  }
+}

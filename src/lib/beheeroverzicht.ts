@@ -172,7 +172,7 @@ function maakRegel(rij: OverzichtRij, vandaag: string): OverzichtRegel {
     naam: rij.naam,
     tijd: tijdTekst(rij.tijd),
     status: rij.status,
-    taak: taken.length > 0 ? taken.join(', ') : null,
+    taak: taken.length > 0 ? taken.join(' · ') : null,
     aanwezigheid: concept
       ? null
       : `${rij.aanwezigen} aanwezig${rij.alleenGroepen ? ' · alleen voor een groep' : ''}`,

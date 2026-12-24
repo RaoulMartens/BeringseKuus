@@ -9,12 +9,11 @@ import { useActionState } from 'react';
 
 import { Aankruislijst } from '@/components/aankruislijst/aankruislijst';
 import { Kaart } from '@/components/kaart/kaart';
-import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
 import { Melding } from '@/components/melding/melding';
 import { Tekstvak } from '@/components/veld/tekstvak';
 import { Veld } from '@/components/veld/veld';
-import type { ReeksVeld, Startwaarde } from '@/lib/reeksbewerken';
+import { REEKSFORMULIER_ID, type ReeksVeld, type Startwaarde } from '@/lib/reeksbewerken';
 
 import type { Groep } from '../activiteitformulier';
 
@@ -79,8 +78,16 @@ export function Reeksformulier({
     autoComplete: 'off',
   });
 
+  // Een tijdveld kan geen "Verschilt per dag" tonen: dat staat er kort onder, en de uitleg één keer in de ondertitel.
+  const tijdProps = (veld: ReeksVeld, label: string) => ({
+    ...veldProps(veld, label),
+    type: 'time',
+    placeholder: undefined,
+    hulp: !staat.fouten[veld] && start[veld].verschilt ? 'Verschilt per dag' : undefined,
+  });
+
   return (
-    <form key={staat.kenmerk} action={voerUit} className={stijl.formulier} noValidate>
+    <form id={REEKSFORMULIER_ID} key={staat.kenmerk} action={voerUit} className={stijl.formulier} noValidate>
       <input
         type="hidden"
         name="dagen"
@@ -96,19 +103,24 @@ export function Reeksformulier({
 
       <Kaart
         titel={`Voor alle ${aantal} dagen`}
-        ondertitel="Wat je hier invult, krijgen alle dagen. Naam en datum blijven per dag."
+        ondertitel="Wat je hier invult, krijgen alle dagen. Naam en datum blijven per dag. Verschilt iets per dag en laat je het leeg, dan blijft het zo."
       >
         <div className={stijl.velden}>
-          <Veld {...veldProps('verzameltijd', 'Verzameltijd')} />
-          <Veld {...veldProps('starttijd', 'Starttijd')} />
-          <Veld {...veldProps('eindtijd', 'Eindtijd')} />
-          <Veld {...veldProps('bus_vertrektijd', 'Busvertrek')} />
-          <div className={stijl.breed}>
-            <Veld {...veldProps('locatie', 'Locatie')} />
+          <div className={stijl.tijden}>
+            <Veld {...tijdProps('verzameltijd', 'Verzameltijd')} icoon="klok" />
+            <Veld {...tijdProps('starttijd', 'Starttijd')} icoon="klok" />
+            <Veld {...tijdProps('eindtijd', 'Eindtijd')} icoon="klok" />
           </div>
           <div className={stijl.breed}>
-            <Veld {...veldProps('bus_locatie', 'Plaats van de bus')} />
+            <Veld {...veldProps('locatie', 'Locatie')} icoon="locatie" />
           </div>
+          <Veld {...tijdProps('bus_vertrektijd', 'Busvertrek')} icoon="bus" />
+          <Veld
+            {...veldProps('bus_locatie', 'Andere vertrekplaats')}
+            {...(start.bus_locatie.verschilt || staat.fouten.bus_locatie
+              ? {}
+              : { hulp: 'Leeg: de bus vertrekt van de vaste plek van de vereniging.' })}
+          />
           <div className={stijl.breed}>
             <Tekstvak
               id="reeks-notitie"
@@ -184,20 +196,7 @@ export function Reeksformulier({
         </Lijst>
       </Kaart>
 
-      <div className={stijl.knoppen}>
-        <Knop type="submit" naam="actie" waarde="publiceren">
-          {`Alle ${aantal} dagen publiceren`}
-        </Knop>
-        <Knop type="submit" soort="secundair" naam="actie" waarde="opslaan">
-          Opslaan als concept
-        </Knop>
-        <Knop href="/beheer" soort="tekst">
-          Annuleren
-        </Knop>
-      </div>
-      <p className={stijl.noot}>
-        Leden zien de dagen pas als je publiceert. Faalt één dag, dan verandert er voor geen enkele dag iets.
-      </p>
+      <p className={stijl.noot}>Gaat het bij één dag mis, dan verandert er voor geen enkele dag iets.</p>
     </form>
   );
 }

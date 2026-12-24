@@ -26,3 +26,8 @@
 .leeg {
   margin: 0;
 }
+
+/* een knop los tussen de kaarten: op een telefoon over de volle breedte (zie knop.module.css) */
+.alleenKnop {
+  margin: 0;
+}

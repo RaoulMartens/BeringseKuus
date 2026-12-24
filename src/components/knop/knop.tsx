@@ -2,8 +2,8 @@
 // is wat het ontwerp-HTML niet had en bouwgids 14.3 eist (toetsenbord, focus, schermlezer).
 //
 // De soort volgt wat de knop doet, niet hoe hij eruitziet:
-//   primair      de hoofdactie in de themakleur
-//   positief     maken of doorgaan (groen); een statuskleur, dus in elk thema gelijk
+//   positief     maken of doorgaan (groen); een statuskleur, dus in elk thema gelijk. Dit is de standaard
+//   primair      de themakleur; niet voor een hoofdactie, want in Beringse is dat rood en rood is opgeven
 //   negatief     opgeven of weghalen met gevolgen (rood)
 //   secundair    een tweede keuze: alleen een rand
 //   gevaar       gevaarlijke keuze die niet de hoofdactie is: witte knop met rode rand
@@ -68,7 +68,7 @@ type Eigenschappen = Gedeeld &
   );
 
 export function Knop(eigenschappen: Eigenschappen) {
-  const { soort = 'primair', icoon, icoonGewicht, vol, children } = eigenschappen;
+  const { soort = 'positief', icoon, icoonGewicht, vol, children } = eigenschappen;
   const klasse = [stijl.knop, KLASSE[soort], vol ? stijl.vol : undefined].filter(Boolean).join(' ');
   const inhoud = (
     <>

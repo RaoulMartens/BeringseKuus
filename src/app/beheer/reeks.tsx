@@ -34,7 +34,12 @@ export function Beheerreeks({ regels }: { regels: OverzichtRegel[] }) {
               <span className={beheer.tekst}>
                 <strong className={beheer.naam}>
                   {eerste.naam}
-                  {eerste.tijd && <span className={beheer.tijd}> — {eerste.tijd}</span>}
+                  {eerste.tijd && (
+                    <>
+                      {', '}
+                      <span className={beheer.tijd}>{eerste.tijd}</span>
+                    </>
+                  )}
                 </strong>
                 {eerste.taak && <span className={beheer.taak}>{eerste.taak}</span>}
                 {!eerste.taak && eerste.aanwezigheid && (

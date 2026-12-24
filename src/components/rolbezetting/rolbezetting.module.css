@@ -93,7 +93,8 @@
     gap: 6px;
   }
 
-  .rol {
+  .rol,
+  .namen {
     width: 100%;
   }
 }
@@ -107,6 +108,7 @@
 /* "Neem over" achter de naam van een ander, voor het bestuur: een rustige tekstlink aan het einde van de regel, geen knop (het is geen hoofdactie van het scherm). */
 .naam:has(.overnemen) {
   justify-content: space-between;
+  flex-wrap: nowrap;
 }
 
 .overnemen {

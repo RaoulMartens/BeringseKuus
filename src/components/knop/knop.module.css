@@ -153,6 +153,16 @@
   cursor: default;
 }
 
+/* Op een telefoon is een knop zo breed als de kaart. Een knop alleen in een alinea, een formulier of direct in een kaart regelt dat hier; een rij knoppen regelt het in zijn
+   eigen .knoppen. */
+@media (max-width: 700px) {
+  p > .knop:only-child:not(.link):not(.tekstGevaar),
+  form > .knop:only-child:not(.link):not(.tekstGevaar),
+  section > .knop:not(.link):not(.tekstGevaar) {
+    width: 100%;
+  }
+}
+
 @supports (corner-shape: squircle) {
   .knop {
     corner-shape: squircle;

@@ -113,3 +113,9 @@
   background: var(--neutraal-kaart);
   box-shadow: inset 0 0 0 2px var(--neutraal-tekst-zacht);
 }
+
+@supports (corner-shape: squircle) {
+  .reeks:last-child > .details:not([open]) > .samenvatting {
+    corner-shape: squircle;
+  }
+}

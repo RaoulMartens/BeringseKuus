@@ -25,6 +25,8 @@ export interface StatusRegel {
   naam: string;
   soort: 'aanwezig' | 'afgemeld';
   tekst: string;
+  /** De activiteit is geweest: dan is er niets meer uit te leggen. */
+  geweest?: boolean;
   /** Voor het bestuur: waar de activiteit te beheren is. */
   beheerHref?: string;
   /** Waar Afmelden heen gaat; leeg als het lid zich hier niet kan afmelden. */
@@ -41,6 +43,7 @@ const UITLEG_AANWEZIG = 'Iedereen staat standaard op aanwezig; alleen afmeldinge
 const UITLEG_INTREKKEN = 'Je kunt dit intrekken zolang de activiteit nog niet is geweest.';
 
 function uitlegBij(regel: StatusRegel): string | null {
+  if (regel.geweest) return null;
   if (regel.soort === 'aanwezig') return UITLEG_AANWEZIG;
   return regel.intrekActie ? UITLEG_INTREKKEN : null;
 }
@@ -58,23 +61,22 @@ export function Jouwstatus({ regels }: { regels: StatusRegel[] }) {
         {regels.map((regel) => {
           // Bij één activiteit staat de uitleg direct onder de status; bij meer staat de algemene uitleg één keer onderaan.
           const uitleg = meerdere ? null : uitlegBij(regel);
-          // Naast elkaar alleen met de korte knopteksten van één activiteit; "Afmelden voor <naam>" past niet in een halve breedte.
-          const naastElkaar = !meerdere && regel.afmeldHref && regel.overdragenHref;
+          const naastElkaar = regel.afmeldHref && regel.overdragenHref;
+          // Bij meer activiteiten staat de naam boven de status; in de knoppen staat hij alleen voor een schermlezer.
+          const voor = meerdere ? <span className={stijl.verborgen}> voor {regel.naam}</span> : null;
           return (
             <li
               key={regel.id}
               className={[stijl.regel, naastElkaar ? stijl.tweeKnoppen : undefined].filter(Boolean).join(' ')}
             >
+              {meerdere && <h3 className={stijl.naam}>{regel.naam}</h3>}
               <p
                 className={[stijl.zin, regel.soort === 'afgemeld' ? stijl.afgemeld : stijl.aanwezig].join(
                   ' ',
                 )}
               >
                 <Icoon naam={regel.soort === 'afgemeld' ? 'fout' : 'succes'} className={stijl.icoon} />
-                <span>
-                  {meerdere && <strong>{regel.naam} — </strong>}
-                  {regel.tekst}
-                </span>
+                <span>{regel.tekst}</span>
               </p>
               {uitleg && <p className={stijl.uitleg}>{uitleg}</p>}
               {regel.hulp && (
@@ -85,7 +87,7 @@ export function Jouwstatus({ regels }: { regels: StatusRegel[] }) {
               {regel.afmeldHref && (
                 <div className={stijl.knop}>
                   <Knop href={regel.afmeldHref} soort="negatief">
-                    {meerdere ? `Afmelden voor ${regel.naam}` : 'Afmelden'}
+                    Afmelden{voor}
                   </Knop>
                 </div>
               )}
@@ -104,7 +106,7 @@ export function Jouwstatus({ regels }: { regels: StatusRegel[] }) {
                   <p className={stijl.vraag}>Kun je wel komen, maar wil je alleen je dienst kwijt?</p>
                   <div className={stijl.knop}>
                     <Knop href={regel.overdragenHref} soort="secundair" icoon="wisselen">
-                      {meerdere ? `Dienst overdragen voor ${regel.naam}` : 'Dienst overdragen'}
+                      Dienst overdragen{voor}
                     </Knop>
                   </div>
                 </div>

@@ -65,6 +65,7 @@
 }
 
 @supports (corner-shape: squircle) {
+  .lijst,
   .keuzeveld {
     corner-shape: squircle;
   }
@@ -147,6 +148,7 @@
 }
 
 @supports (corner-shape: squircle) {
+  .optie,
   .optie input {
     corner-shape: squircle;
   }

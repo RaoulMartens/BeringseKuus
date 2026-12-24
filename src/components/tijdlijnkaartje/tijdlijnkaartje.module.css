@@ -59,6 +59,7 @@
 .tijd {
   font: 700 1.25rem/1.4 var(--font-tekst);
   color: var(--neutraal-tekst);
+  white-space: nowrap;
 }
 
 .eerst .wat {
@@ -151,6 +152,16 @@
     grid-column: 1 / -1;
     margin-top: 4px;
   }
+}
+
+/* "Hele dag" is langer dan een tijd: is er maar één moment, dan is de eerste kolom zo breed als de tekst */
+.stop:only-child {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.stop:only-child .plek {
+  grid-column: 1 / -1;
+  margin-top: 4px;
 }
 
 @supports (corner-shape: squircle) {

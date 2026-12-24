@@ -145,7 +145,7 @@ export function Kopieren({ seizoenen, groepen }: { seizoenen: Seizoen[]; groepen
           titel="Wanneer valt dit seizoen?"
           ondertitel="Kies een activiteit waarvan je de datum al weet. Alles schuift evenveel mee, behalve 11 november."
         >
-          <div className={bulk.selectveld}>
+          <div className={[bulk.selectveld, bulk.boven].join(' ')}>
             <label htmlFor="kopie-referentie" className={bulk.label}>
               Activiteit met bekende datum
             </label>
@@ -165,15 +165,15 @@ export function Kopieren({ seizoenen, groepen }: { seizoenen: Seizoen[]; groepen
           <Veld
             id="kopie-datum"
             label={referentie ? `${referentie.naam} valt dit seizoen op` : 'Valt dit seizoen op'}
-            hulp="Bijvoorbeeld 27-02-2028"
+            type="date"
+            icoon="kalender"
             fout={startFout ?? undefined}
             value={nieuweDatum}
             onChange={(e) => setNieuweDatum(e.target.value)}
             autoComplete="off"
-            inputMode="numeric"
           />
         </Kaart>
-        <div>
+        <div className={bulk.knop}>
           <Knop type="submit" soort="positief">
             Controleren
           </Knop>
@@ -248,12 +248,13 @@ export function Kopieren({ seizoenen, groepen }: { seizoenen: Seizoen[]; groepen
                         <Veld
                           id={`kopie-${regel.nr}-datum`}
                           label="Datum"
+                          type="date"
+                          icoon="kalender"
                           fout={fouten.datum}
                           gewijzigd={regel.datum !== begin[regel.nr]}
                           value={regel.datum}
                           onChange={(e) => wijzig(regel.nr, { datum: e.target.value })}
                           autoComplete="off"
-                          inputMode="numeric"
                         />
                       </div>
                       {fouten.starttijd && <p className={bulk.regelfout}>{fouten.starttijd}</p>}

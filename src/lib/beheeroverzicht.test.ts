@@ -96,7 +96,7 @@ describe('maakOverzicht', () => {
         'za 6 februari',
         'Jeugdmiddag',
         '13:30',
-        'Eindtijd en eindverantwoordelijke invullen, 1 werker indelen',
+        'Eindtijd en eindverantwoordelijke invullen · 1 werker indelen',
       ],
       ['zo 7 februari', 'Optocht', '13:00', '8 plekken indelen'],
       [

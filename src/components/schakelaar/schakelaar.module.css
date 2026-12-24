@@ -71,3 +71,9 @@
     transition: none;
   }
 }
+
+@supports (corner-shape: squircle) {
+  .schakelaar:focus-visible {
+    corner-shape: squircle;
+  }
+}

@@ -137,6 +137,11 @@ export function plekAantal(code: string, aantal: number): string {
   return `${aantal} ${aantal === 1 ? w.plek : w.plekken}`;
 }
 
+/** Eén lege plek van deze rol: "tapper-plek", "plek voor oud papier ophalen". */
+export function plekWoord(code: string): string {
+  return woorden(code).plek;
+}
+
 /** Kan een lid deze dienst zelf overdragen (R4)? Dit spiegelt roltypen.ruilbaar_door_lid; de database blijft leidend. */
 export function isRuilbaar(code: string): boolean {
   return code !== '' && !NIET_RUILBAAR.includes(code);

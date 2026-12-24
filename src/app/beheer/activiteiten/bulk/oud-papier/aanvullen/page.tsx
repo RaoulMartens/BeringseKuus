@@ -85,7 +85,7 @@ export default async function OudPapierAanvullen({
             {[...perDatum.entries()]
               .sort(([a], [b]) => a.localeCompare(b))
               .map(([datum, namen]) => (
-                <Kaart key={datum} titel={schemaDatumTekst(datum)}>
+                <Kaart key={datum} titel={schemaDatumTekst(datum)} label>
                   <ul className={stijl.schemanamen}>
                     {namen.map((naam) => (
                       <li key={naam}>{naam}</li>
