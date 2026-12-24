@@ -79,10 +79,24 @@
   cursor: pointer;
 }
 
+/* Drie tijden naast elkaar in een smalle kaart: zonder klokje, anders past de tijd er niet in. */
+@container (max-width: 520px) {
+  .metIcoon:has(.input[type='time']) .icoon {
+    display: none;
+  }
+
+  .metIcoon .input[type='time'] {
+    padding-inline: 12px 8px;
+  }
+}
+
 /* focus (ook bij klikken, want in een veld typ je): de donkere rand van 1 px met een zachte ring erbuiten, zoals het ontwerp
    (stijl.css sectie 7, "geopend veld"). De globale focusrand (2 px primair, 4 px afstand) is voor een veld te zwaar en loopt over
-   het label erboven. De rand wordt donker, dus het verschil met een veld zonder focus blijft ruim boven 3:1 (WCAG 1.4.11). */
-.input:focus-visible {
+   het label erboven. Datum en tijd: `:focus-within`, want staat de focus op de onzichtbare kalenderknop, dan geldt `:focus-visible` niet. De rand wordt donker, dus het verschil met een veld zonder focus blijft ruim boven 3:1 (WCAG 1.4.11). */
+.input:focus-visible,
+.input[type='date']:focus-within,
+.input[type='time']:focus-within,
+.input[type='datetime-local']:focus-within {
   outline: none;
   border-color: var(--neutraal-tekst);
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--neutraal-tekst) 10%, transparent);

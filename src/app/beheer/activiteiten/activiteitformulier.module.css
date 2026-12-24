@@ -12,8 +12,8 @@
   gap: 16px;
 }
 
-/* Datum en de drie tijden in één rij (docs/visueel: `.wf-veldrij`): de datum is breder dan een tijd. Op een telefoon de datum op
-   een eigen rij en de tijden daaronder naast elkaar. */
+/* Datum en de drie tijden in één rij (docs/visueel: `.wf-veldrij`): de datum is breder dan een tijd. Is de kaart
+   smal (een telefoon, of een tablet met de zijkolom ernaast), dan de datum op een eigen rij en de tijden daaronder naast elkaar. */
 .wanneer {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
@@ -21,7 +21,7 @@
   align-items: start;
 }
 
-@media (max-width: 700px) {
+@container (max-width: 520px) {
   .wanneer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -82,6 +82,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-field);
+  container-type: inline-size;
 }
 
 .tijdveld {

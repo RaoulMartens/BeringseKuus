@@ -13,6 +13,8 @@ interface Woorden {
   /** Wat er leeg is: "1 tapper-plek". */
   plek: string;
   plekken: string;
+  /** Hoe de rol in een zin over jou staat als hij geen persoon is: "bij het buffet". Zonder is het "als tapper". */
+  bij?: string;
 }
 
 const VAST: Record<string, Woorden> = {
@@ -31,6 +33,7 @@ const VAST: Record<string, Woorden> = {
     meer: 'buffet-plekken',
     plek: 'buffet-plek',
     plekken: 'buffet-plekken',
+    bij: 'bij het buffet',
   },
   ober: { label: 'Ober', een: 'ober', meer: 'obers', plek: 'ober-plek', plekken: 'ober-plekken' },
   bonnenkassa: {
@@ -39,6 +42,7 @@ const VAST: Record<string, Woorden> = {
     meer: 'bonnenkassa-plekken',
     plek: 'bonnenkassa-plek',
     plekken: 'bonnenkassa-plekken',
+    bij: 'bij de bonnenkassa',
   },
   werker: { label: 'Werker', een: 'werker', meer: 'werkers', plek: 'werker-plek', plekken: 'werker-plekken' },
   opruimer: {
@@ -54,6 +58,7 @@ const VAST: Record<string, Woorden> = {
     meer: 'plekken voor oud papier ophalen',
     plek: 'plek voor oud papier ophalen',
     plekken: 'plekken voor oud papier ophalen',
+    bij: 'voor oud papier ophalen',
   },
   eten_verzorgen: {
     label: 'Eten verzorgen',
@@ -61,6 +66,7 @@ const VAST: Record<string, Woorden> = {
     meer: 'plekken voor eten verzorgen',
     plek: 'plek voor eten verzorgen',
     plekken: 'plekken voor eten verzorgen',
+    bij: 'voor eten verzorgen',
   },
   drankhaler: {
     label: 'Drankhaler',
@@ -94,6 +100,7 @@ function woorden(code: string): Woorden {
     meer: `${klein}-plekken`,
     plek: `${klein}-plek`,
     plekken: `${klein}-plekken`,
+    bij: `voor ${klein}`,
   };
 }
 
@@ -106,6 +113,16 @@ export function rolLabel(code: string): string {
 export function rolInZin(code: string): string {
   const label = rolLabel(code);
   return label === 'BOB' ? label : label.toLowerCase();
+}
+
+/**
+ * Wat je bij een activiteit doet, achter "je staat op aanwezig" of "je dienst": "als tapper", "bij het buffet", "voor oud papier
+ * ophalen", en bij meer rollen "als eindverantwoordelijke en BOB".
+ */
+export function rolBij(...codes: string[]): string {
+  const personen = codes.filter((code) => !woorden(code).bij).map(rolInZin);
+  const andere = codes.flatMap((code) => woorden(code).bij ?? []);
+  return [...(personen.length > 0 ? [`als ${personen.join(' en ')}`] : []), ...andere].join(' en ');
 }
 
 /** "1 tapper", "2 tappers", "2 garderobe-plekken": voor een taak ("… indelen"). */

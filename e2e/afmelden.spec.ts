@@ -274,6 +274,11 @@ test('wie een dienst heeft, krijgt de aankondiging van twee stappen; een beheerr
   await page.goto(`/programma/${bobId}`);
   await expect(statusPaneel(page).getByText('Deze rol wijzigt alleen het bestuur.')).toBeVisible();
   await expect(statusPaneel(page).getByRole('link', { name: /^Afmelden/ })).toHaveCount(0);
+  // Ook de afmeldpagina zelf noemt wie je belt, met een nummer waar je op kunt tikken.
+  await page.goto(`/afmelden/${bobId}`);
+  await expect(page.getByText(`bel dan ${ger.naam}`)).toBeVisible();
+  await expect(page.getByRole('link', { name: '06 12 34 56 78' })).toHaveAttribute('href', 'tel:0612345678');
+  await isNetjes(page);
 });
 
 test('een dienst die er tijdens het afmelden bijkomt, brengt het lid naar de twee stappen', async ({

@@ -85,6 +85,7 @@ test('een gepubliceerde activiteit bewerken: de eindverantwoordelijke is vast en
 
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   await expect(page.getByText(`${naam} is bijgewerkt.`)).toBeVisible();
+  await expect(page.getByText('krijgen er een mail van (niet bij de notitie)')).toBeVisible();
   expect(psql(`select locatie from public.activiteiten where id = '${id}';`).trim()).toBe('Nieuwe zaal');
   expect(psql(`select versie from public.activiteiten where id = '${id}';`).trim()).toBe('2');
   expect(aantal('rol_slots', `activiteit_id = '${id}' and bezetter_id = '${bert.id}'`)).toBe('1');

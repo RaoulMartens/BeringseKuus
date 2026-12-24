@@ -10,7 +10,6 @@ import { Schermkader } from '@/components/schermkader/schermkader';
 import { WieKomter } from '@/components/wiekomter/wiekomter';
 import { huidigeGebruiker } from '@/lib/gebruiker';
 import { overgenomenMelding, overnemenHref } from '@/lib/overnemen';
-import { rolLabel } from '@/lib/rollen';
 import { langeDag } from '@/lib/programma';
 import { huidigeAuthGebruiker } from '@/lib/sessie';
 import { maakSupabase } from '@/lib/supabase/server';
@@ -57,9 +56,7 @@ export default async function ActiviteitVoorLid({
   const nu = new Date();
   const overgenomen = (await searchParams).overgenomen;
   const melding =
-    typeof overgenomen === 'string' && overgenomen !== ''
-      ? overgenomenMelding(rolLabel(overgenomen) ?? overgenomen)
-      : null;
+    typeof overgenomen === 'string' && overgenomen !== '' ? overgenomenMelding(overgenomen) : null;
   // Een dienst overnemen kan bij een activiteit die nog niet is geweest: het bestuur ook bij een concept en elke rol, een gewoon lid
   // (iemand is ziek) bij een gepubliceerde activiteit, en alleen als hij zelf nog geen plek heeft en niet is afgemeld.
   const komt = !indeling.afgemeld && !indeling.plekken.some((plek) => plek.lidId === gebruiker.lidId);

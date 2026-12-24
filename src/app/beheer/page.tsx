@@ -348,8 +348,8 @@ export default async function Beheer({
       )}
       {reekspubliceerd.success && (
         <Melding soort="succes">
-          <strong>{reekspubliceerd.data} dagen gepubliceerd.</strong> Leden zien ze nu. Er gaat nog geen
-          bericht uit.
+          <strong>{reekspubliceerd.data} dagen gepubliceerd.</strong> Leden zien ze nu. Wie al een plek heeft,
+          krijgt een mail.
         </Melding>
       )}
       {schemaingedeeld.success && (
@@ -388,8 +388,8 @@ export default async function Beheer({
       )}
       {bewaard?.status === 'gepubliceerd' && (
         <Melding soort="succes">
-          <strong>{bewaard.naam} is bijgewerkt.</strong> Leden zien de wijziging meteen. Er gaat nog geen
-          bericht uit.
+          <strong>{bewaard.naam} is bijgewerkt.</strong> Leden zien de wijziging meteen en krijgen er een mail
+          van (niet bij de notitie).
         </Melding>
       )}
       {nuGepubliceerd && nuGepubliceerd.status !== 'concept' && (

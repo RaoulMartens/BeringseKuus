@@ -4,7 +4,7 @@
 // dag, een activiteit zonder bus) met tests vast te leggen zijn.
 
 import { isGeweest, langeDag, tijdTekst, type ActiviteitStatus } from '@/lib/programma';
-import { rolInZin, rolLabel as rolLabelVan, vergelijkRollen } from '@/lib/rollen';
+import { rolBij, rolLabel as rolLabelVan, vergelijkRollen } from '@/lib/rollen';
 
 /** Een activiteit zoals een lid hem leest (de view mijn_activiteiten). */
 export interface LedenActiviteit {
@@ -213,6 +213,6 @@ export function statusZin(status: Jouwstatus): { soort: 'aanwezig' | 'afgemeld';
   if (status.rollen.length === 0) return { soort: 'aanwezig', tekst: 'Je staat op aanwezig, zonder dienst.' };
   return {
     soort: 'aanwezig',
-    tekst: `Je staat op aanwezig als ${diensten.map(rolInZin).join(' en ')}.`,
+    tekst: `Je staat op aanwezig ${rolBij(...diensten)}.`,
   };
 }

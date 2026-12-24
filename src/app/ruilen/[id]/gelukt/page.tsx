@@ -9,6 +9,7 @@ import { Schermkader } from '@/components/schermkader/schermkader';
 import { afmeldenHref } from '@/lib/afmelden';
 import { rolLabel } from '@/lib/ledenactiviteit';
 import { langeDag } from '@/lib/programma';
+import { rolBij } from '@/lib/rollen';
 import { isRuilbaar, ruilHref } from '@/lib/ruilen';
 
 import stijl from '../../../afmelden/afmelden.module.css';
@@ -20,8 +21,8 @@ export const metadata: Metadata = { title: 'Dienst overgedragen – Ledenplatfor
 /**
  * Na het overdragen (UC-002 hoofdpad, wireframe ruilen-gelukt): de dienst staat op naam van de vervanger, en jij staat nog wel op
  * aanwezig. Dat de vervanger de dienst echt heeft, controleert de pagina zelf: het adres noemt hem (`?v=`), de database zegt of
- * hij nu die plek heeft. Staat hij er niet, dan is er niets overgedragen en gaat het lid naar Start. Het platform stuurt nog
- * geen bericht (Datamodel-fase-3.md, O-1): het lid heeft het zelf afgestemd (R3), en de pagina zegt dat eerlijk.
+ * hij nu die plek heeft. Staat hij er niet, dan is er niets overgedragen en gaat het lid naar Start. De vervanger krijgt een
+ * mail (docs/bouw/Berichten.md); de pagina zegt dat.
  * De primaire knop is het rustige vervolg; Ook afmelden staat eronder als tweede keuze (UX-FLOWS, "De primaire knop duwt niet").
  */
 export default async function Overgedragen({
@@ -46,8 +47,8 @@ export default async function Overgedragen({
   return (
     <Schermkader actief="start" titel={`De dienst staat nu op naam van ${naam}`}>
       <Melding soort="succes">
-        De dienst is overgedragen. {naam} is vanaf nu verantwoordelijk voor de dienst als {rol.toLowerCase()}{' '}
-        bij {activiteit.naam}. Het platform stuurt nog geen bericht; de afstemming heb je zelf al gedaan.
+        De dienst is overgedragen. {naam} is vanaf nu verantwoordelijk voor de dienst {rolBij(dienst.rol)} bij{' '}
+        {activiteit.naam} en krijgt hier een mail van.
       </Melding>
       <Kaart titel="Wat is vastgelegd">
         <dl className={stijl.rijen}>
