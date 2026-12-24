@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
+import { NietOpgeslagen } from '@/components/nietopgeslagen/nietopgeslagen';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { eisBeheer } from '@/lib/beheer';
 import { dienstRegel, ingelogdTekst, uitnodigingTekst } from '@/lib/leden';
@@ -43,92 +44,95 @@ export default async function LidPagina({ params }: { params: Promise<{ lidId: s
       : undefined;
 
   return (
-    <Lidscherm
-      begin={{
-        telefoon: lid.telefoon ?? '',
-        groepen: lid.groepen.filter((g) => g.gekozen).map((g) => g.id),
-        aanmerkingen: [
-          ...(lid.magBob ? ['bob'] : []),
-          ...(lid.magEindverantwoordelijke ? ['eindverantwoordelijke'] : []),
-        ],
-      }}
-    >
-      <Schermkader
-        actief="beheer"
-        titel={lid.naam}
-        terug={{ href: '/beheer/leden', tekst: 'Terug naar leden' }}
-        zijkolom={
-          <>
-            <Kaart titel="Komende diensten" label lijst={lid.diensten.length > 0}>
-              {lid.diensten.length === 0 ? (
-                <p className={stijl.leeg}>Geen komende diensten.</p>
-              ) : (
-                <Lijst>
-                  {lid.diensten.map((d) => (
-                    <Lijstrij
-                      key={`${d.activiteitId}-${d.rol}`}
-                      href={`/beheer/activiteiten/${d.activiteitId}`}
-                    >
-                      <span className={stijl.tekst}>
-                        <strong className={stijl.naam}>{d.naam}</strong>
-                        <span className={stijl.onder}>
-                          {korteDatum(d.datum)} · {dienstRegel(d)}
-                        </span>
-                      </span>
-                    </Lijstrij>
-                  ))}
-                </Lijst>
-              )}
-            </Kaart>
-            <Lidpaneel lidId={lid.lidId} kanInactief={kanInactief} reden={reden} />
-          </>
-        }
+    <NietOpgeslagen onderwerp={lid.naam} terugTekst={`Terug naar ${lid.naam}`} terugHref="/beheer/leden">
+      <Lidscherm
+        groepen={Object.fromEntries(lid.groepen.map((g) => [g.id, g.naam]))}
+        begin={{
+          telefoon: lid.telefoon ?? '',
+          groepen: lid.groepen.filter((g) => g.gekozen).map((g) => g.id),
+          aanmerkingen: [
+            ...(lid.magBob ? ['bob'] : []),
+            ...(lid.magEindverantwoordelijke ? ['eindverantwoordelijke'] : []),
+          ],
+        }}
       >
-        <Kaart titel="Gegevens" label>
-          <dl className={stijl.gegevens}>
-            <div>
-              <dt>E-mailadres</dt>
-              <dd>
-                <span className={stijl.waarde}>{lid.email}</span>
-                {nogNietIngelogd && (
-                  <span className={stijl.rijactie}>
-                    <Knop href={`/beheer/leden/${lid.lidId}/adres`} soort="link">
-                      Corrigeren
-                    </Knop>
-                  </span>
+        <Schermkader
+          actief="beheer"
+          titel={lid.naam}
+          terug={{ href: '/beheer/leden', tekst: 'Terug naar leden' }}
+          zijkolom={
+            <>
+              <Kaart titel="Komende diensten" label lijst={lid.diensten.length > 0}>
+                {lid.diensten.length === 0 ? (
+                  <p className={stijl.leeg}>Geen komende diensten.</p>
+                ) : (
+                  <Lijst>
+                    {lid.diensten.map((d) => (
+                      <Lijstrij
+                        key={`${d.activiteitId}-${d.rol}`}
+                        href={`/beheer/activiteiten/${d.activiteitId}`}
+                      >
+                        <span className={stijl.tekst}>
+                          <strong className={stijl.naam}>{d.naam}</strong>
+                          <span className={stijl.onder}>
+                            {korteDatum(d.datum)} · {dienstRegel(d)}
+                          </span>
+                        </span>
+                      </Lijstrij>
+                    ))}
+                  </Lijst>
                 )}
-              </dd>
-            </div>
-            <div>
-              <dt>Ingelogd</dt>
-              <dd>{ingelogdTekst(lid.laatstIngelogd)}</dd>
-            </div>
-            {nogNietIngelogd && (
+              </Kaart>
+              <Lidpaneel lidId={lid.lidId} kanInactief={kanInactief} reden={reden} />
+            </>
+          }
+        >
+          <Kaart titel="Gegevens" label>
+            <dl className={stijl.gegevens}>
               <div>
-                <dt>Uitnodiging</dt>
+                <dt>E-mailadres</dt>
                 <dd>
-                  <span className={stijl.waarde}>{uitnodiging ?? 'Niet via het platform verstuurd'}</span>
-                  <span className={stijl.rijactie}>
-                    <Knop href={`/beheer/leden/${lid.lidId}/uitnodigen`} soort="link">
-                      Opnieuw sturen
-                    </Knop>
-                  </span>
+                  <span className={stijl.waarde}>{lid.email}</span>
+                  {nogNietIngelogd && (
+                    <span className={stijl.rijactie}>
+                      <Knop href={`/beheer/leden/${lid.lidId}/adres`} soort="link">
+                        Corrigeren
+                      </Knop>
+                    </span>
+                  )}
                 </dd>
               </div>
-            )}
-          </dl>
-          <p className={stijl.hulp}>
-            {nogNietIngelogd
-              ? `Zolang ${lid.voornaam} nog nooit is ingelogd kun je het e-mailadres corrigeren, bijvoorbeeld bij een typfout. Daarna niet meer: dat is waarmee ${lid.voornaam} inlogt.`
-              : `Het e-mailadres kun je hier niet wijzigen: dat is waarmee ${lid.voornaam} inlogt.`}
-          </p>
-        </Kaart>
-        <Lidformulier
-          lidId={lid.lidId}
-          voornaam={lid.voornaam}
-          groepen={lid.groepen.map((g) => ({ id: g.id, naam: g.naam, aantal: g.aantal }))}
-        />
-      </Schermkader>
-    </Lidscherm>
+              <div>
+                <dt>Ingelogd</dt>
+                <dd>{ingelogdTekst(lid.laatstIngelogd)}</dd>
+              </div>
+              {nogNietIngelogd && (
+                <div>
+                  <dt>Uitnodiging</dt>
+                  <dd>
+                    <span className={stijl.waarde}>{uitnodiging ?? 'Niet via het platform verstuurd'}</span>
+                    <span className={stijl.rijactie}>
+                      <Knop href={`/beheer/leden/${lid.lidId}/uitnodigen`} soort="link">
+                        Opnieuw sturen
+                      </Knop>
+                    </span>
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <p className={stijl.hulp}>
+              {nogNietIngelogd
+                ? `Zolang ${lid.voornaam} nog nooit is ingelogd kun je het e-mailadres corrigeren, bijvoorbeeld bij een typfout. Daarna niet meer: dat is waarmee ${lid.voornaam} inlogt.`
+                : `Het e-mailadres kun je hier niet wijzigen: dat is waarmee ${lid.voornaam} inlogt.`}
+            </p>
+          </Kaart>
+          <Lidformulier
+            lidId={lid.lidId}
+            voornaam={lid.voornaam}
+            groepen={lid.groepen.map((g) => ({ id: g.id, naam: g.naam, aantal: g.aantal }))}
+          />
+        </Schermkader>
+      </Lidscherm>
+    </NietOpgeslagen>
   );
 }

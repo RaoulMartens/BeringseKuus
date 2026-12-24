@@ -16,6 +16,8 @@ interface Eigenschappen {
   stip?: 'leeg' | 'vol';
   /** Een korte uitleg onder de kop: "Alleen het bestuur ziet deze activiteit." */
   uitleg?: string;
+  /** In plaats van `uitleg`: een regel die meetelt met wat er is gewijzigd (Wijzigingsstand). */
+  stand?: ReactNode;
   /** Wat er nog nodig is om te publiceren; leeg of weggelaten als alles er is. */
   nodig?: string[];
   /** De knoppen; een paneel zonder knoppen is alleen een status. */
@@ -24,7 +26,7 @@ interface Eigenschappen {
   onderaan?: ReactNode;
 }
 
-export function Statuspaneel({ status, stip, uitleg, nodig = [], children, onderaan }: Eigenschappen) {
+export function Statuspaneel({ status, stip, uitleg, stand, nodig = [], children, onderaan }: Eigenschappen) {
   const heeftInhoud = nodig.length > 0 || Boolean(children) || Boolean(onderaan);
   return (
     <section aria-labelledby="statuspaneel-kop" className={stijl.paneel}>
@@ -34,6 +36,7 @@ export function Statuspaneel({ status, stip, uitleg, nodig = [], children, onder
         )}
         {status}
       </h2>
+      {stand}
       {uitleg && <p className={stijl.uitleg}>{uitleg}</p>}
       {heeftInhoud && <hr className={stijl.scheiding} />}
       {nodig.length > 0 && (

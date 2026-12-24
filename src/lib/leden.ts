@@ -238,17 +238,7 @@ export const AANMERKINGEN = [
   { waarde: 'eindverantwoordelijke', label: 'Mag eindverantwoordelijke zijn' },
 ] as const;
 
-/** Het aantal wijzigingen tussen het begin en nu, voor "N wijzigingen nog niet opgeslagen". */
-export function telWijzigingen(
-  begin: { telefoon: string; groepen: string[]; aanmerkingen: string[] },
-  nu: { telefoon: string; groepen: string[]; aanmerkingen: string[] },
-): number {
-  const verschil = (a: string[], b: string[]) =>
-    a.filter((x) => !b.includes(x)).length + b.filter((x) => !a.includes(x)).length;
-  const telefoon = begin.telefoon.trim() === nu.telefoon.trim() ? 0 : 1;
-  return telefoon + verschil(begin.groepen, nu.groepen) + verschil(begin.aanmerkingen, nu.aanmerkingen);
-}
-
+/** "3 wijzigingen nog niet opgeslagen", voor het statuspaneel. */
 export function wijzigingenTekst(aantal: number): string {
   if (aantal === 0) return 'Niets gewijzigd';
   return aantal === 1 ? '1 wijziging nog niet opgeslagen' : `${aantal} wijzigingen nog niet opgeslagen`;

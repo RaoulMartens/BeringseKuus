@@ -137,6 +137,14 @@
   pointer-events: none;
 }
 
+/* op een telefoon is een tijdveld te smal voor de stip naast de tijd: dan op de hoek van het veld */
+@media (max-width: 700px) {
+  .invoer:has(.gewijzigd[type='time'])::after {
+    top: -3px;
+    right: -3px;
+  }
+}
+
 @supports (corner-shape: squircle) {
   .input {
     corner-shape: squircle;

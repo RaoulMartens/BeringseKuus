@@ -8,6 +8,7 @@ import { Suspense, type ReactNode } from 'react';
 import { Bovenbalk, type MenuOnderdeel } from '@/components/bovenbalk/bovenbalk';
 import { Icoon } from '@/components/icoon/icoon';
 import { Kopvlak } from '@/components/kopvlak/kopvlak';
+import { WeggooiGrens } from '@/components/nietopgeslagen/nietopgeslagen';
 import { VERENIGING } from '@/lib/vereniging';
 
 import stijl from './schermkader.module.css';
@@ -60,15 +61,17 @@ export function Kader({
         gebruiker={gebruiker}
       />
       <main>
-        {/* useSearchParams vraagt om een Suspense-grens; tot de browser het spoor heeft gelezen, staat de vaste link er. */}
-        <Suspense fallback={terug ? <VasteTerug terug={terug} klasse={stijl.terug} /> : null}>
-          <TerugLink titel={titel} vast={terug} klasse={stijl.terug} />
-        </Suspense>
-        <Kopvlak titel={titel} datum={datum} groot={groot} />
-        <div className={stijl.inhoud}>
-          <div className={stijl.hoofd}>{children}</div>
-          {zijkolom && <div className={stijl.zij}>{zijkolom}</div>}
-        </div>
+        <WeggooiGrens>
+          {/* useSearchParams vraagt om een Suspense-grens; tot de browser het spoor heeft gelezen, staat de vaste link er. */}
+          <Suspense fallback={terug ? <VasteTerug terug={terug} klasse={stijl.terug} /> : null}>
+            <TerugLink titel={titel} vast={terug} klasse={stijl.terug} />
+          </Suspense>
+          <Kopvlak titel={titel} datum={datum} groot={groot} />
+          <div className={stijl.inhoud}>
+            <div className={stijl.hoofd}>{children}</div>
+            {zijkolom && <div className={stijl.zij}>{zijkolom}</div>}
+          </div>
+        </WeggooiGrens>
       </main>
     </>
   );

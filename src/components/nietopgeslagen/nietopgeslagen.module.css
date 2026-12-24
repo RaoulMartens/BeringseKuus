@@ -1,0 +1,118 @@
+/* De vraag "4 wijzigingen weggooien?" op de plek van het scherm (docs/visueel, admin-wijzigingen-weggooien): dezelfde opbouw als een
+   bevestigingspagina, met de maten van schermkader.module.css. */
+.door {
+  display: contents;
+}
+
+.verborgen {
+  display: none;
+}
+
+.vraag:focus {
+  outline: none;
+}
+
+.terug {
+  padding: 0 var(--marge);
+  background: var(--neutraal-vlak);
+}
+
+.terug button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 0.875rem/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst-zacht);
+  cursor: pointer;
+}
+
+.terug svg {
+  width: 16px;
+  height: 16px;
+}
+
+.inhoud {
+  max-width: calc(680px + 2 * var(--marge));
+  padding: var(--gap-section) var(--marge) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-group);
+}
+
+.datum {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+.naam {
+  margin: 0 0 16px;
+  font: 700 1.25rem/1.4 var(--font-titel);
+  color: var(--thema-primair-tekst);
+  overflow-wrap: anywhere;
+}
+
+.tekst {
+  margin: 0;
+}
+
+.label {
+  margin: 0;
+  padding-bottom: 12px;
+  font: 600 0.875rem/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst-zacht);
+}
+
+.lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+.lijst li {
+  padding: 12px 0;
+  border-top: 1px solid var(--neutraal-lijn);
+  overflow-wrap: anywhere;
+}
+
+.uitleg {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--neutraal-tekst-zacht);
+}
+
+.knoppen {
+  display: flex;
+  gap: 8px;
+}
+
+/* in het statuspaneel, op de plek van de uitleg */
+.standaard,
+.stand {
+  margin: -4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--neutraal-tekst-zacht);
+}
+
+@media (max-width: 700px) {
+  .knoppen > * {
+    flex: 1 1 0;
+  }
+
+  /* de vaste uitleg past niet in de balk onderaan; hoeveel er nog niet is opgeslagen wel */
+  .standaard {
+    display: none;
+  }
+
+  .stand {
+    margin: 0;
+  }
+}

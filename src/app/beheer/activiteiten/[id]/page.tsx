@@ -8,6 +8,7 @@ import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
 import { Melding } from '@/components/melding/melding';
+import { NietOpgeslagen, OngedaanKnop, Wijzigingsstand } from '@/components/nietopgeslagen/nietopgeslagen';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Statuspaneel } from '@/components/statuspaneel/statuspaneel';
 import { eisBeheer } from '@/lib/beheer';
@@ -90,125 +91,152 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
     ? zelfNietZichtbaarTekst(activiteit.gekozenGroepen, groepen, eigenGroepen)
     : null;
   return (
-    <Schermkader
-      actief="beheer"
-      titel={titel}
+    <NietOpgeslagen
+      onderwerp={activiteit.naam}
       datum={datum}
-      terug={terug}
-      zijkolom={
-        afgelopen ? (
-          <Statuspaneel
-            status="Geweest"
-            stip="vol"
-            uitleg="Deze activiteit is geweest. De indeling, de aanwezigheid en de afmeldingen kun je nog aanpassen, de rest staat vast."
-            onderaan={
-              <Knop href={`/programma/${activiteit.id}`} soort="tekst">
-                Zo zien leden het
-              </Knop>
-            }
-          >
-            <Knop
-              type="submit"
-              soort="positief"
-              icoon="opslaan"
-              formulier={FORMULIER_ID}
-              naam="actie"
-              waarde="opslaan"
-            >
-              Indeling opslaan
-            </Knop>
-          </Statuspaneel>
-        ) : gepubliceerd ? (
-          <Statuspaneel
-            status="Gepubliceerd"
-            stip="vol"
-            uitleg="Leden zien deze activiteit. Een wijziging zien ze meteen en ze krijgen er een mail van (niet bij de notitie)."
-            onderaan={
-              <>
-                {!zelfNiet && (
-                  <Knop href={`/programma/${activiteit.id}`} soort="tekst">
-                    Zo zien leden het
-                  </Knop>
-                )}
-                <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
-                  Activiteit verwijderen
-                </Knop>
-              </>
-            }
-          >
-            <Knop
-              type="submit"
-              soort="positief"
-              icoon="opslaan"
-              formulier={FORMULIER_ID}
-              naam="actie"
-              waarde="opslaan"
-            >
-              Wijzigingen opslaan
-            </Knop>
-          </Statuspaneel>
-        ) : (
-          <Statuspaneel
-            status="Concept"
-            stip="leeg"
-            uitleg="Alleen het bestuur ziet deze activiteit."
-            nodig={activiteit.nogNodig}
-            onderaan={
-              <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
-                Concept verwijderen
-              </Knop>
-            }
-          >
-            <Knop
-              type="submit"
-              soort="positief"
-              icoon="verzenden"
-              formulier={FORMULIER_ID}
-              naam="actie"
-              waarde="publiceren"
-            >
-              Publiceren
-            </Knop>
-            <Knop
-              type="submit"
-              soort="secundair"
-              icoon="opslaan"
-              formulier={FORMULIER_ID}
-              naam="actie"
-              waarde="opslaan"
-            >
-              Opslaan als concept
-            </Knop>
-          </Statuspaneel>
-        )
+      uitleg={
+        gepubliceerd
+          ? 'Niemand heeft er bericht over gekregen. De activiteit blijft zoals hij was.'
+          : 'Het concept blijft zoals je het voor het laatst opsloeg.'
       }
+      terugTekst="Terug naar de activiteit"
+      terugHref={terug.href}
     >
-      {zelfNiet && !afgelopen && <Melding soort="info">{zelfNiet}</Melding>}
-      <Activiteitformulier
-        activiteitId={activiteit.id}
-        versie={activiteit.versie}
-        begin={{ tekst: activiteit.tekst, groepen: activiteit.gekozenGroepen }}
-        groepen={groepen}
-        aantalLeden={aantalLeden}
-        zonderAanhang={zonderAanhang}
-        plekken={activiteit.plekken}
-        eindverantwoordelijke={activiteit.eindverantwoordelijke}
-        kandidaten={kandidaten}
-        rollen={rollen}
-        afgemeld={afgemeld}
-        bak={activiteit.bak}
-        raadsleden={raadsleden}
-        gepubliceerd={gepubliceerd}
-        oudPapier={activiteit.oudPapier}
-        afgelopen={afgelopen}
-      />
-      {gepubliceerd && <Aanwezigheidkaart activiteitId={activiteit.id} />}
-      {gepubliceerd && <Afmeldingenkaart activiteitId={activiteit.id} />}
-      <div className={stijl.verwijderMobiel}>
-        <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
-          {gepubliceerd ? 'Activiteit verwijderen' : 'Concept verwijderen'}
-        </Knop>
-      </div>
-    </Schermkader>
+      <Schermkader
+        actief="beheer"
+        titel={titel}
+        datum={datum}
+        terug={terug}
+        zijkolom={
+          afgelopen ? (
+            <Statuspaneel
+              status="Geweest"
+              stip="vol"
+              stand={
+                <Wijzigingsstand>
+                  Deze activiteit is geweest. De indeling, de aanwezigheid en de afmeldingen kun je nog
+                  aanpassen, de rest staat vast.
+                </Wijzigingsstand>
+              }
+              onderaan={
+                <Knop href={`/programma/${activiteit.id}`} soort="tekst">
+                  Zo zien leden het
+                </Knop>
+              }
+            >
+              <Knop
+                type="submit"
+                soort="positief"
+                icoon="opslaan"
+                formulier={FORMULIER_ID}
+                naam="actie"
+                waarde="opslaan"
+              >
+                Indeling opslaan
+              </Knop>
+              <OngedaanKnop />
+            </Statuspaneel>
+          ) : gepubliceerd ? (
+            <Statuspaneel
+              status="Gepubliceerd"
+              stip="vol"
+              stand={
+                <Wijzigingsstand>
+                  Leden zien deze activiteit. Een wijziging zien ze meteen en ze krijgen er een mail van (niet
+                  bij de notitie).
+                </Wijzigingsstand>
+              }
+              onderaan={
+                <>
+                  {!zelfNiet && (
+                    <Knop href={`/programma/${activiteit.id}`} soort="tekst">
+                      Zo zien leden het
+                    </Knop>
+                  )}
+                  <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
+                    Activiteit verwijderen
+                  </Knop>
+                </>
+              }
+            >
+              <Knop
+                type="submit"
+                soort="positief"
+                icoon="opslaan"
+                formulier={FORMULIER_ID}
+                naam="actie"
+                waarde="opslaan"
+              >
+                Wijzigingen opslaan
+              </Knop>
+              <OngedaanKnop />
+            </Statuspaneel>
+          ) : (
+            <Statuspaneel
+              status="Concept"
+              stip="leeg"
+              stand={<Wijzigingsstand>Alleen het bestuur ziet deze activiteit.</Wijzigingsstand>}
+              nodig={activiteit.nogNodig}
+              onderaan={
+                <>
+                  <OngedaanKnop soort="tekst" />
+                  <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
+                    Concept verwijderen
+                  </Knop>
+                </>
+              }
+            >
+              <Knop
+                type="submit"
+                soort="positief"
+                icoon="verzenden"
+                formulier={FORMULIER_ID}
+                naam="actie"
+                waarde="publiceren"
+              >
+                Publiceren
+              </Knop>
+              <Knop
+                type="submit"
+                soort="secundair"
+                icoon="opslaan"
+                formulier={FORMULIER_ID}
+                naam="actie"
+                waarde="opslaan"
+              >
+                Opslaan als concept
+              </Knop>
+            </Statuspaneel>
+          )
+        }
+      >
+        {zelfNiet && !afgelopen && <Melding soort="info">{zelfNiet}</Melding>}
+        <Activiteitformulier
+          activiteitId={activiteit.id}
+          versie={activiteit.versie}
+          begin={{ tekst: activiteit.tekst, groepen: activiteit.gekozenGroepen }}
+          groepen={groepen}
+          aantalLeden={aantalLeden}
+          zonderAanhang={zonderAanhang}
+          plekken={activiteit.plekken}
+          eindverantwoordelijke={activiteit.eindverantwoordelijke}
+          kandidaten={kandidaten}
+          rollen={rollen}
+          afgemeld={afgemeld}
+          bak={activiteit.bak}
+          raadsleden={raadsleden}
+          gepubliceerd={gepubliceerd}
+          oudPapier={activiteit.oudPapier}
+          afgelopen={afgelopen}
+        />
+        {gepubliceerd && <Aanwezigheidkaart activiteitId={activiteit.id} />}
+        {gepubliceerd && <Afmeldingenkaart activiteitId={activiteit.id} />}
+        <div className={stijl.verwijderMobiel}>
+          <Knop href={`/beheer/activiteiten/${activiteit.id}/verwijderen`} soort="tekst-gevaar">
+            {gepubliceerd ? 'Activiteit verwijderen' : 'Concept verwijderen'}
+          </Knop>
+        </div>
+      </Schermkader>
+    </NietOpgeslagen>
   );
 }
