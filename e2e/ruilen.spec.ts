@@ -105,6 +105,7 @@ async function isNetjes(page: Page): Promise<void> {
 }
 
 const statusPaneel = (page: Page) => page.getByRole('region', { name: 'Jouw status' });
+const kanOvernemen = (page: Page) => page.getByRole('list', { name: /overnemen/ });
 const geenFoutmelding = (page: Page) => page.getByRole('alert').filter({ hasText: /niet gelukt/ });
 
 test('je dienst overdragen: de lijst met redenen, de bevestiging en het resultaat', async ({ page }) => {
@@ -134,27 +135,27 @@ test('je dienst overdragen: de lijst met redenen, de bevestiging en het resultaa
   await expect(page.getByRole('heading', { level: 1, name: 'Wie neemt je dienst over?' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Stappen' })).toHaveCount(0);
 
-  // Wie kan overnemen is te kiezen; de anderen staan er grijs bij met de reden.
-  await expect(page.getByRole('radio', { name: new RegExp(truus.naam) })).toBeEnabled();
-  await expect(page.getByRole('radio', { name: new RegExp(bert.naam) })).toBeDisabled();
-  await expect(page.getByText('Afgemeld voor deze activiteit')).toBeVisible();
-  await expect(page.getByRole('radio', { name: new RegExp(carla.naam) })).toBeDisabled();
+  // Wie kan overnemen staat bovenaan; de anderen staan ingeklapt eronder, per reden.
+  await expect(kanOvernemen(page).getByRole('link', { name: truus.naam })).toBeVisible();
+  await expect(page.getByText(bert.naam)).toBeHidden();
+  await page.getByText(/^(Kan|Kunnen) niet \(\d+\)$/).click();
+  await expect(page.getByRole('definition').filter({ hasText: bert.naam })).toBeVisible();
+  await expect(page.getByText('Afgemeld (1)')).toBeVisible();
   // Carla én de eindverantwoordelijke (die staat ook al op een plek).
-  await expect(page.getByText('Staat al op een plek bij deze activiteit')).toHaveCount(2);
-  await expect(page.getByRole('radio', { name: /Mfa Test/ })).toHaveCount(0);
+  await expect(page.getByText('Heeft al een plek (2)')).toBeVisible();
+  await expect(page.getByRole('link', { name: carla.naam })).toHaveCount(0);
+  await expect(page.getByText(/^Mfa Test$/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: '06 12 34 56 78' })).toBeVisible();
   await expect(page.getByText(`Bel ${ger.naam}`)).toBeVisible();
   await isNetjes(page);
 
   // Zoeken op naam: de rest verdwijnt uit de lijst.
   await page.getByLabel('Zoek op naam').fill('Truus');
-  await expect(page.getByRole('radio', { name: new RegExp(truus.naam) })).toBeVisible();
-  await expect(page.getByRole('radio', { name: new RegExp(carla.naam) })).toHaveCount(0);
-  await expect(page.getByText('1 lid gevonden.')).toBeVisible();
+  await expect(kanOvernemen(page).getByRole('link', { name: truus.naam })).toBeVisible();
+  await expect(page.getByText(carla.naam)).toHaveCount(0);
 
-  // Kiezen en verder naar de bevestiging.
-  await page.getByRole('radio', { name: new RegExp(truus.naam) }).check();
-  await page.getByRole('button', { name: 'Verder' }).click();
+  // Een tik op de naam gaat naar de bevestiging.
+  await kanOvernemen(page).getByRole('link', { name: truus.naam }).click();
   await expect(page).toHaveURL(new RegExp(`/ruilen/${id}/bevestigen\\?vervanger=`));
   await expect(
     page.getByRole('heading', { level: 1, name: `Dienst overdragen aan ${truus.naam}?` }),
@@ -210,8 +211,7 @@ test('afmelden met een dienst: eerst overdragen, dan afmelden, in twee stappen',
     page.getByText('Dan kun je je niet afmelden en blijft de dienst bij jou staan.'),
   ).toBeVisible();
   await isNetjes(page);
-  await page.getByRole('radio', { name: new RegExp(truus.naam) }).check();
-  await page.getByRole('button', { name: 'Verder' }).click();
+  await kanOvernemen(page).getByRole('link', { name: truus.naam }).click();
   await expect(page).toHaveURL(new RegExp(`/ruilen/${id}/bevestigen\\?(?=.*vervanger=)(?=.*taak=afmelden)`));
   await expect(page.getByText('Daarna volgt stap 2: je afmelding zelf.')).toBeVisible();
   await isNetjes(page);
@@ -247,8 +247,7 @@ test('een vervanger die zich net afmeldt of ergens anders wordt ingedeeld: niets
 
   // Truus meldt zich af terwijl het lid aan het bevestigen is.
   await page.goto(`/ruilen/${id}`);
-  await page.getByRole('radio', { name: new RegExp(truus.naam) }).check();
-  await page.getByRole('button', { name: 'Verder' }).click();
+  await kanOvernemen(page).getByRole('link', { name: truus.naam }).click();
   await expect(page).toHaveURL(new RegExp(`/ruilen/${id}/bevestigen`));
   psql(`insert into public.afmeldingen (activiteit_id, lid_id) values ('${id}', '${truus.id}');`);
   await page.getByRole('button', { name: 'Dienst overdragen' }).click();
@@ -262,12 +261,11 @@ test('een vervanger die zich net afmeldt of ergens anders wordt ingedeeld: niets
   expect(bezetter(dienst)).toBe(lidId);
   await isNetjes(page);
 
-  // Iemand anders kiezen: Truus staat nu grijs in de lijst. Piet wordt ergens anders ingedeeld.
+  // Iemand anders kiezen: Truus is niet meer te kiezen. Piet wordt ergens anders ingedeeld.
   await page.getByRole('link', { name: 'Iemand anders kiezen' }).click();
   await expect(page).toHaveURL(new RegExp(`/ruilen/${id}$`));
-  await expect(page.getByRole('radio', { name: new RegExp(truus.naam) })).toBeDisabled();
-  await page.getByRole('radio', { name: new RegExp(piet.naam) }).check();
-  await page.getByRole('button', { name: 'Verder' }).click();
+  await expect(page.getByRole('link', { name: truus.naam })).toHaveCount(0);
+  await kanOvernemen(page).getByRole('link', { name: piet.naam }).click();
   await expect(page).toHaveURL(new RegExp(`/ruilen/${id}/bevestigen`));
   zetPlek(id, 'fotograaf', piet.id, 2);
   await page.getByRole('button', { name: 'Dienst overdragen' }).click();
@@ -399,8 +397,7 @@ test('afmelden met een dienst: de overdracht staat, ook als het afmelden daarna 
   );
 
   await page.goto(`/ruilen/${id}?taak=afmelden`);
-  await page.getByRole('radio', { name: new RegExp(truus.naam) }).check();
-  await page.getByRole('button', { name: 'Verder' }).click();
+  await kanOvernemen(page).getByRole('link', { name: truus.naam }).click();
   await page.getByRole('button', { name: 'Dienst overdragen' }).click();
   await expect(page).toHaveURL(new RegExp(`/afmelden/${id}\\?stap=2`));
   await page.getByRole('button', { name: 'Afmelden bevestigen' }).click();
@@ -413,7 +410,7 @@ test('afmelden met een dienst: de overdracht staat, ook als het afmelden daarna 
   expect(plekken(id, lidId)).toBe('0');
 });
 
-test('zoeken zonder te kiezen: Verder wijst naar het zichtbare keuzerondje, ook als de eerste verborgen zijn', async ({
+test('zoeken op een naam: wie niet kan staat er meteen bij met de reden, en is niet te kiezen', async ({
   page,
 }) => {
   const { lidId } = await logInAlsLid(page);
@@ -421,13 +418,21 @@ test('zoeken zonder te kiezen: Verder wijst naar het zichtbare keuzerondje, ook 
   const piet = maakTestlid('Piet', kenmerk);
   const { id } = maakActiviteit(maakNaam('zoeken'), [lidId, anna.id, piet.id]);
   zetPlek(id, 'werker', lidId, 1);
+  psql(`insert into public.afmeldingen (activiteit_id, lid_id) values ('${id}', '${piet.id}');`);
 
   await page.goto(`/ruilen/${id}`);
   await page.getByLabel('Zoek op naam').fill('Piet');
-  await page.getByRole('button', { name: 'Verder' }).click();
-  // De browser blokkeert het formulier en zet de focus op het enige zichtbare rondje: er is een zichtbare plek om te kiezen.
-  await expect(page).toHaveURL(new RegExp(`/ruilen/${id}$`));
-  await expect(page.getByRole('radio', { name: new RegExp(piet.naam) })).toBeFocused();
+  const rij = page
+    .getByRole('list', { name: /niet \(/ })
+    .getByRole('listitem')
+    .filter({ hasText: piet.naam });
+  await expect(rij).toContainText('Afgemeld');
+  await expect(page.getByRole('link', { name: piet.naam })).toHaveCount(0);
+  await expect(page.getByText(anna.naam)).toHaveCount(0);
+  await isNetjes(page);
+
+  await page.getByLabel('Zoek op naam').fill('xyzxyz');
+  await expect(page.getByText('Niemand gevonden.')).toBeVisible();
 });
 
 test('de pagina’s van het overdragen: niet ingelogd naar het inloggen, een verborgen activiteit bestaat niet', async ({

@@ -1,7 +1,7 @@
 // Wat de pagina's van het overdragen lezen. Alles via de rechten van de database: een lid ziet alleen gepubliceerde activiteiten
 // voor zijn groepen (R15, R22) en alleen bezette plekken (R13). Aan de serverkant, nooit in de browser.
 
-import type { Vervanger } from '@/components/vervangerkeuze/vervangerkeuze';
+import type { Vervanger } from '@/lib/ruilen';
 import type { maakSupabase } from '@/lib/supabase/server';
 
 type Supabase = Awaited<ReturnType<typeof maakSupabase>>;

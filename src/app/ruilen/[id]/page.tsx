@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 
 import { Icoon } from '@/components/icoon/icoon';
 import { Kaart } from '@/components/kaart/kaart';
-import { Knop } from '@/components/knop/knop';
 import { Melding } from '@/components/melding/melding';
 import { rolIcoon } from '@/components/rolbezetting/rolbezetting';
 import { Schermkader } from '@/components/schermkader/schermkader';
@@ -24,9 +23,9 @@ export const metadata: Metadata = { title: 'Dienst overdragen – Ledenplatform'
 
 /**
  * Stap 1 van het overdragen (UC-002 stap 1 tot en met 5): wie neemt je dienst over? De afstemming gebeurt buiten de app; hier leg je
- * alleen de uitkomst vast (R3). Wie niet te kiezen is, staat er grijs bij met de reden. Hoort de overdracht bij afmelden
+ * alleen de uitkomst vast (R3). Wie kan staat bovenaan, wie niet kan ingeklapt eronder met de reden. Hoort de overdracht bij afmelden
  * (`?taak=afmelden`), dan staat de Stappenbalk erbij en loopt het lid na de bevestiging door naar het afmelden (UC-003 AF-1).
- * Deze pagina wijzigt niets: het formulier gaat naar de bevestiging.
+ * Deze pagina wijzigt niets: elke naam is een link naar de bevestiging.
  *
  * Opbouw als in het ontwerp (ruilen-kies-vervanger): links de uitleg en de lijst met namen, rechts de dienst die je overdraagt en wat
  * als je geen vervanger vindt. Op een telefoon staat de dienst direct onder de uitleg en "Geen vervanger gevonden?" onderaan.
@@ -116,31 +115,18 @@ export default async function KiesVervanger({
         dienst direct van de ander, zonder goedkeuring.
       </Melding>
       <div className={ledenstijl.alleenMobiel}>{dienstKaart}</div>
-      <form method="get" action={`/ruilen/${activiteit.id}/bevestigen`} className={stijl.formulier}>
-        {taak && <input type="hidden" name="taak" value={taak} />}
-        {kiesbaar ? (
-          <Kaart>
-            <Vervangerkeuze vervangers={vervangers} />
-          </Kaart>
-        ) : (
-          <Kaart titel="Niemand kan nu overnemen">
-            <p className={stijl.tekst}>
-              Er is op dit moment niemand beschikbaar om je dienst over te nemen. Je dienst blijft bij jou
-              staan.
-            </p>
-          </Kaart>
-        )}
-        <div className={stijl.knoppen}>
-          {kiesbaar && (
-            <Knop type="submit" soort="positief">
-              Verder
-            </Knop>
-          )}
-          <Knop href="/" soort="tekst">
-            Annuleren
-          </Knop>
-        </div>
-      </form>
+      {kiesbaar ? (
+        <Kaart>
+          <Vervangerkeuze vervangers={vervangers} activiteitId={activiteit.id} taak={taak} />
+        </Kaart>
+      ) : (
+        <Kaart titel="Niemand kan nu overnemen">
+          <p className={stijl.tekst}>
+            Er is op dit moment niemand beschikbaar om je dienst over te nemen. Je dienst blijft bij jou
+            staan.
+          </p>
+        </Kaart>
+      )}
     </Schermkader>
   );
 }
