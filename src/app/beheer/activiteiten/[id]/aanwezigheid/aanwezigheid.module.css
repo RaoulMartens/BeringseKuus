@@ -29,7 +29,7 @@
   border-radius: var(--radius-full);
   background: var(--neutraal-kaart);
   color: var(--neutraal-tekst-zacht);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   cursor: pointer;
 }
 
@@ -62,7 +62,7 @@
 .hulp,
 .leeg {
   margin: 4px 0 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -143,7 +143,7 @@
 }
 
 .onder {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }

@@ -21,7 +21,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-tekst);
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   font-weight: 400;
   color: var(--neutraal-tekst);
@@ -81,6 +81,11 @@ body {
 }
 
 @media (max-width: 700px) {
+  /* een lang e-mailadres of woord breekt af in plaats van de pagina opzij te duwen */
+  body {
+    overflow-wrap: anywhere;
+  }
+
   .niet-op-mobiel {
     display: none;
   }

@@ -33,7 +33,7 @@
   border-radius: var(--radius-full);
   background: var(--neutraal-vlak);
   color: var(--neutraal-tekst-zacht);
-  font: 700 0.75rem/1 var(--font-tekst);
+  font: 700 var(--maat-klein)/1 var(--font-tekst);
   letter-spacing: 0.02em;
 }
 
@@ -50,7 +50,7 @@
 }
 
 .onder {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -64,7 +64,7 @@
   border-radius: var(--radius-control);
   min-height: var(--control-default);
   padding: 10px var(--padding-control-x);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 
@@ -76,7 +76,7 @@
 /* De gegevens van het lid: wat je niet wijzigt (het e-mailadres is waarmee het lid inlogt). */
 .gegevens {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
 }
 
@@ -137,14 +137,14 @@
 /* een lege kaart (geen komende diensten): de tekst staat binnen de opvulling van de kaart */
 .leeg {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
 
 .hulp {
   margin: 12px 0 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -201,7 +201,7 @@
   align-items: center;
   gap: 8px;
   color: var(--neutraal-tekst);
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -218,7 +218,7 @@
 }
 
 .bestandslabel {
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -230,7 +230,7 @@
   border-radius: var(--radius-control);
   min-height: var(--control-default);
   padding: 10px var(--padding-control-x);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 
@@ -241,7 +241,7 @@
   background: var(--neutraal-kaart);
   border: 1px solid var(--neutraal-tekst);
   border-radius: var(--radius-control);
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
   cursor: pointer;
 }

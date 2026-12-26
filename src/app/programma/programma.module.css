@@ -44,11 +44,11 @@
 
 .naam {
   font: 700 1rem/1.5 var(--font-tekst);
-  overflow-wrap: break-word; /* alleen een woord dat echt niet past, breekt */
+  overflow-wrap: anywhere; /* alleen een woord dat echt niet past, breekt */
 }
 
 .regel {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
   font-variant-numeric: tabular-nums;

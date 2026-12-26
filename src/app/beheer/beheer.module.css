@@ -31,7 +31,7 @@
 }
 
 .dag {
-  font-size: 0.75rem;
+  font-size: var(--maat-klein);
   line-height: 1.3333;
   font-weight: 600;
   color: var(--neutraal-tekst-zacht);
@@ -55,13 +55,13 @@
 }
 
 .taak {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst);
 }
 
 .aanwezig {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -80,7 +80,7 @@
 }
 
 .filterkop a {
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -121,8 +121,13 @@
 
   .alleenMobiel > * {
     flex: 1 1 auto;
-    padding-inline: 8px;
+    padding-inline: 4px;
     white-space: nowrap;
+  }
+
+  /* zonder plusje passen ze met grotere letters naast elkaar */
+  .alleenMobiel svg {
+    display: none;
   }
 
   .nietOpMobiel {

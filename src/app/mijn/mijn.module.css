@@ -92,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst-zacht);
   text-underline-offset: 3px;
 }
@@ -118,5 +118,13 @@
   .knoppen > *,
   .uitloggen > * {
     width: 100%;
+  }
+}
+
+/* Op een telefoon het kopje boven de waarde: een e-mailadres heeft dan de hele breedte. */
+@media (max-width: 700px) {
+  .gegevens > div {
+    flex-direction: column;
+    gap: 2px;
   }
 }

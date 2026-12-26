@@ -18,7 +18,7 @@
 }
 
 .dag {
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 
@@ -68,11 +68,12 @@
 
 .wat {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline; /* de tekst op één lijn met de tijd, ook met een icoon ervoor */
   gap: 6px;
 }
 
 .watIcoon {
+  align-self: center;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -85,7 +86,7 @@
   display: block;
   padding-left: 26px;
   color: var(--neutraal-tekst-zacht);
-  font-size: 0.9375rem;
+  font-size: var(--maat-tekst-plus);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -151,6 +152,14 @@
   .plek {
     grid-column: 1 / -1;
     margin-top: 4px;
+  }
+}
+
+/* heel grote letters op een smal kaartje: wat er gebeurt komt onder de tijd (em = de ingestelde lettergrootte) */
+@container (max-width: 13em) {
+  .stop,
+  .stop:only-child {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

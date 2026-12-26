@@ -19,7 +19,7 @@
   gap: 16px;
   padding: 12px 0;
   border-top: 1px solid var(--neutraal-lijn);
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst);
 }
 
@@ -82,7 +82,7 @@
 
 .onderaan {
   margin: 12px 0 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }

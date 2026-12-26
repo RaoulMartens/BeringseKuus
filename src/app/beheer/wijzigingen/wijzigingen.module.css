@@ -22,7 +22,7 @@
 }
 
 .wat {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
   overflow-wrap: anywhere;
@@ -30,7 +30,7 @@
 
 .uur {
   flex: none;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst-zacht);
   font-variant-numeric: tabular-nums;
 }
@@ -43,7 +43,7 @@
 
 .hulp {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -66,7 +66,7 @@
   background: var(--neutraal-kaart);
   border-radius: var(--radius-full);
   padding: 8px 16px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst-zacht);
   text-decoration: none;
 }

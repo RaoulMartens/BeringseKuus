@@ -41,7 +41,7 @@
   display: block;
   white-space: nowrap; /* "Mijn diensten" breekt nooit over twee regels */
   padding: 10px 12px 10px 28px; /* links ruimte voor de stip (8 px), 12 px van de rand */
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--thema-op-balk-zacht, var(--neutraal-tekst-zacht));
   text-decoration: none;
   border-radius: var(--radius-control);
@@ -87,7 +87,7 @@
 
 .gebruikersnaam {
   white-space: nowrap;
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--thema-op-balk, var(--neutraal-tekst));
 }
 
@@ -99,7 +99,7 @@
   padding: 4px 12px;
   border: 1px solid var(--neutraal-lijn-sterk);
   border-radius: var(--radius-full);
-  font: 600 0.8125rem/1.4 var(--font-tekst);
+  font: 600 var(--maat-bij)/1.4 var(--font-tekst);
   color: var(--thema-op-balk, var(--neutraal-tekst));
   text-decoration: none;
 }
@@ -135,7 +135,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 700 0.9375rem/1 var(--font-tekst);
+  font: 700 var(--maat-tekst-plus)/1 var(--font-tekst);
   color: var(--thema-op-primair);
   text-decoration: none;
 }
@@ -207,16 +207,31 @@
     display: none;
   }
 
-  /* Een beheerder: twee rijen. Boven het logo en het rondje, eronder het menu met Beheer als pil aan het einde (7-12-2026). */
+  /* past het menu niet (heel grote letters), dan breekt het af in plaats van uit beeld te lopen */
+  .balk {
+    height: auto;
+    min-height: 64px;
+    padding-block: 6px;
+  }
+
+  .navigatie {
+    min-width: 0;
+  }
+
+  .menu {
+    flex-wrap: wrap;
+  }
+
+  /* Een beheerder: twee rijen. Boven het logo, Beheer en het rondje, net als op een groot scherm; eronder het menu over de volle
+     breedte, zodat het met grotere letters past (26-12-2026). */
   .metBeheer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'merk account'
-      'nav beheer';
+      'merk beheer account'
+      'nav nav nav';
     align-items: center;
-    height: auto;
-    padding-block: 6px;
+    column-gap: 12px;
     row-gap: 0;
   }
 
@@ -226,14 +241,11 @@
 
   .metBeheer .account {
     grid-area: account;
-    /* Het rondje staat aan de rechterrand, boven de pil Beheer: de kolom is zo breed als die pil en het rondje stond er links in. */
-    justify-self: end;
     margin-right: 4px;
   }
 
   .metBeheer .navigatie {
     grid-area: nav;
-    min-width: 0;
   }
 
   .metBeheer .beheer {
@@ -242,11 +254,12 @@
     min-height: 36px;
     padding-inline: 14px;
     grid-area: beheer;
-    margin-right: 4px;
+    margin-right: 0;
   }
 
-  .metBeheer .menu {
-    justify-content: flex-start;
+  .rondje {
+    width: 2.2em;
+    height: 2.2em;
   }
 
   .onderdeel {
@@ -274,6 +287,13 @@
   }
 }
 
+/* een lid heeft één rij: iets kleiner tot en met 429 px, anders breekt "Mijn diensten" af naar een tweede rij */
+@media (max-width: 429px) {
+  .balk:not(.metBeheer) .onderdeel {
+    font-size: 0.9375rem;
+  }
+}
+
 @media (max-width: 360px) {
   .balk {
     padding-inline: 4px;
@@ -281,7 +301,10 @@
 
   .onderdeel {
     padding: 10px 4px 10px 15px;
-    font-size: 0.8125rem;
+  }
+
+  .balk:not(.metBeheer) .onderdeel {
+    font-size: 0.875rem;
   }
 
   .onderdeel::after {
@@ -296,5 +319,11 @@
   .onderdeel::after,
   .rondje {
     corner-shape: round;
+  }
+}
+
+@media (max-width: 340px) {
+  .balk:not(.metBeheer) .onderdeel {
+    font-size: 0.8125rem;
   }
 }

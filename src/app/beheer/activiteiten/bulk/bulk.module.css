@@ -10,7 +10,7 @@
   align-items: center;
   gap: 8px;
   color: var(--neutraal-tekst);
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -27,7 +27,7 @@
 }
 
 .bestandslabel {
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -39,7 +39,7 @@
   border-radius: var(--radius-control);
   min-height: var(--control-default);
   padding: 10px var(--padding-control-x);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 
@@ -50,7 +50,7 @@
   background: var(--neutraal-kaart);
   border: 1px solid var(--neutraal-tekst);
   border-radius: var(--radius-control);
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
   cursor: pointer;
 }
@@ -93,7 +93,7 @@
 }
 
 .dag {
-  font-size: 0.75rem;
+  font-size: var(--maat-klein);
   line-height: 1.3333;
   font-weight: 600;
   color: var(--neutraal-tekst-zacht);
@@ -111,7 +111,7 @@
 }
 
 .meta {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -144,7 +144,7 @@
 }
 
 .aantal span {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -182,7 +182,7 @@
 }
 
 .label {
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -194,7 +194,7 @@
   border-radius: var(--radius-control);
   min-height: var(--control-default);
   padding: 10px var(--padding-control-x);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
   /* Een eigen chevron op dezelfde afstand van de rand als de tekst links, zoals bij de andere keuzelijsten. */
   appearance: none;
@@ -217,7 +217,7 @@
 }
 
 .keuzehulp {
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -225,14 +225,14 @@
 /* Onder de datum van een regel: wat het vorige seizoen was, en of de datum vast is. */
 .vorig {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
 
 .regelfout {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--status-fout-tekst);
 }
@@ -259,7 +259,7 @@
 /* Het oud papier-schema: de namen per dag als een rustige lijst, en een korte uitleg onder de bestandskeuze. */
 .bestandshulp {
   margin: 12px 0 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -271,7 +271,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
 }
 

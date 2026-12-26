@@ -4,7 +4,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   padding: 5px 14px 5px 11px;
   border-radius: var(--radius-full);
   background: var(--neutraal-vlak);
@@ -46,9 +46,10 @@
 @media (max-width: 700px) {
   .compactOpTelefoon {
     gap: 6px;
-    font-size: 0.75rem;
+    font-size: var(--maat-bij);
     line-height: 1.3333;
     padding: 3px 10px 3px 8px;
+    white-space: normal;
   }
 
   .compactOpTelefoon svg {

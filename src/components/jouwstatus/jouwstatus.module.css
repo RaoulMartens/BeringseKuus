@@ -81,14 +81,14 @@
 /* 2 De uitleg: klein en zacht, direct onder de status. */
 .uitleg {
   margin: 4px 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--maat-bij);
   line-height: 1.5385;
   color: var(--neutraal-tekst-zacht);
 }
 
 .hulp {
   margin: 8px 0 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst);
 }
@@ -117,7 +117,7 @@
 
 .vraag {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--maat-bij);
   line-height: 1.5385;
   color: var(--neutraal-tekst);
 }
@@ -133,7 +133,7 @@
   gap: 4px;
   align-self: flex-start;
   margin-top: 16px;
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
   text-underline-offset: 3px;
 }
@@ -152,15 +152,16 @@
     align-self: stretch;
   }
 
+  /* Elke knop zo breed als zijn tekst, samen de hele rij; past dat niet, dan onder elkaar. */
   .tweeKnoppen {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 8px;
+    display: flex;
+    flex-flow: row wrap;
     align-items: stretch;
+    gap: 0 8px;
   }
 
   .tweeKnoppen > * {
-    grid-column: 1 / -1;
+    flex: 1 1 100%;
   }
 
   .tweeKnoppen > .zin {
@@ -174,7 +175,7 @@
   }
 
   .tweeKnoppen > .knop {
-    grid-column: 1;
+    flex: 1 1 auto;
   }
 
   .tweeKnoppen > .tweedeKeus {
@@ -182,7 +183,7 @@
   }
 
   .tweeKnoppen .tweedeKeus > .knop {
-    grid-column: 2;
+    flex: 1 1 auto;
     margin-top: 16px;
   }
 

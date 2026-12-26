@@ -35,7 +35,7 @@
 
 .blok > h3 {
   margin: 8px 0 0;
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -98,7 +98,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
 }
 
 .iconen svg {

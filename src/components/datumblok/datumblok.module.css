@@ -2,7 +2,7 @@
 .blok {
   position: relative;
   flex: none;
-  width: 66px;
+  min-width: 66px; /* groeit mee met grote letters */
   min-height: 60px;
   padding: 7px 4px;
   display: flex;
@@ -19,9 +19,10 @@
 }
 
 .weekdag {
-  font: 600 0.75rem/1 var(--font-tekst);
+  font: 600 var(--maat-klein)/1 var(--font-tekst);
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   color: var(--neutraal-tekst-zacht);
 }
 

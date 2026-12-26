@@ -14,7 +14,7 @@
   gap: 12px;
   padding: 12px var(--padding-card);
   border-top: 1px solid var(--neutraal-lijn);
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst);
   cursor: pointer;
   list-style: none;
@@ -64,7 +64,7 @@
   padding: 10px var(--padding-card) 10px calc(var(--padding-card) + 16px);
   color: var(--neutraal-tekst);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   font-variant-numeric: tabular-nums;
 }
 
