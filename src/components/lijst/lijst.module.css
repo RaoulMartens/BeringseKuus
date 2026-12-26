@@ -16,7 +16,7 @@
   gap: 12px;
   padding: 12px var(--padding-card);
   border-top: 1px solid var(--neutraal-lijn);
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst);
   text-decoration: none;
 }

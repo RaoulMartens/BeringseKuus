@@ -36,7 +36,7 @@
 
 .uitleg {
   margin: -4px 0 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -50,14 +50,14 @@
 
 .nodigKop {
   margin: 0 0 4px;
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
 .lijst {
   margin: 0;
   padding: 0 0 0 20px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.6;
   color: var(--neutraal-tekst);
 }
@@ -145,6 +145,15 @@
   .paneel .knoppen > * {
     flex: 1 1 calc(50% - 4px);
     align-self: auto;
+  }
+}
+
+/* heel grote letters (em = de ingestelde lettergrootte): de balk zou het halve scherm vullen, dus staat hij dan onder het formulier */
+@media (max-width: 16em) {
+  .paneel {
+    position: static;
+    border-radius: var(--radius-card);
+    box-shadow: none;
   }
 }
 

@@ -26,20 +26,20 @@
   border-radius: var(--radius-control);
   min-height: var(--control-default);
   padding: 10px var(--padding-control-x);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 
 .niemand {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
 
 .kop {
   margin: 0 0 8px;
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -61,7 +61,7 @@
   gap: 2px 12px;
   min-height: var(--control-default);
   padding: 12px var(--padding-card);
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst);
   text-decoration: none;
@@ -102,7 +102,7 @@ a.rij:hover {
   gap: 12px;
   min-height: 48px;
   padding: 12px var(--padding-card);
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
   cursor: pointer;
   list-style: none;
@@ -134,7 +134,7 @@ a.rij:hover {
   gap: 16px;
   margin: 0;
   padding: 12px var(--padding-card) var(--padding-card);
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.6;
 }
 

@@ -10,7 +10,7 @@
 
 .uitleg {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   color: var(--neutraal-tekst-zacht);
 }
@@ -27,7 +27,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--gap-inline);
-  font: 600 0.875rem/1.4286 var(--font-tekst);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
 }
 
@@ -52,7 +52,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
 }
 
 /* Een korte regel onder een plek: het telefoonnummer van de eindverantwoordelijke, of waarom iets niet kan. */
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8125rem;
+  font-size: var(--maat-bij);
   line-height: 1.5385;
   color: var(--neutraal-tekst-zacht);
 }
@@ -98,7 +98,7 @@
 
 .fout {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   line-height: 1.4286;
   font-weight: 600;
   color: var(--status-fout-tekst);
@@ -116,7 +116,7 @@
   background: var(--neutraal-kaart);
   border: 1px solid var(--neutraal-lijn-sterk);
   border-radius: var(--radius-control);
-  font: 400 0.875rem/1.4286 var(--font-tekst);
+  font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 

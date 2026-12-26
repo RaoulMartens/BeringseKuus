@@ -9,6 +9,12 @@
   --font-titel: 'Libron', 'Nunito', system-ui, sans-serif;
   --font-titel-groot: var(--font-titel);
   --font-tekst: 'Nunito', system-ui, sans-serif;
+  /* Tekstmaten. Op een telefoon een stap groter (onderaan dit bestand): veel leden zijn ouder. In rem, zodat ze meegroeien met de
+     lettergrootte die iemand zelf instelt (WCAG 1.4.4). */
+  --maat-klein: 0.75rem; /* dag en maand in een datumblok */
+  --maat-bij: 0.8125rem; /* bijtekst onder een veld of rij */
+  --maat-tekst: 0.875rem; /* gewone tekst, velden, knoppen */
+  --maat-tekst-plus: 0.9375rem; /* tabellen, de plaats op het kaartje */
 
   /* neutraal */
   --neutraal-vlak: #f7f5f2;
@@ -148,6 +154,10 @@
 
 @media (max-width: 700px) {
   :root {
+    --maat-klein: 0.8125rem;
+    --maat-bij: 0.875rem;
+    --maat-tekst: 1rem;
+    --maat-tekst-plus: 1rem;
     --padding-card: 16px;
     --padding-page: 16px;
     --control-compact: 40px;

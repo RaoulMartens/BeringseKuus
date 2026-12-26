@@ -1,6 +1,7 @@
 /* Knoppen, overgenomen uit docs/visueel/stijl.css sectie 6. Hover en klik leggen een donkerder tint over de kleur (klik:
    14% zwart erbij, in oklch). Uitgeschakeld: een grijs vlak, geen hover. */
 .knop {
+  overflow-wrap: normal; /* een woord op een knop breekt nooit middenin */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10,7 +11,7 @@
   gap: var(--gap-inline);
   border-radius: var(--radius-control);
   border: 1px solid transparent;
-  font: 700 0.875rem/1.4286 var(--font-tekst);
+  font: 700 var(--maat-tekst)/1.4286 var(--font-tekst);
   text-align: center;
   text-decoration: none;
   cursor: pointer;

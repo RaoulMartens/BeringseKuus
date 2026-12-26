@@ -15,7 +15,7 @@
   background: var(--neutraal-kaart);
   border-radius: var(--radius-full);
   padding: 8px 16px;
-  font-size: 0.875rem;
+  font-size: var(--maat-tekst);
   color: var(--neutraal-tekst-zacht);
   text-decoration: none;
 }
@@ -25,6 +25,8 @@
 }
 
 .aantal {
+  flex: none;
+  overflow-wrap: normal;
   font: 700 1rem/1.5 var(--font-tekst);
   letter-spacing: 0;
   color: var(--neutraal-tekst);
