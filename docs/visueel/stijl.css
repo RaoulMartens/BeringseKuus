@@ -9,6 +9,12 @@
 /* ---- 1. Tokens ---------------------------------------------------------- */
 :root {
     /* typografie */
+    /* Tekstmaten. Op een telefoon een stap groter (zie het blok hieronder): veel leden zijn ouder (visuele check, punt 16).
+       In rem, zodat ze meegroeien met de lettergrootte die iemand zelf instelt. */
+    --maat-klein: 0.75rem;         /* dag en maand in een datumblok */
+    --maat-bij: 0.8125rem;         /* bijtekst onder een veld of rij */
+    --maat-tekst: 0.875rem;        /* gewone tekst, velden, knoppen */
+    --maat-tekst-plus: 0.9375rem;  /* tabellen, de plaats op het kaartje */
     /* Libron voor alle titels (besluit van de ontwerper, 08-10-2026). Er zijn geen fontbestanden en de
        licentie is niet gecontroleerd: het werkt alleen waar Libron is geïnstalleerd en valt
        anders terug op Nunito. Voor de echte site: licentie en webfontbestanden regelen. */
@@ -114,6 +120,10 @@
 
 @media (max-width: 700px) {
     :root {
+        --maat-klein: 0.8125rem;
+        --maat-bij: 0.875rem;
+        --maat-tekst: 1rem;
+        --maat-tekst-plus: 1rem;
         --padding-card: 16px;
         --padding-page: 16px;
         --control-compact: 40px;
@@ -128,7 +138,7 @@
 html { overflow-y: scroll; scrollbar-gutter: stable; }
 body {
     font-family: var(--font-tekst);
-    font-size: 0.875rem;
+    font-size: var(--maat-tekst);
     line-height: 1.4286;
     font-weight: 400;
     color: var(--neutraal-tekst);
@@ -161,9 +171,9 @@ a.wf-link:focus-visible > * { outline: 2px solid var(--thema-primair); outline-o
     letter-spacing: 0;
     color: var(--neutraal-tekst);
 }
-.wf-subtitle { font-size: 0.875rem; line-height: 1.4286; color: var(--neutraal-tekst-zacht); }
+.wf-subtitle { font-size: var(--maat-tekst); line-height: 1.4286; color: var(--neutraal-tekst-zacht); }
 .wf-label {
-    font: 600 0.875rem/1.4286 var(--font-tekst);
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
     letter-spacing: 0;
     text-transform: none;
     color: var(--neutraal-tekst-zacht);
@@ -191,8 +201,9 @@ strong, b { font-weight: 700; }
 .wf-brand-naam { color: var(--thema-merk, var(--thema-primair)); font-size: 1.125rem; line-height: 1; letter-spacing: -0.01em; }   /* naam van de vereniging in de themakleur (Beringse-rood, 5,4:1 op wit) */
 .wf-logo { display: block; height: 44px; width: auto; }
 .wf-topnav-item {
+    white-space: nowrap;
     padding: 10px 12px 10px 28px;   /* stip (8px) staat 12px van de rand, de tekst 12px van de rechterrand: de pil is links en rechts even ruim */   /* links ruimte voor de stip, ook als hij er niet staat: de tekst verspringt niet */
-    font: 600 0.875rem/1.4286 var(--font-tekst);
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
     color: var(--thema-op-balk-zacht, var(--neutraal-tekst-zacht));
     border-radius: var(--radius-control);
 }
@@ -208,17 +219,29 @@ a.wf-link:hover > .wf-topnav-item { color: var(--thema-op-balk, var(--neutraal-t
 }
 a.wf-link:hover > .wf-topnav-item::after, .wf-topnav-item.active::after { background: var(--nav-stip, var(--thema-primair)); }
 .nav-vandaag { --nav-stip: var(--thema-stip-1); }
+.nav-mijn { --nav-stip: var(--thema-stip-3); }
 .nav-programma { --nav-stip: var(--thema-stip-2); }
-.nav-beheer { --nav-stip: var(--thema-stip-3); }
+/* Beheer: een kleine pil naast je naam, geen onderdeel van de balk (24-11-2026); actief = gevuld, zoals een gekozen filterlabel */
+.wf-beheerlink {
+    display: inline-block; white-space: nowrap; margin-right: 12px;
+    padding: 4px 12px; border: 1px solid var(--neutraal-lijn-sterk); border-radius: var(--radius-full);
+    font: 600 var(--maat-bij)/1.4 var(--font-tekst); color: var(--thema-op-balk, var(--neutraal-tekst));
+}
+a.wf-link:hover > .wf-beheerlink:not(.active) { background: var(--neutraal-hover); }
+.wf-beheerlink.active { background: var(--thema-op-balk, var(--neutraal-tekst)); border-color: transparent; color: var(--neutraal-kaart); }
+/* de gekozen pil blijft donker bij hover (iets lichter), met witte tekst: anders won de hover van de gevulde stijl */
+a.wf-link:hover > .wf-beheerlink.active { background: color-mix(in srgb, var(--thema-op-balk, var(--neutraal-tekst)) 80%, white); }
 .wf-topnav .wf-spacer-flex { flex: 1 1 0; margin: 0; }
-.wf-topnav .wf-subtitle { white-space: nowrap; font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--thema-op-balk, var(--neutraal-tekst)); }
+/* naam en bolletje rechtsboven zijn één link naar Mijn account (op mobiel is het bolletje de enige weg erheen, en daarmee naar Beheer) */
+.wf-account { display: flex; align-items: center; gap: 8px; border-radius: var(--radius-full); }
+.wf-topnav .wf-subtitle { white-space: nowrap; font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--thema-op-balk, var(--neutraal-tekst)); }
 .wf-topnav .wf-icon-placeholder {
     width: 32px; height: 32px;
     border: none;
     border-radius: var(--radius-full);
     background: var(--thema-primair);
     display: flex; align-items: center; justify-content: center;
-    font: 700 0.9375rem/1 var(--font-tekst); color: var(--thema-op-primair);
+    font: 700 var(--maat-tekst-plus)/1 var(--font-tekst); color: var(--thema-op-primair);
 }
 
 .wf-nav {
@@ -227,10 +250,10 @@ a.wf-link:hover > .wf-topnav-item::after, .wf-topnav-item.active::after { backgr
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.875rem;
+    font-size: var(--maat-tekst);
     color: var(--neutraal-tekst-zacht);
 }
-.wf-back, .wf-nav .wf-subtitle { font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst); text-decoration: underline; text-underline-offset: 3px; }
+.wf-back, .wf-nav .wf-subtitle { font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst); text-decoration: underline; text-underline-offset: 3px; }
 
 .wf-header {
     /* effen tot 45%, dan naar de eindkleur; 108% zodat de rand nooit het volle groen wordt
@@ -252,9 +275,9 @@ a.wf-link:hover > .wf-topnav-item::after, .wf-topnav-item.active::after { backgr
     gap: 4px 16px;
 }
 .wf-kop-tekst { display: flex; flex-direction: column; gap: 0; }
-.wf-kop-datum { font: 600 0.875rem/1.4286 var(--font-tekst); letter-spacing: 0; color: var(--thema-op-kop); }
+.wf-kop-datum { font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); letter-spacing: 0; color: var(--thema-op-kop); }
 .wf-header .wf-subtitle {
-    font: 600 0.875rem/1.4286 var(--font-tekst);
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
     letter-spacing: 0;
     color: var(--thema-op-kop);
     text-decoration: underline;
@@ -301,7 +324,7 @@ a.wf-link:hover > .wf-topnav-item::after, .wf-topnav-item.active::after { backgr
     gap: var(--gap-inline);
     border-radius: var(--radius-control);
     border: 1px solid transparent;
-    font: 700 0.875rem/1.4286 var(--font-tekst);
+    font: 700 var(--maat-tekst)/1.4286 var(--font-tekst);
     letter-spacing: 0;
     text-align: center;
     cursor: pointer;
@@ -344,7 +367,7 @@ a.wf-link:hover > .wf-button.wf-disabled { background: #E3DDD6; border-color: #E
     padding: 0 var(--padding-control-x);
     border: 1px solid #26211F;
     border-radius: var(--radius-control);
-    font: 700 0.875rem/1.4286 var(--font-tekst);
+    font: 700 var(--maat-tekst)/1.4286 var(--font-tekst);
     color: #26211F;
     background: transparent;
     text-align: center;
@@ -378,12 +401,12 @@ a.wf-link:active > .wf-annuleer.wf-gevaar { color: var(--status-fout); }
     border-radius: var(--radius-control);
     min-height: var(--control-default);
     padding: 10px var(--padding-control-x);
-    font: 400 0.875rem/1.4286 var(--font-tekst);
+    font: 400 var(--maat-tekst)/1.4286 var(--font-tekst);
     color: var(--neutraal-tekst);
 }
 /* foutstaat: rode rand van 1 px zoals elk veld (code.txt zegt 2 px; te zwaar naast de roze vulling en de foutmelding eronder, die de fout al duidelijk maken) */
 .wf-input.wf-error { border-color: var(--status-fout); background: var(--status-fout-tint); }
-.wf-veldfout { font-size: 0.875rem; line-height: 1.4286; color: var(--status-fout-tekst); margin-top: 4px; font-weight: 600; }
+.wf-veldfout { font-size: var(--maat-tekst); line-height: 1.4286; color: var(--status-fout-tekst); margin-top: 4px; font-weight: 600; }
 .wf-input.wf-gewijzigd { position: relative; }
 .wf-input.wf-gewijzigd::after {
     /* niet opgeslagen: een kleine stip in let-op-kleur met een zachte ring (zwart zag er goedkoop uit) */
@@ -423,7 +446,7 @@ a.wf-link:active > .wf-annuleer.wf-gevaar { color: var(--status-fout); }
     gap: 16px;
     padding: 12px 0;
     border-top: 1px solid var(--neutraal-lijn);
-    font-size: 0.875rem;
+    font-size: var(--maat-tekst);
     color: var(--neutraal-tekst);
 }
 .wf-spacer + .wf-role-row, .wf-rolgroep-kop + .wf-role-row { border-top: 0; }
@@ -434,7 +457,7 @@ a.wf-link:active > .wf-annuleer.wf-gevaar { color: var(--status-fout); }
 .wf-role-row.wf-weggehaald .wf-naam { text-decoration: line-through; color: var(--neutraal-tekst-zacht); }
 .wf-role-row:has(.wf-kiesveld) { border-top: 0; padding: 4px 0; }
 /* rolbezetting voor leden: de rol één keer, de namen eronder (desktop: rol links, namen rechts; mobiel: rol boven de namen) */
-.wf-rolblok { display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid var(--neutraal-lijn); font-size: 0.875rem; color: var(--neutraal-tekst); }
+.wf-rolblok { display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid var(--neutraal-lijn); font-size: var(--maat-tekst); color: var(--neutraal-tekst); }
 .wf-spacer + .wf-rolblok { border-top: 0; }
 .wf-rolblok > .wf-role-type { width: 200px; flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--gap-inline); font-weight: 600; color: var(--neutraal-tekst-zacht); }
 .wf-rolnamen { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -442,32 +465,32 @@ a.wf-link:active > .wf-annuleer.wf-gevaar { color: var(--status-fout); }
 .wf-rolnaam { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 20px; }
 .wf-rolnaam > .wf-link { flex: none; }
 .wf-rolnaam .wf-role-name { flex: 1 1 9rem; min-width: 0; }
-.wf-slot-actie { margin-top: 8px; font-size: 0.875rem; color: var(--neutraal-tekst-zacht); }
-.wf-plek-weg { font-size: 0.875rem; color: var(--neutraal-tekst-zacht); white-space: nowrap; }
+.wf-slot-actie { margin-top: 8px; font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); }
+.wf-plek-weg { font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); white-space: nowrap; }
 .wf-plek-kruis { color: var(--neutraal-tekst-zacht); font-size: 1.125rem; line-height: 1; padding: 0 4px 0 10px; }
 .wf-plek-erbij {
     border: 1px solid var(--neutraal-lijn-sterk);
     border-radius: var(--radius-control);
     padding: 10px 16px;
     text-align: center;
-    font: 600 0.875rem/1.4286 var(--font-tekst);
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
     color: var(--neutraal-tekst);
     margin-top: 4px;
 }
-.wf-acties { margin-left: auto; display: flex; gap: 16px; font-size: 0.875rem; color: var(--neutraal-tekst-zacht); white-space: nowrap; }
+.wf-acties { margin-left: auto; display: flex; gap: 16px; font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); white-space: nowrap; }
 .wf-acties .wf-hoofdactie { color: var(--neutraal-tekst); font-weight: 700; }
 .wf-uitkomsten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 /* de twee uitkomsten bij "eraf halen": geen grijs vlak en geen zware rand meer, een dunne lijn en een rustige titel; het voorbeeld is een zacht vlak zonder rand */
 .wf-uitkomst { display: block; border: 1px solid var(--neutraal-lijn); border-radius: var(--radius-control); padding: 12px; background: transparent; }
 a.wf-link:hover > .wf-uitkomst { background: var(--neutraal-hover); }
-.wf-uitkomst-titel { font: 700 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst); margin-bottom: 8px; }
-.wf-mini { font-size: 0.75rem; line-height: 1.3333; color: var(--neutraal-tekst); border: 0; border-radius: var(--radius-small); background: var(--neutraal-vlak); padding: 4px 8px; margin-bottom: 4px; }
+.wf-uitkomst-titel { font: 700 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst); margin-bottom: 8px; }
+.wf-mini { font-size: var(--maat-klein); line-height: 1.3333; color: var(--neutraal-tekst); border: 0; border-radius: var(--radius-small); background: var(--neutraal-vlak); padding: 4px 8px; margin-bottom: 4px; }
 .wf-mini.wf-leeg { color: var(--neutraal-tekst-zacht); }
 .wf-mini.wf-weg { color: var(--neutraal-tekst-zacht); background: transparent; text-decoration: line-through; }
 .wf-plekjes { display: flex; gap: 6px; width: 190px; flex-shrink: 0; }
 .wf-plekjes span { width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--neutraal-tekst); flex-shrink: 0; }
 .wf-plekjes span.wf-open { background: transparent; border: 2px solid var(--neutraal-lijn-sterk); }
-.wf-teller { display: inline-flex; align-items: center; border: 1px solid var(--neutraal-lijn-sterk); border-radius: var(--radius-small); font-size: 0.875rem; color: var(--neutraal-tekst); }
+.wf-teller { display: inline-flex; align-items: center; border: 1px solid var(--neutraal-lijn-sterk); border-radius: var(--radius-small); font-size: var(--maat-tekst); color: var(--neutraal-tekst); }
 .wf-teller > span { padding: 2px 10px; }
 .wf-teller .wf-aantal { border-left: 1px solid var(--neutraal-lijn); border-right: 1px solid var(--neutraal-lijn); }
 .wf-teller .wf-uit { color: var(--neutraal-tekst-zacht); }
@@ -483,7 +506,7 @@ a.wf-link:hover > .wf-uitkomst { background: var(--neutraal-hover); }
     padding: 12px var(--padding-card);
     margin: 0 calc(var(--padding-card) * -1);
     border-top: 1px solid var(--neutraal-lijn);
-    font-size: 0.875rem;
+    font-size: var(--maat-tekst);
     color: var(--neutraal-tekst);
 }
 /* geen lijn boven de eerste rij: onder een kop, of als eerste in een kaart */
@@ -516,16 +539,46 @@ a.wf-link:hover > .wf-list-item.wf-flagged { background: var(--thema-primair-tin
 .wf-tijd-los { margin-left: 8px; color: var(--neutraal-tekst-zacht); font-variant-numeric: tabular-nums; }
 .wf-datum.wf-kort { width: 110px; }
 
-.wf-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: var(--neutraal-tekst); }
+.wf-table { width: 100%; border-collapse: collapse; font-size: var(--maat-tekst); color: var(--neutraal-tekst); }
 .wf-table th, .wf-table td { border: none; border-top: 1px solid var(--neutraal-lijn); padding: 12px 8px 12px 0; text-align: left; vertical-align: top; }
 .wf-table tr:first-child th, .wf-table tr:first-child td { border-top: 0; }
-.wf-table th { width: 38%; font-weight: 600; color: var(--neutraal-tekst-zacht); background: transparent; font-size: 0.875rem; }
+.wf-table th { width: 38%; font-weight: 600; color: var(--neutraal-tekst-zacht); background: transparent; font-size: var(--maat-tekst); }
+
+/* Diensten en afmeldingen (admin-verdeling, UC-012): een rustige tabel, kolomkop = sorteren, rij = het lid openen.
+   De tabel loopt tot de rand van de kaart, zodat de hover en de lijnen doorlopen; de tekst lijnt met de binnenrand van de kaart toch uit met de velden erboven; de getallen staan gecentreerd onder hun kop. */
+.wf-ledentabel { width: calc(100% + 2 * var(--padding-card)); margin: var(--padding-card) calc(-1 * var(--padding-card)) 0; border-collapse: collapse; font: 400 var(--maat-tekst-plus)/1.4 var(--font-tekst); color: var(--neutraal-tekst); }
+.wf-ledentabel th { text-align: left; font: 600 var(--maat-bij)/1.4 var(--font-tekst); color: var(--neutraal-tekst-zacht); padding: 0 12px 12px; border-bottom: 1px solid var(--neutraal-lijn-sterk); white-space: nowrap; }
+.wf-ledentabel th u { text-decoration: none; cursor: pointer; }
+.wf-ledentabel th u:hover { color: var(--neutraal-tekst); }
+.wf-ledentabel td { padding: 16px 12px; border-bottom: 1px solid var(--neutraal-lijn); white-space: nowrap; vertical-align: middle; }
+.wf-ledentabel th:first-child, .wf-ledentabel td:first-child { padding-left: var(--padding-card); }
+.wf-ledentabel th:last-child, .wf-ledentabel td:last-child { padding-right: var(--padding-card); }
+.wf-ledentabel tr:last-child td { border-bottom: 0; }
+.wf-ledentabel td strong { font-weight: 700; }
+.wf-ledentabel tr:hover td { background: var(--neutraal-hover); cursor: pointer; }
+.wf-ledentabel .wf-getal { text-align: center; width: 72px; font-variant-numeric: tabular-nums; }
+.wf-ledentabel td.wf-breed { color: var(--neutraal-tekst-zacht); }
+.wf-ledentabel-onder { display: block; margin-top: 2px; font-size: var(--maat-bij); line-height: 1.3; color: var(--neutraal-tekst-zacht); }
+/* Kaart externe bijeenkomsten (bestuur, beheeroverzicht): naam links, de stand rechts op één regel, allemaal in dezelfde rustige tekst. */
+.wf-extern-rij { align-items: center; }
+.wf-extern-tel { flex: none; font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wf-ledentabel td { padding-top: 14px; padding-bottom: 14px; }
+.wf-telpil { display: inline-block; min-width: 32px; padding: 2px 10px; box-sizing: border-box; border-radius: var(--radius-full); text-align: center; font: 700 var(--maat-tekst)/1.4 var(--font-tekst); }
+.wf-tel-nul { color: var(--neutraal-tekst-zacht); font-weight: 400; }
+.wf-tel-laag, .wf-tel-hoog { background: var(--status-succes-tint); color: var(--status-succes-tekst); }
+.wf-tel-af { background: var(--status-let-op-tint); color: var(--status-let-op-tekst); }
+.wf-ledentabel-meer { padding-top: var(--gap-group); color: var(--neutraal-tekst-zacht); font-size: var(--maat-tekst); }
+@media (max-width: 700px) {
+    .wf-ledentabel .wf-breed { display: none; }
+    .wf-ledentabel th, .wf-ledentabel td { padding-left: 8px; padding-right: 8px; }
+    .wf-ledentabel .wf-getal { width: 64px; }
+}
 
 /* ---- 10. Labels en meldingen -------------------------------------------- */
 .wf-badge {
     display: inline-block;
     padding: 2px 10px;
-    font: 600 0.75rem/1.3333 var(--font-tekst);
+    font: 600 var(--maat-klein)/1.3333 var(--font-tekst);
     border-radius: var(--radius-full);
     /* geen rand die in de hoogte meetelt: een rand van 1 px wordt bij sommige schermvergrotingen 0,8 px en maakt
        rijen 45,6 px hoog; de lijnen tussen de rijen vallen dan op een halve pixel. Randen staan in een box-shadow. */
@@ -544,7 +597,7 @@ a.wf-link:hover > .wf-list-item.wf-flagged { background: var(--thema-primair-tin
     position: relative;
     border-radius: var(--radius-control);
     padding: 14px 16px 14px 48px;
-    font-size: 0.875rem;
+    font-size: var(--maat-tekst);
     line-height: 1.4286;
     background: var(--status-info-tint);
     color: var(--status-info-tekst);
@@ -566,11 +619,11 @@ a.wf-link:hover > .wf-list-item.wf-flagged { background: var(--thema-primair-tin
 .wf-alert.afgemeld { background: var(--thema-primair-tint); color: var(--thema-primair-tekst); box-shadow: inset 0 0 0 1px var(--thema-primair);
     color: color-mix(in oklch, var(--thema-primair-tekst), black 20%); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--thema-primair-tint), var(--thema-primair) 45%); }
 /* "Nog nodig om te publiceren": gewone tekst met een onderstreepte link; geen rode kruisjes (het grijze Publiceren zegt al dat het niet kan) */
-.wf-ontbreekt { font-size: 0.875rem; color: var(--neutraal-tekst); margin: 4px 0; font-weight: 600; }
+.wf-ontbreekt { font-size: var(--maat-tekst); color: var(--neutraal-tekst); margin: 4px 0; font-weight: 600; }
 .wf-ontbreekt .ic { display: none; }
 .wf-naar-veld { text-decoration: none; }
 a.wf-link:hover .wf-naar-veld { text-decoration: underline; text-underline-offset: 3px; }   /* onderstreping alleen bij hover, en alleen als het echt een link is */
-.wf-bericht { font-size: 0.875rem; color: var(--neutraal-tekst-zacht); padding: 12px 0; border-top: 1px solid var(--neutraal-lijn); }
+.wf-bericht { font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); padding: 12px 0; border-top: 1px solid var(--neutraal-lijn); }
 .wf-bericht:last-of-type { border-bottom: 1px solid var(--neutraal-lijn); margin-bottom: 12px; }
 .wf-bericht strong { color: var(--neutraal-tekst); }
 .wf-status-kop { font: 700 1.25rem/1.4 var(--font-titel); letter-spacing: 0; color: var(--neutraal-tekst); }
@@ -579,7 +632,7 @@ a.wf-link:hover .wf-naar-veld { text-decoration: underline; text-underline-offse
 .wf-paneel-scheiding { border: none; border-top: 1px solid var(--neutraal-lijn); margin: 20px 0; }
 .wf-icon-placeholder { width: 24px; height: 24px; background: var(--neutraal-lijn); border: none; border-radius: var(--radius-small); flex-shrink: 0; }
 .wf-icon-placeholder.large { width: 48px; height: 48px; }
-.wf-foto { aspect-ratio: 16 / 9; background: var(--neutraal-lijn); border-radius: var(--radius-card); display: flex; align-items: center; justify-content: center; font-size: 0.875rem; color: var(--neutraal-tekst-zacht); margin-bottom: 16px; }
+.wf-foto { aspect-ratio: 16 / 9; background: var(--neutraal-lijn); border-radius: var(--radius-card); display: flex; align-items: center; justify-content: center; font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); margin-bottom: 16px; }
 .wf-foto:has(img) { overflow: hidden; }
 .wf-foto.wf-foto-portret { aspect-ratio: 5 / 6; }
 .wf-foto > img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -588,7 +641,7 @@ a.wf-link:hover .wf-naar-veld { text-decoration: underline; text-underline-offse
 
 /* ---- 11. Tellers die ook filter zijn ------------------------------------ */
 .wf-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.wf-tegel { background: var(--neutraal-kaart); border-radius: var(--radius-card); padding: 16px; font-size: 0.875rem; color: var(--neutraal-tekst-zacht); }
+.wf-tegel { background: var(--neutraal-kaart); border-radius: var(--radius-card); padding: 16px; font-size: var(--maat-tekst); color: var(--neutraal-tekst-zacht); }
 .wf-tegel b { display: block; font: 700 2rem/1.25 var(--font-tekst); letter-spacing: -0.01em; color: var(--neutraal-tekst); }
 /* geselecteerd filter: een zachte grijze ring (zwart was te zwaar); de tekst blijft donker */
 .wf-tegel.wf-actief { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--thema-primair) 65%, white); color: var(--neutraal-tekst); }
@@ -606,9 +659,10 @@ a.wf-link:hover .wf-naar-veld { text-decoration: underline; text-underline-offse
     gap: 4px;
 }
 .wf-kaartje-boven .wf-label { font-weight: 400; color: var(--neutraal-tekst); }
+.wf-card > .wf-kaartje-boven { padding: 0; }   /* op Mijn diensten staat het kopje in een gewone kaart, niet in het kaartje met de tijdlijn */
 .wf-kaartje-boven .wf-title { color: var(--thema-primair-tekst); }
 .wf-kaartje-stops { display: flex; margin-top: 16px; }
-.wf-kaartje-stop { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 24px; font-size: 0.875rem; line-height: 1.4286; color: var(--neutraal-tekst-zacht); }
+.wf-kaartje-stop { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 24px; font-size: var(--maat-tekst); line-height: 1.4286; color: var(--neutraal-tekst-zacht); }
 .wf-kaartje-stop.eerst { flex: 1.5; }
 .wf-kaartje-stop strong { font: 700 1.25rem/1.4 var(--font-tekst); color: var(--neutraal-tekst); }
 .wf-kaartje-stop.eerst strong { font: 700 2rem/1.25 var(--font-tekst); letter-spacing: -0.01em; }
@@ -626,7 +680,7 @@ a.wf-link:hover .wf-naar-veld { text-decoration: underline; text-underline-offse
     /* perforatie: stippellijn tussen kaartje en afscheurstuk */
     border-top: 1px dashed var(--neutraal-lijn);
     border-radius: 0 0 var(--radius-card) var(--radius-card);
-    font-size: 0.875rem;
+    font-size: var(--maat-tekst);
     color: var(--neutraal-tekst);
 }
 /* uitgesneden halve cirkels aan de zijkant, in de kleur van de pagina erachter */
@@ -714,7 +768,7 @@ a.wf-link:hover > .wf-list-item .ic-chevron-rechts { color: var(--neutraal-tekst
 
 /* titel in een kaart met de datum als zachter regeltje erboven (zoals het activiteitkaartje); aantal achter een titel */
 .wf-kop-blok { display: flex; flex-direction: column; gap: 2px; }
-.wf-kaart-datum { font: 400 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst); }
+.wf-kaart-datum { font: 400 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst); }
 .wf-kop-datum::first-letter, .wf-kaart-datum::first-letter { text-transform: uppercase; }   /* zoals de datum op het kaartje */
 .wf-titel-aantal { margin-left: 8px; color: var(--neutraal-tekst-zacht); font-weight: 400; font-variant-numeric: tabular-nums; }
 
@@ -722,9 +776,9 @@ a.wf-link:hover > .wf-list-item .ic-chevron-rechts { color: var(--neutraal-tekst
    Genummerde rondjes met een korte lijn ertussen. Zonder kleur. Actief: donkere rand en donker cijfer, de naam vet. Nog te doen: lichte rand, zachte tekst. Klaar: lichte rand met een vinkje.
    Mobiel: alleen de huidige stap houdt zijn tekst, de andere is alleen een rondje (anders past het niet op 375 px). */
 .wf-stappen { list-style: none; display: flex; align-items: center; gap: 12px; }
-.wf-stap { display: inline-flex; align-items: center; gap: 10px; font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); }
+.wf-stap { display: inline-flex; align-items: center; gap: 10px; font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); }
 .wf-stap-nr { width: 28px; height: 28px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-    border-radius: var(--radius-full); border: 1px solid var(--neutraal-lijn-sterk); background: var(--neutraal-kaart); font: 700 0.875rem/1.4286 var(--font-tekst); }
+    border-radius: var(--radius-full); border: 1px solid var(--neutraal-lijn-sterk); background: var(--neutraal-kaart); font: 700 var(--maat-tekst)/1.4286 var(--font-tekst); }
 .wf-stap-nr .ic { width: 16px; height: 16px; margin: 0; vertical-align: middle; }
 .wf-stap-actief { color: var(--neutraal-tekst); font-weight: 700; }
 .wf-stap-actief .wf-stap-nr { border-color: var(--neutraal-tekst); color: var(--neutraal-tekst); }
@@ -768,9 +822,9 @@ a.wf-link:hover > .wf-list-item .ic-chevron-rechts { color: var(--neutraal-tekst
 /* afgemeld: dezelfde opbouw, in de themakleur van de afmelding (zoals het label "afgemeld" in de lijsten) */
 .wf-status-af { display: flex; align-items: center; gap: 10px; color: var(--thema-primair-tekst); color: color-mix(in oklch, var(--thema-primair-tekst), black 20%); }
 .wf-status-af .ic { width: 24px; height: 24px; vertical-align: 0; color: var(--thema-primair); }   /* de hele zin, niet alleen het woord */
-.wf-uitleg { margin-top: 4px; font-size: 0.8125rem; line-height: 1.5385; color: var(--neutraal-tekst-zacht); }
+.wf-uitleg { margin-top: 4px; font-size: var(--maat-bij); line-height: 1.5385; color: var(--neutraal-tekst-zacht); }
 .wf-tweede-keus { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--neutraal-lijn); }
-.wf-tweede-keus .wf-subtitle { font-size: 0.8125rem; line-height: 1.5385; }
+.wf-tweede-keus .wf-subtitle { font-size: var(--maat-bij); line-height: 1.5385; }
 
 /* ---- 13h. Lijsten, variant A ----------------------------------------------
    De datum is een blokje (dag groot, weekdag klein); de maand staat al in de kop van de kaart. Naam en tijd/plek staan onder
@@ -779,16 +833,16 @@ a.wf-link:hover > .wf-list-item .ic-chevron-rechts { color: var(--neutraal-tekst
 .wf-blok { flex: none; width: 66px; height: 60px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center;
            background: var(--neutraal-vlak); border-radius: var(--radius-control); }
 .wf-blok b { font: 700 1.25rem/1.1 var(--font-titel); color: var(--neutraal-tekst); }
-.wf-blok span { font: 600 0.75rem/1 var(--font-tekst); text-transform: uppercase; letter-spacing: .02em; color: var(--neutraal-tekst-zacht); }
+.wf-blok span { font: 600 var(--maat-klein)/1 var(--font-tekst); text-transform: uppercase; letter-spacing: .02em; color: var(--neutraal-tekst-zacht); }
 .wf-blok.nu { background: var(--thema-primair); }
 .wf-blok.nu b, .wf-blok.nu span { color: var(--thema-op-primair); }
 .wf-rij-tekst { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .wf-rij-tekst > strong { font: 700 1rem/1.5 var(--font-tekst); }
 .wf-rij-kop { display: flex; align-items: baseline; gap: 8px; }
 .wf-rij-kop > strong { font: 700 1rem/1.5 var(--font-tekst); }
-.wf-rij-kop > .wf-tijd-los { margin-left: 0; font-size: 0.875rem; }
-.wf-rij-sub { font-size: 0.875rem; line-height: 1.4286; color: var(--neutraal-tekst-zacht); font-variant-numeric: tabular-nums; }
-.wf-taak { display: inline-block; font: 600 0.8125rem/1.3846 var(--font-tekst); padding: 2px 10px; border-radius: 12px;
+.wf-rij-kop > .wf-tijd-los { margin-left: 0; font-size: var(--maat-tekst); }
+.wf-rij-sub { font-size: var(--maat-tekst); line-height: 1.4286; color: var(--neutraal-tekst-zacht); font-variant-numeric: tabular-nums; }
+.wf-taak { display: inline-block; font: 600 var(--maat-bij)/1.3846 var(--font-tekst); padding: 2px 10px; border-radius: 12px;
            background: var(--status-let-op-tint); color: var(--status-let-op-tekst); }
 /* op hover wordt de rij donkerder dan het blok: het blok wordt dan wit, anders valt de datum weg */
 a.wf-link:hover > .wf-lijst-a .wf-blok:not(.nu) { background: var(--neutraal-kaart); }
@@ -806,7 +860,7 @@ a.wf-link:hover > .wf-lijst-a .ic-chevron-rechts { color: var(--neutraal-tekst);
    onregelmatig hoog). Kleur komt uit de statuskleuren; neutraal is het rustige grijs. */
 .wf-badge, .wf-taak {
     display: inline-flex; align-items: center; gap: 8px;
-    font: 600 0.875rem/1.4286 var(--font-tekst);
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
     padding: 5px 14px 5px 11px;
     border-radius: var(--radius-full);
     background: var(--neutraal-vlak);
@@ -822,7 +876,7 @@ a.wf-link:hover > .wf-lijst-a .ic-chevron-rechts { color: var(--neutraal-tekst);
 .wf-badge.gepubliceerd { background: var(--status-succes-tint); color: var(--status-succes-tekst); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--status-succes) 35%, transparent); }
 .wf-badge.geannuleerd { background: var(--status-fout-tint); color: var(--status-fout-tekst); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--status-fout) 35%, transparent); }
 /* de taak in beheer is gewone tekst: elke rij onder "Vraagt aandacht" heeft er al een, dus een label per rij is te druk */
-.wf-taak { background: none; box-shadow: none; padding: 0; border-radius: 0; font: 400 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); white-space: normal; display: block; }
+.wf-taak { background: none; box-shadow: none; padding: 0; border-radius: 0; font: 400 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); white-space: normal; display: block; }
 /* jouw afmelding: themakleur, zelfde opbouw */
 .wf-list-item.wf-flagged .wf-badge, .wf-flagged .wf-badge {
     background: transparent;   /* geen vulling: de rij zelf is al in themakleur, het label is alleen rand, icoon en tekst */
@@ -834,7 +888,7 @@ a.wf-link:hover > .wf-lijst-a .ic-chevron-rechts { color: var(--neutraal-tekst);
    Alle verplichte velden onder elkaar: klaar = groen vinkje in zachte tekst, nog te doen = open cirkel en donkere, vette tekst
    (met onderstreping: een link naar het veld). Zo zie je in één blik hoe ver je bent. */
 .wf-checklist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-.wf-checklist li { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; line-height: 1.4286; }
+.wf-checklist li { display: flex; align-items: center; gap: 10px; font-size: var(--maat-tekst); line-height: 1.4286; }
 .wf-checklist .ic { width: 18px; height: 18px; vertical-align: 0; }
 .wf-checklist .klaar { color: var(--neutraal-tekst-zacht); }
 .wf-checklist .klaar .ic { color: var(--status-succes); }
@@ -852,7 +906,7 @@ a.wf-link:hover > .wf-icoonrij .wf-icoontegel { background: var(--neutraal-kaart
    "Belangrijk om te weten": blauw is voor informatie die je moet weten). */
 .wf-schuif { flex: none; align-self: flex-end; height: var(--control-default); display: flex; align-items: center; color: var(--neutraal-tekst-zacht); }
 .wf-schuif .ic { width: 20px; height: 20px; margin: 0; vertical-align: 0; }
-.wf-notitie { margin-top: 24px; padding: 16px; background: var(--status-info-tint); border-radius: var(--radius-control); display: flex; align-items: flex-start; gap: 12px; color: var(--status-info-tekst); font-size: 0.875rem; line-height: 1.4286; }
+.wf-notitie { margin-top: 24px; padding: 16px; background: var(--status-info-tint); border-radius: var(--radius-control); display: flex; align-items: flex-start; gap: 12px; color: var(--status-info-tekst); font-size: var(--maat-tekst); line-height: 1.4286; }
 .wf-notitie > .ic { width: 20px; height: 20px; margin: 0; color: var(--status-info); vertical-align: 0; }
 .wf-notitie > span:not(.ic) { min-width: 0; }
 .wf-na-kop { margin-top: 4px; }
@@ -860,7 +914,7 @@ a.wf-link:hover > .wf-icoonrij .wf-icoontegel { background: var(--neutraal-kaart
 .wf-notitie ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }   /* het info-icoon is al het teken: geen bolletjes erbij */
 
 .wf-voorvertoning { margin-top: 24px; }
-.wf-vv { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.875rem; line-height: 1.4286; }
+.wf-vv { list-style: none; margin: 8px 0 0; padding: 0; font-size: var(--maat-tekst); line-height: 1.4286; }
 .wf-vv li { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--neutraal-lijn); }
 .wf-vv li:first-child { border-top: 0; }
 .wf-vv-datum, .wf-vv-tijd { color: var(--neutraal-tekst-zacht); font-variant-numeric: tabular-nums; }
@@ -873,7 +927,7 @@ a.wf-link:hover > .wf-icoonrij .wf-icoontegel { background: var(--neutraal-kaart
 .wf-bestand-tekst > strong { font: 700 1rem/1.5 var(--font-tekst); overflow-wrap: anywhere; }
 .wf-bestand > a.wf-link > * { flex: none; }   /* de link zelf heeft display: contents; de knop erin is het flexitem */
 .wf-bestand-info { margin-top: 12px; }
-.wf-tekstactie { flex: none; font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); text-decoration: underline; text-underline-offset: 3px; }
+.wf-tekstactie { flex: none; font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 700px) {
     .wf-bestand { flex-wrap: wrap; }
     .wf-bestand > a.wf-link > *, .wf-bestand > .wf-tekstactie { flex: 1 1 100%; }
@@ -941,10 +995,10 @@ a.wf-link:hover > .wf-icoonrij .wf-icoontegel { background: var(--neutraal-kaart
     position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
     padding: 4px 10px; border-radius: var(--radius-control);
     background: var(--neutraal-tekst); color: #FFFFFF;
-    font: 600 0.8125rem/1.3 var(--font-tekst); letter-spacing: 0; white-space: nowrap;
+    font: 600 var(--maat-bij)/1.3 var(--font-tekst); letter-spacing: 0; white-space: nowrap;
     pointer-events: none; z-index: 2;
 }
-.wf-leden-legenda { display: flex; gap: 16px; margin-top: 16px; font-size: 0.8125rem; color: var(--neutraal-tekst-zacht); }
+.wf-leden-legenda { display: flex; gap: 16px; margin-top: 16px; font-size: var(--maat-bij); color: var(--neutraal-tekst-zacht); }
 .wf-leden-legenda > span { display: inline-flex; align-items: center; gap: 6px; }
 .wf-lid-klein { width: 12px; height: 12px; }
 .wf-lid-af.wf-lid-klein { border-width: 1px; }
@@ -967,14 +1021,14 @@ a.wf-link:hover > .wf-icoonrij .wf-icoontegel { background: var(--neutraal-kaart
 .wf-beurt-lijst li { display: contents; }
 .wf-beurt-keuze {
     padding: 4px 12px; border-radius: var(--radius-full); border: 1px solid var(--neutraal-lijn-sterk); background: var(--neutraal-kaart);
-    font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst); cursor: pointer;
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst); cursor: pointer;
 }
 .wf-beurt-keuze { display: inline-flex; align-items: center; gap: 4px; }
 .wf-beurt-keuze { padding-left: 8px; }
 .wf-beurt-keuze .ic { width: 14px; height: 14px; margin: 0; }
 .wf-beurt-keuze:hover { border-color: var(--neutraal-tekst); }
 .wf-beurt-keuze:focus-visible { outline: 2px solid var(--neutraal-tekst); outline-offset: 2px; }
-.wf-beurt-meer { display: inline-flex; align-items: center; gap: 2px; font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); text-decoration: none; }
+.wf-beurt-meer { display: inline-flex; align-items: center; gap: 2px; font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); text-decoration: none; }
 a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
 .wf-beurt-meer .ic { width: 14px; height: 14px; }
 
@@ -986,7 +1040,11 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
     .wf-logo { height: 40px; }
     .wf-topnav-item { padding: 10px 8px 10px 24px; }
     .wf-topnav-item::after { left: 8px; }
-    .wf-topnav .wf-spacer-flex { flex: 1; }
+    /* op mobiel staat Beheer niet in de balk (te krap, 24-11-2026): een beheerder komt erbij via je bolletje, op Mijn account */
+    .wf-beheerlink { display: none; }
+    /* de vrije ruimte verdeeld over de balk, niet alles rechts: logo, de drie onderdelen en het bolletje staan gelijkmatig (24-11-2026: "vrij krap") */
+    .wf-topnav { justify-content: space-between; }
+    .wf-topnav .wf-spacer-flex { display: none; }
     /* mobiel: een titel kan tot aan de rechterrand lopen, dus het verloop begint later en blijft lichter */
     .wf-header { font-size: 1.5rem; line-height: 1.3333; min-height: calc(var(--kop-ruimte) * 2 + 32px); background: linear-gradient(90deg, var(--thema-kop) 75%, var(--thema-kop-eind) 135%); background: linear-gradient(in oklch 90deg, var(--thema-kop) 75%, var(--thema-kop-eind) 135%); }
     .wf-header-groot { font-size: 2rem; line-height: 1; }
@@ -1004,7 +1062,7 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
     .wf-niet-op-mobiel { display: none; }
     .wf-alleen-mobiel { display: block; }
     .wf-tegels { display: flex; flex-wrap: wrap; gap: 8px; }
-    .wf-tegel { display: flex; align-items: baseline; gap: 6px; border-radius: var(--radius-full); padding: 6px 14px; font-size: 0.875rem; }
+    .wf-tegel { display: flex; align-items: baseline; gap: 6px; border-radius: var(--radius-full); padding: 6px 14px; font-size: var(--maat-tekst); }
     .wf-tegel b { display: inline; font: 700 1rem/1.5 var(--font-tekst); letter-spacing: 0; }
     .wf-knoppenrij { display: flex; gap: 8px; }
     .wf-knoppenrij > a.wf-link { display: block; flex: 1 1 0; min-width: 0; }
@@ -1027,11 +1085,11 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
     .wf-lijst-a > .wf-badge { grid-column: 2; grid-row: 2; justify-self: start; }
     .wf-lijst-a > .ic-chevron-rechts { grid-column: 3; grid-row: 1 / span 2; }
     .wf-blok span { letter-spacing: 0; }
-    .wf-datum { width: 100%; font-size: 0.875rem; }
+    .wf-datum { width: 100%; font-size: var(--maat-tekst); }
     .wf-role-row { flex-wrap: wrap; gap: 2px 12px; }
     .wf-rolblok { flex-direction: column; gap: 6px; }
     .wf-rolblok > .wf-role-type { width: 100%; }
-    .wf-role-row .wf-role-type { width: 100%; font-size: 0.875rem; }
+    .wf-role-row .wf-role-type { width: 100%; font-size: var(--maat-tekst); }
     .wf-kaartje-boven { padding: var(--padding-card); }
     .wf-kaartje-stops { flex-direction: column; }
     .wf-kaartje-stop { padding: 0 0 16px 32px; }
@@ -1060,12 +1118,20 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
     .wf-button, .wf-button-secondary, .wf-button-danger { display: flex; align-self: stretch; }
 }
 
-/* ---- 15b. Heel smalle schermen (320 px) -----------------------------------
-   De bovenbalk met drie onderdelen en het avatar-bolletje paste 7 px te breed en de pagina scrolde zijwaarts; iets minder opvulling per
-   onderdeel (better-layout: clipping of overlap bij 320 px is altijd een fout). */
-@media (max-width: 360px) {
+/* ---- 15b. Smalle telefoons (tot 430 px) ------------------------------------
+   De bovenbalk met drie onderdelen ("Mijn diensten" is het langste) en het avatar-bolletje paste op 320 px niet en liet op 375 px maar
+   6 px over (24-11-2026: "heel krap"). Minder opvulling en een iets kleiner lettertype geven op 375 px ruim 30 px lucht en op 320 px 16 px
+   (better-layout: clipping of overlap bij 320 px is altijd een fout). */
+@media (max-width: 430px) {
+    .wf-topnav { padding: 0 8px; }
+    .wf-topnav .wf-brand { margin-right: 0; flex: 0 0 auto; }
     .wf-topnav-item { padding: 10px 6px 10px 18px; }
     .wf-topnav-item::after { left: 6px; }
+}
+@media (max-width: 360px) {
+    .wf-topnav { padding: 0 4px; }
+    .wf-topnav-item { padding: 10px 4px 10px 15px; font-size: var(--maat-bij); }
+    .wf-topnav-item::after { left: 4px; }
 }
 
 /* ---- 15c. Bulk controleren op mobiel ---------------------------------------
@@ -1202,10 +1268,10 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
 
 /* Android: de route in drie stappen, en de link in een veld met de knop ernaast */
 .wf-agendastappen { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: stap;
-                    color: var(--neutraal-tekst-zacht); font-size: 0.875rem; }
+                    color: var(--neutraal-tekst-zacht); font-size: var(--maat-tekst); }
 .wf-agendastappen li { counter-increment: stap; display: flex; align-items: baseline; gap: 12px; }
 .wf-agendastappen li::before { content: counter(stap); flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center;
-                               justify-content: center; background: var(--neutraal-vlak); color: var(--neutraal-tekst); font: 700 0.8125rem/1 var(--font-tekst);
+                               justify-content: center; background: var(--neutraal-vlak); color: var(--neutraal-tekst); font: 700 var(--maat-bij)/1 var(--font-tekst);
                                align-self: flex-start; }
 .wf-kopieerrij { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .wf-kopieerrij > .wf-input { flex: 1 1 260px; min-width: 0; color: var(--neutraal-tekst-zacht); }
@@ -1230,7 +1296,7 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
 }
 
 /* Knop "Al je diensten" op je eigen rij in de rolbezetting (16-10-2026): kleiner dan een gewone knop, want de rij is een regel tekst */
-.wf-rolnaam .wf-button-secondary { flex: none; width: auto; min-height: 32px; height: 32px; padding: 0 14px; font-size: 0.875rem; white-space: nowrap; }
+.wf-rolnaam .wf-button-secondary { flex: none; width: auto; min-height: 32px; height: 32px; padding: 0 14px; font-size: var(--maat-tekst); white-space: nowrap; }
 
 /* ---- 17. Proef 16-10-2026: de tijdlijn van het kaartje onder elkaar, elke tijd met zijn plaats ------------------------
    Vier kolommen naast elkaar werden krap ("Bonte Avond is afgelopen" brak over twee regels), en met een bus stonden er twee plaatsen
@@ -1251,7 +1317,7 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
 .wf-kaartje-stop:not(:last-child)::after { top: 26px; bottom: -8px; left: 6px; right: auto; border-top: none; border-left: 2px dotted var(--neutraal-lijn-sterk); }
 /* de plaats van een moment: kaartspeld, naam, en het adres eronder */
 /* een gewoon blok met het speldje er absoluut naast (geen flexcontainer: dan bepaalt het icoon de baseline en staat de tekst hoger dan de tijd en het wat) */
-.wf-kaartje-plek { position: relative; display: block; padding-left: 26px; color: var(--neutraal-tekst-zacht); font-size: 0.9375rem; line-height: 1.4; }
+.wf-kaartje-plek { position: relative; display: block; padding-left: 26px; color: var(--neutraal-tekst-zacht); font-size: var(--maat-tekst-plus); line-height: 1.4; }
 .wf-kaartje-plek > .ic { position: absolute; left: 0; top: 2px; width: 18px; height: 18px; margin: 0; vertical-align: 0; color: var(--neutraal-tekst-zacht); }
 .wf-kaartje-plek b { display: block; font-weight: 600; color: var(--neutraal-tekst); }
 .wf-kaartje-adres { display: block; }
@@ -1270,7 +1336,7 @@ a.wf-link.wf-beurt-meer { display: inline-flex; margin-left: auto; }
    veel met die filters"). Op mobiel waren het al pillen; nu op elk scherm, zo is het één bedieningsrij en geen tweede kop. De
    tellers in beheer (`.wf-tegels` zonder `.wf-wisselaar`) blijven tegels: daar zijn de getallen de inhoud. */
 .wf-wisselaar { display: flex; flex-wrap: wrap; gap: 8px; }
-.wf-wisselaar .wf-tegel { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; border-radius: var(--radius-full); font-size: 0.875rem; }
+.wf-wisselaar .wf-tegel { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; border-radius: var(--radius-full); font-size: var(--maat-tekst); }
 .wf-wisselaar .wf-tegel b { display: inline; font: 700 1rem/1.5 var(--font-tekst); letter-spacing: 0; }
 a.wf-link:hover > .wf-tegel:not(.wf-actief) { background: var(--neutraal-hover); }
 .wf-wisselaar .wf-tegel.wf-nul, .wf-wisselaar .wf-tegel.wf-nul b { color: var(--neutraal-tekst-zacht); }
@@ -1328,7 +1394,7 @@ a.wf-link:hover > .wf-tegel:not(.wf-actief) { background: var(--neutraal-hover);
 }
 
 /* datumblok met jaartal ("nov 2027"): in één regel, iets kleiner, zodat het blokje niet hoger wordt */
-.wf-blok span.wf-blok-jaar { font-size: 0.75rem; letter-spacing: 0; white-space: nowrap; }
+.wf-blok span.wf-blok-jaar { font-size: var(--maat-klein); letter-spacing: 0; white-space: nowrap; }
 @media (max-width: 700px) {
     /* rij met naam, nummer en label (ondergrens): de naam met het nummer neemt de hele regel, het label komt eronder; anders overlapt het nummer */
     .wf-role-row > span[style*="flex:1"] { flex: 1 1 100%; }
@@ -1368,7 +1434,7 @@ a.wf-link:hover > .wf-tegel:not(.wf-actief) { background: var(--neutraal-hover);
 .wf-schakelaar .wf-vink.wf-aan { background: var(--status-succes); }
 .wf-schakelaar .wf-vink.wf-aan::after { transform: translateX(18px); }
 .wf-schakelaar .wf-vink .ic, .wf-schakelaar .wf-vink.wf-aan .ic { display: none; }
-.wf-schakelaar-tekst { min-width: 2.2em; font: 600 0.875rem/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); }
+.wf-schakelaar-tekst { min-width: 2.2em; font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); }
 .wf-bak-body { margin-top: 4px; }
 
 /* ---- 16. "Al je diensten" op mobiel: tikdoel 48 px, zichtbaar 40 px -----------------
@@ -1391,3 +1457,206 @@ a.wf-link:hover > .wf-tegel:not(.wf-actief) { background: var(--neutraal-hover);
     .wf-agenda-rij .ic-chevron-rechts { grid-column: 2; grid-row: 1 / span 2; width: 20px; height: 20px; margin: 0; color: var(--neutraal-tekst-zacht); }
     .wf-agenda-rij a.wf-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 }
+
+/* 24-11-2026: het pijltje van de agendarij hoort alleen op mobiel; `.ic` (inline-block) won van `.wf-alleen-mobiel` (none) en op desktop stond er een pijl naast de knop */
+@media (min-width: 701px) {
+    .ic.wf-alleen-mobiel { display: none; }
+}
+
+/* ---- 16. Mijn diensten: je seizoen als lijn (24-11-2026) ------------------------------------------------------------------------
+   De diensten van het seizoen op een rij met bolletjes, in de stijl van de tijdlijn van het kaartje: gevuld = gedaan, leeg = komt nog,
+   gestippeld = afgemeld. Datum links, de activiteit en je rol rechts. bouw.py zet de klassen `gedaan` en `afgemeld`. */
+.wf-seizoen { margin-top: 0; }
+.wf-seizoen .wf-kaartje-stop, .wf-seizoen .wf-kaartje-stop.eerst { grid-template-columns: 4rem minmax(0, 1fr); column-gap: 12px; padding-bottom: 14px; }
+.wf-seizoen .wf-kaartje-stop strong, .wf-seizoen .wf-kaartje-stop.eerst strong { font: 700 1rem/1.5 var(--font-tekst); }
+.wf-seizoen .wf-kaartje-naam { font: 700 1rem/1.5 var(--font-tekst); color: var(--neutraal-tekst); }
+.wf-seizoen .wf-kaartje-naam .wf-subtitle { display: block; font: 400 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht); }
+/* bolletjes: 22 px met het teken erin (vinkje = gedaan, kruis = afgemeld, leeg = komt nog) */
+.wf-seizoen .wf-kaartje-stop, .wf-seizoen .wf-kaartje-stop.eerst { padding-left: 38px; }
+.wf-seizoen .wf-kaartje-dot { width: 22px; height: 22px; top: 2px; display: flex; align-items: center; justify-content: center; }
+.wf-seizoen .wf-kaartje-dot .ic { width: 12px; height: 12px; vertical-align: 0; }
+.wf-seizoen .wf-kaartje-stop:not(:last-child)::after { top: 26px; bottom: -4px; left: 10px; }
+.wf-seizoen .wf-kaartje-dot.gedaan { background: var(--status-succes); border-color: var(--status-succes); color: #FFFFFF; }   /* gedaan = groen met een vinkje */
+.wf-seizoen .wf-kaartje-dot.afgemeld { background: var(--neutraal-lijn); border-color: var(--neutraal-lijn); color: var(--neutraal-tekst-zacht); }   /* afgemeld = rustig grijs, trekt geen aandacht */
+.wf-seizoen .wf-seizoen-rol .ic { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+
+/* ---- 23. Ledenbeheer (UC-013, 26-11-2026) ------------------------------------------------------------------------------------
+   Rustig: een klein neutraal bolletje met initialen bij elk lid, groepen als gewone grijze tekst. Het enige wat opvalt is wat actie vraagt. */
+.wf-lidbol { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px;
+             border-radius: var(--radius-full); background: var(--neutraal-vlak); color: var(--neutraal-tekst-zacht);
+             font: 700 var(--maat-klein)/1 var(--font-tekst); letter-spacing: 0.02em; }
+.wf-list-item.wf-flagged .wf-lidbol { background: var(--neutraal-kaart); }
+.wf-lid-tekst { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* een keuzelijst die geen uitklapmenu is maar een vast onderdeel van het formulier: geen doos, alleen de rijen in de kaart */
+.wf-keuzelijst-vast { box-shadow: none; background: transparent; padding: 0; margin: 0 0 12px; }
+.wf-keuzelijst-vast .wf-list-item { padding: 8px 0; }
+/* de filters op de ledenschermen als kleine labels (zoals op een telefoon), niet als grote getallen: het overzicht heeft één ding dat opvalt */
+.wf-tegels-klein { display: flex; flex-wrap: wrap; gap: 8px; }
+.wf-tegels-klein .wf-tegel { display: flex; align-items: baseline; gap: 6px; border-radius: 16px; padding: 6px 14px; font-size: var(--maat-bij); }
+.wf-tegels-klein .wf-tegel b { display: inline; font-size: var(--maat-tekst-plus); }
+/* gekozen filter = vol grijs vlak, geen rode rand: een filter is geen taak en hoeft niet op te vallen */
+.wf-tegels-klein .wf-tegel { background: transparent; border-radius: var(--radius-full); }
+.wf-tegels-klein .wf-tegel.wf-actief { box-shadow: none; background: var(--neutraal-lijn); color: var(--neutraal-tekst); font-weight: 700; }
+/* een gekozen filter (tellers en wisselaar, overal): een gevuld warmgrijs vlak, geen gekleurde ring; dat is te luid voor iets dat alleen laat zien welke lijst je ziet.
+   Het vlak is donkerder dan de pagina (#F7F5F2) en dan een witte kaart, dus het staat overal los. */
+.wf-wisselaar .wf-tegel.wf-actief { box-shadow: none; background: var(--neutraal-lijn); color: var(--neutraal-tekst); font-weight: 700; }
+
+/* ---- Vervanger kiezen: wie niet kan, ingeklapt onder de lijst (24-12-2026) ---- */
+.wf-label.wf-kies-kop { display: block; margin-bottom: 8px; }
+.wf-kan-niet { border-top: 1px solid var(--neutraal-lijn); margin: 0 !important; }
+.wf-kan-niet summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none;
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst-zacht);
+}
+.wf-kan-niet summary::-webkit-details-marker { display: none; }
+.wf-kan-niet summary::after {
+  content: ""; width: 8px; height: 8px; margin: 0 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.wf-kan-niet[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.wf-kan-niet p { margin: 0 0 16px; font-size: var(--maat-tekst); line-height: 1.6; color: var(--neutraal-tekst-zacht); }
+.wf-kan-niet p strong { color: var(--neutraal-tekst); }
+
+/* ---- Grotere letters op de telefoon (26-12-2026, visuele check punt 10 en 16) --------------------------------------------
+   De maten staan in de tokens; hier alleen wat daardoor anders moet staan. Alles moet ook kloppen als iemand de letters op zijn
+   telefoon twee keer zo groot zet (WCAG 1.4.4): dan breekt de balk af in plaats van uit beeld te lopen. */
+@media (max-width: 700px) {
+    .wf-topnav { height: auto; min-height: 56px; flex-wrap: wrap; row-gap: 0; padding-block: 4px; }
+    .wf-topnav-item { white-space: nowrap; }
+    /* Beheerder: twee rijen. Boven het logo, Beheer en je bolletje (zoals op een groot scherm), eronder het menu over de volle breedte.
+       De links zijn display: contents, dus de volgorde staat op wat erin zit. */
+    .wf-topnav:has(.wf-beheerlink) .wf-brand { order: 1; margin-right: auto; }
+    .wf-topnav:has(.wf-beheerlink) .wf-beheerlink { order: 2; display: inline-flex; align-items: center; min-height: 36px; padding-inline: 14px; margin: 0 12px 0 0; }
+    .wf-topnav:has(.wf-beheerlink) .wf-avatar { order: 3; }
+    .wf-topnav:has(.wf-beheerlink)::before { content: ""; order: 4; flex: 0 0 100%; height: 0; }
+    .wf-topnav:has(.wf-beheerlink) .wf-topnav-item { order: 5; }
+    /* kaartje: past "Verzamelen" niet naast de tijd, dan komt het eronder */
+    .wf-kaartje-stop, .wf-kaartje-stop.eerst { display: flex; flex-flow: row wrap; align-items: baseline; gap: 0 12px; }
+    .wf-kaartje-stop strong, .wf-kaartje-stop.eerst strong { min-width: 4rem; }
+    .wf-kaartje-stop .wf-kaartje-naam { flex: 1 1 6rem; }
+    .wf-kaartje-stop .wf-kaartje-plek { flex: 1 0 100%; }
+
+    /* wat niet naast elkaar past, komt onder elkaar; een lang e-mailadres breekt af */
+    body { overflow-wrap: anywhere; }
+    .wf-content *, .wf-topnav * { min-width: 0; }
+    .wf-table, .wf-table tbody, .wf-table tr, .wf-table th, .wf-table td { display: block; width: auto; }
+    .wf-table tr { padding: 10px 0; border-top: 1px solid var(--neutraal-lijn); }
+    .wf-table tr:first-child { border-top: 0; padding-top: 0; }
+    .wf-table th, .wf-table td { border: 0; padding: 0; }
+    .wf-rij-kop { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+    .wf-badge, .wf-role-name { white-space: normal; }
+    .wf-veldrij:has(.wf-met-icoon) > .wf-veld.wf-kort:has(.wf-met-icoon) { flex: 1 1 5.5rem; }
+    .wf-button-row:has(> a.wf-link + a.wf-link) { flex-wrap: wrap; }
+    .wf-button-row:has(> a.wf-link + a.wf-link) > a.wf-link > * { flex: 1 1 auto; }
+    .wf-bestand { flex-wrap: wrap; }
+    .wf-plek-weg { white-space: normal; }
+    .wf-kiesveld:has(> .wf-tel) { flex-wrap: wrap; }
+    .wf-kiesveld > .wf-tel, .wf-kiesveld .wf-tel { flex-shrink: 1; max-width: 100%; white-space: normal; margin-inline-start: 0; }
+    .wf-tegel b { overflow-wrap: normal; flex: none; }
+    .wf-sidebar.wf-sticky .wf-button, .wf-sidebar.wf-sticky .wf-button-secondary { white-space: normal; padding-block: 6px; }
+    /* tabel: smallere kolommen, en bij heel grote letters schuift de tabel in zijn kaart */
+    .wf-card:has(> .wf-ledentabel) { overflow-x: auto; }
+    .wf-ledentabel th, .wf-ledentabel td { padding-inline: 6px; white-space: normal; }
+    .wf-ledentabel th { overflow-wrap: normal; }
+    .wf-ledentabel .wf-getal { width: auto; }
+    .wf-card:has(> .wf-ledentabel) > div:has(> .wf-kiesveld) { flex-wrap: wrap; }
+    .wf-card:has(> .wf-ledentabel) > div > .wf-input { flex: 1 1 100% !important; }
+    .wf-ledentabel th:first-child, .wf-ledentabel td:first-child { padding-left: var(--padding-card); }
+    .wf-lid:not(.wf-lid-klein) { width: 2.9em; height: 2.9em; }
+    .wf-lidbol { width: 2.9em; height: 2.9em; }
+    .wf-topnav .wf-icon-placeholder.wf-avatar { width: 2.2em; height: 2.2em; }
+    /* twee knoppen naast elkaar: elk zo breed als zijn tekst, samen de hele rij; past dat niet, dan onder elkaar */
+    .wf-sidebar > .wf-card:not(.wf-niet-op-mobiel):has(> .wf-status-zin):has(> .wf-tweede-keus) { display: flex; flex-wrap: wrap; }
+    .wf-sidebar > .wf-card:not(.wf-niet-op-mobiel):has(> .wf-status-zin):has(> .wf-tweede-keus) > .wf-status-zin, .wf-sidebar > .wf-card:not(.wf-niet-op-mobiel):has(> .wf-status-zin):has(> .wf-tweede-keus) > .wf-activiteit-badge { flex: 1 1 100%; }
+    .wf-sidebar > .wf-card:not(.wf-niet-op-mobiel):has(> .wf-status-zin):has(> .wf-tweede-keus) > a.wf-link > .wf-button,
+    .wf-sidebar > .wf-card:not(.wf-niet-op-mobiel):has(> .wf-status-zin):has(> .wf-tweede-keus) .wf-tweede-keus > a.wf-link > .wf-button-secondary { flex: 1 1 auto; width: auto; white-space: normal; }
+    .wf-knoppenrij { flex-wrap: wrap; }
+    .wf-knoppenrij > a.wf-link { flex: 1 1 auto; }
+    .wf-sidebar.wf-sticky .wf-paneel-knoppen:has(> a.wf-link > .wf-annuleer:not(.wf-gevaar)) { flex-wrap: wrap; gap: 4px 12px; }
+    .wf-sidebar.wf-sticky .wf-paneel-knoppen:has(> a.wf-link > .wf-annuleer:not(.wf-gevaar)) > a.wf-link:not(:has(> .wf-annuleer)) { flex: 1 1 9rem; }
+    /* datumblok: "Morgen" blijft op een regel; het blok groeit mee met de letters */
+    .wf-blok span { font-size: 0.75rem; white-space: nowrap; overflow-wrap: normal; }
+    .wf-blok, .wf-lijst-a > .wf-blok { width: auto; min-width: 64px; height: auto; min-height: 60px; }
+    .wf-list-item.wf-lijst-a { grid-template-columns: minmax(64px, max-content) minmax(0, 1fr) 20px; }
+}
+/* heel grote letters: de balk onderaan zou het halve scherm vullen, dus dan staat hij gewoon onder het formulier (em = de ingestelde letter) */
+@media (max-width: 16em) {
+    .wf-columns > .wf-sidebar.wf-sticky > .wf-card { position: static; }
+}
+@media (max-width: 374px) {
+    .wf-sidebar > .wf-card:not(.wf-niet-op-mobiel):has(> .wf-status-zin):has(> .wf-tweede-keus) .wf-button-secondary .ic { display: none; }
+    .wf-topnav:not(:has(.wf-beheerlink)) .wf-topnav-item { font-size: 0.9375rem; }
+}
+
+/* ---- Visuele check punt 11 t/m 15 (30-12-2026) ----------------------------------------------------------------------------- */
+/* Wie komt er?: "Toon namen" staat rechts in de kop en blijft daar staan; de namen komen in de plaats van de bolletjes. */
+.wf-komt-er { position: relative; }
+.wf-komt-er .wf-label { padding-right: 9rem; }
+.wf-toon-namen > summary {
+    position: absolute; top: calc(var(--padding-card) - 12px); right: calc(var(--padding-card) - 8px);
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; cursor: pointer; list-style: none; border-radius: var(--radius-control);
+    font: 600 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst); text-decoration: underline; text-underline-offset: 3px;
+}
+.wf-toon-namen > summary::-webkit-details-marker { display: none; }
+.wf-toon-namen > summary:hover { background: var(--neutraal-hover); }
+.wf-toon-namen > summary:focus-visible { outline: 2px solid var(--thema-primair); outline-offset: 0; }
+.wf-toon-namen:not([open]) .wf-open, .wf-toon-namen[open] .wf-dicht { display: none; }
+.wf-komt-er:has(> .wf-toon-namen[open]) > .wf-leden, .wf-komt-er:has(> .wf-toon-namen[open]) > .wf-leden-legenda { display: none; }
+.wf-namenlijst h3 { margin: 20px 0 8px; font: 700 var(--maat-tekst)/1.4286 var(--font-tekst); color: var(--neutraal-tekst); }
+.wf-namenlijst ul { margin: 0; padding: 0; list-style: none; columns: 8.5rem 2; column-gap: 16px; }
+.wf-namenlijst li { padding: 3px 0; font-size: var(--maat-tekst); line-height: 1.4286; color: var(--neutraal-tekst); break-inside: avoid; }
+.wf-namenlijst h3 + ul:last-child li { color: var(--neutraal-tekst-zacht); }
+/* een telefoon heeft geen hover: daar is de namenlijst */
+@media (hover: none) { .wf-lid[data-naam]:hover::after { content: none; } }
+
+/* heel grote letters: kop en knop passen niet naast elkaar, dan staat de knop onder de telling */
+.wf-komt-er { container-type: inline-size; }
+@container (max-width: 14rem) {
+    .wf-komt-er .wf-label { padding-right: 0; }
+    .wf-toon-namen > summary { position: static; margin-left: -8px; }
+}
+
+/* Naar de inhoud: alleen te zien als je er met Tab op komt */
+.wf-naar-inhoud {
+    position: fixed; top: 8px; left: 8px; z-index: 100; padding: 12px 16px; border-radius: var(--radius-control);
+    background: var(--neutraal-tekst); color: #FFFFFF; font: 700 1rem/1.25 var(--font-tekst); text-decoration: none;
+}
+.wf-naar-inhoud:not(:focus) { transform: translateY(-200%); }
+.wf-naar-inhoud:focus { outline: 2px solid #FFFFFF; outline-offset: -5px; }
+#inhoud { display: block; outline: none; }
+
+/* Tikvlakken: het uiterlijk blijft gelijk, het vlak dat reageert is 44 px hoog. Achter een naam groeit op een telefoon de rij mee,
+   anders zouden de vlakken van twee regels over elkaar vallen. */
+.wf-neem-over { flex: none; display: inline-flex; align-items: center; min-height: 24px; color: var(--neutraal-tekst-zacht); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wf-avatar, .wf-beheerlink { position: relative; }
+.wf-avatar::after { content: ""; position: absolute; inset: -6px -4px -6px -8px; }
+.wf-beheerlink::after { content: ""; position: absolute; inset: -6px 0; }
+.wf-ledentabel th u { display: inline-flex; align-items: center; min-height: 44px; }
+.wf-ledentabel tr th { padding-block: 0; white-space: nowrap; }
+@media (max-width: 700px) {
+    .wf-rolnamen:has(.wf-neem-over) { gap: 0; width: 100%; }
+    .wf-rolnamen:has(.wf-neem-over) > .wf-rolnaam, .wf-neem-over { min-height: 44px; }
+    .wf-rolnaam:has(.wf-neem-over) { flex-wrap: nowrap; }
+    .wf-rolblok:has(.wf-neem-over) { gap: 0; padding-bottom: 4px; }
+    .wf-rolnaam .wf-tel { min-height: 44px; margin-block: -12px; }
+}
+
+/* ===== Lid: diensten en afmeldingen dit seizoen (30-12-2026, UC-012) =====
+   Twee lijsten naast elkaar: wat iemand deed of nog doet, en waarvoor hij zich afmeldde. Op een telefoon onder elkaar. */
+.wf-seizoen { container-type: inline-size; }
+.wf-seizoen-kolommen { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
+.wf-seizoen-kolommen > div { min-width: 0; }
+.wf-seizoen-kop { display: block; padding-bottom: 8px; font: 400 var(--maat-tekst-plus)/1.4 var(--font-tekst); color: var(--neutraal-tekst); }
+.wf-seizoen-kop strong { font-weight: 700; font-size: 1.25rem; }
+.wf-seizoen-tussen { display: block; padding: 16px 0 4px; border-top: 1px solid var(--neutraal-lijn); font: 600 var(--maat-bij)/1.4 var(--font-tekst); color: var(--neutraal-tekst-zacht); }
+.wf-seizoen .wf-list-item { margin-inline: 0; padding-inline: 0; }
+.wf-seizoen a.wf-link:hover > .wf-list-item { background: none; }
+.wf-seizoen a.wf-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.wf-seizoen .wf-seizoen-tussen + a.wf-link > .wf-list-item { border-top-color: transparent; }
+@container (max-width: 30rem) { .wf-seizoen-kolommen { grid-template-columns: 1fr; } }
+/* Groepen met "2x drankhaler" erachter mogen afbreken: anders duwt de regel de tabel de kaart uit. */
+.wf-ledentabel td:first-child { white-space: normal; }
+
+/* "Deze activiteit beheren" in de kaart van een beheeraccount (INDEX punt 88) */
+.wf-tekstlink { display: inline-flex; align-items: center; min-height: 32px; color: var(--neutraal-tekst, #2b2622); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) { .wf-tekstlink { min-height: 44px; } }

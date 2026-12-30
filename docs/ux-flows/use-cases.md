@@ -18,6 +18,9 @@ Scope: **MVP-pilot**, leden en beheer. Desktop-first (1200px), met een mobiele w
 | UC-007 | Mijn diensten bekijken: al je diensten in één overzicht (lid) |
 | UC-008 | Activiteiten in je agenda zetten en up-to-date houden (lid) |
 | UC-009 | Beheerders beheren: beheerder maken, toegang bevestigen, rechten intrekken (admin) |
+| UC-013 | Leden beheren: zoeken, groepen en aanmerkingen zetten, op inactief zetten en weer actief maken (admin) |
+| UC-014 | Oud papier automatisch aanmaken (systeem) |
+| UC-015 | Het wijzigingenlog bekijken (admin) |
 | UC-012 | Wie is aan de beurt? Welke leden dit seizoen nog geen dienst hebben en hoe iedereen ervoor staat (admin) |
 
 UC-006 is toegevoegd op 02-10-2026 na feedback van de opdrachtgever (gemak bij de start van een seizoen).
@@ -28,10 +31,9 @@ vóór de ledenflows uit fase 3. Zonder die twee schermen is er niets om te tone
 te ruilen of om je voor af te melden.
 
 **Buiten scope (latere fase)**
-Excel-import en registratiestatus (FO 8.2/8.3; een eenvoudige import van *activiteiten* via een sjabloon zit sinds 02-10-2026 wel in UC-006), ledenbeheer en het op inactief
-zetten van leden (FO 8.1/9.1), activiteit annuleren (FO 5, fase 5),
+Excel-import en registratiestatus (FO 8.2/8.3; een eenvoudige import van *activiteiten* via een sjabloon zit sinds 02-10-2026 wel in UC-006), het toevoegen van leden en de uitnodiging in de app (FO 8.1/8.3; het op inactief zetten staat sinds 26-11-2026 in UC-013), activiteit annuleren (FO 5, fase 5),
 openstaande-ruilverzoeken (FO 3.1, fase 5), eerlijke-verdelingsoverzicht
-(FO 9.2, fase 6), oud papier automatisch aanmaken (FO 6, fase 7),
+(FO 9.2, fase 6), (oud papier automatisch aanmaken staat sinds 26-11-2026 in UC-014),
 meldingeninstellingen en de wijzigingenlog-weergave (FO 9.1, 11).
 
 ## Actoren
@@ -141,6 +143,8 @@ dubbelboeking maken.
 - **AF-6 — Laden mislukt.** Netwerk- of serverfout bij het ophalen. Systeem toont een foutmelding met "opnieuw proberen"; er is geen gedeeltelijk scherm.
 - **AF-7 — Activiteit nog niet ingedeeld.** Bij een activiteit die verder weg ligt heeft het bestuur vaak nog geen rol-slots gevuld. Omdat lege slots verborgen zijn (R13) zou de rolbezetting dan leeg zijn; het systeem toont in plaats daarvan dat de indeling nog niet is gemaakt. Ontbrekende busgegevens en een lege notitie blijven weg, zonder mededeling (besluit 13-11-2026: toon alleen wat is ingevuld; "nog niet ingevuld" zegt een lid niets).
 - **AF-8 — Twee activiteiten op één dag (FO 7.1, R11).** Alle activiteiten van vandaag staan op het welkomscherm, onder elkaar **op tijd**, elk met tijden, locatie en eigen rolbezetting (de werkers verschillen per activiteit). In de zijkolom "Jouw status" staat per activiteit wat jij daar doet ("je staat op aanwezig als werker" of "je staat op aanwezig, zonder dienst") met de bijbehorende knoppen: Afmelden, en bij een ruilbare dienst ook Dienst overdragen. Zo staan alle acties op één plek en blijft de volgorde van de dag. *Wat nog komt of loopt:* zodra de eindtijd van een activiteit voorbij is (R16) verdwijnt hij van "Vandaag" en blijft de rest over; hij staat dan in het programma onder "Geweest dit seizoen". Voorbeeld: na 15:00 toont "Vandaag" alleen nog de receptie.
+- **AF-9 — Een account dat alleen beheert.** Zo'n account telt niet mee als lid (`leden.alleen_beheer`). In plaats van "Je staat op aanwezig" staat er "Je kijkt mee als beheerder", zonder Afmelden, met de link naar het beheer van de activiteit.
+- **AF-10 — Niet ingelogd.** Wie de app opent zonder sessie, komt meteen op Inloggen. Er is geen aparte voorpagina: die had maar één knop.
 
 **Postconditions**
 Geen datawijziging. Het lid weet waar, wanneer en met welke rol hij verwacht wordt, en wie het aanspreekpunt is.
@@ -161,7 +165,7 @@ Geen datawijziging. Het lid weet waar, wanneer en met welke rol hij verwacht wor
 1. Lid kiest op het welkomscherm in de zijkolom "Dienst overdragen" — of komt hier via de aankondiging uit UC-003 AF-1.
 2. Systeem toont het overdrachtsscherm met de dienst (activiteit, rol, tijden) en de uitleg: de afstemming gebeurt onderling; de dienst is direct van de vervanger zodra je bevestigt.
 3. Systeem haalt de **beschikbaarheid van mogelijke vervangers** op met een aparte aanroep — `beschikbare_vervangers(activiteit_id)`. Die levert per actief verenigingslid (R14) of het lid kan overnemen, en zo niet, waarom: `afgemeld` of `al_ingedeeld`. Deze gegevens staan niet al klaar uit UC-001; dat scherm haalt alleen de eigen afmeldstatus op.
-4. Systeem toont de lijst: beschikbare leden zijn selecteerbaar, niet-beschikbare staan er grijs bij met de reden.
+4. Systeem toont eerst wie kan overnemen, met het aantal. Wie niet kan, staat ingeklapt onder "Kunnen niet (31)", gegroepeerd per reden. Zoek je op een naam, dan staat ook wie niet kan er meteen bij, met de reden.
 5. Lid selecteert een vervanger.
 6. Lid bevestigt de overdracht.
 7. `ruil_dienst(rol_slot_id, vervanger_id)` neemt de lock op de activiteit en controleert in één transactie de zes controles uit de tabel hieronder.
@@ -326,7 +330,7 @@ Dat de bezetting nog niet rond is, is normaal en juist zichtbaar (FO 9.2).
 - **AF-6 — Publiceren geblokkeerd (R21).** Eindtijd ontbreekt, of het slot eindverantwoordelijke is leeg, of die persoon heeft geen telefoonnummer. De knop Publiceren staat uitgeschakeld. Eronder staat precies welke van de drie ontbreekt, met een link naar het veld: de eindtijd, of de plek eindverantwoordelijke op hetzelfde scherm. De server controleert het opnieuw, omdat een ander bestuurslid intussen iets kan hebben gewijzigd.
 - **AF-7 — Terug naar concept.** Niet mogelijk (besluit BA-3). Leden hebben de activiteit al gezien en bericht gehad.
 - **AF-8 — Activiteit annuleren.** *Buiten deze scope* (FO 5, fase 5).
-- **AF-9 — Weggaan met niet-opgeslagen wijzigingen.** Wie terug klikt, de bovenbalk gebruikt of "Alles ongedaan maken" kiest terwijl er wijzigingen openstaan, krijgt eerst "N wijzigingen weggooien?" met de lijst. Weggooien gooit alles weg; er gaat niets naar de server en niemand krijgt bericht.
+- **AF-9 — Weggaan met niet-opgeslagen wijzigingen.** Wie terug klikt, de bovenbalk gebruikt of "Alles ongedaan maken" kiest terwijl er wijzigingen openstaan, krijgt eerst "N wijzigingen weggooien?" met de lijst, en kiest *Verder bewerken* of *Weggooien*. Bij een nieuwe activiteit is er geen lijst (`admin-activiteit-nieuw-weggooien.html`); bij een lid werkt het net zo (`admin-lid-weggooien.html`). Weggooien gooit alles weg; er gaat niets naar de server en niemand krijgt bericht.
 - **AF-10 — Concept verwijderen.** Alleen voor een concept (status `concept`): in het statuspaneel staat "Concept verwijderen". Dat opent een eigen bevestigingspagina ("Jeugdmiddag verwijderen?") met de activiteit, wat er meegaat (de indeling, als aantal leden) en de waarschuwing dat het niet terug kan. Na "Concept verwijderen" komt de admin terug op het overzicht met "Jeugdmiddag is verwijderd". Er gaan **geen meldingen** uit: leden zien een concept niet en hebben er niets over gehoord (R18). De server (`concept_verwijderen`) controleert dat de aanroeper admin is (`geen_admin`) en dat de activiteit nog een concept is (`alleen_concept`); is hij intussen gepubliceerd, dan wordt er niets verwijderd en blijft annuleren (AF-8) de weg. Een gepubliceerde activiteit verwijderen kan dus niet: die annuleer je later. Een foute bulk-aanmaak (UC-006) ruim je hiermee op, een concept per keer.
 
 **Postconditions**
@@ -463,7 +467,7 @@ Er bestaan N nieuwe rijen in `activiteiten` met status `concept`, type `seizoen`
 
 **Main flow**
 
-1. Lid kiest op het welkomscherm de knop "Al je diensten" op zijn eigen rij in de rolbezetting (of, zonder eigen dienstrij, de kaart "Mijn diensten" onder de statuskaart), of opent het programma en kiest bovenaan de tegel "Mijn diensten" (wisselaar met "Alles", zelfde patroon als de filtertellers in beheer).
+1. Lid kiest in de bovenbalk het onderdeel "Mijn diensten" (sinds 24-11-2026; eerder een knop op Start, een kaart en een wisselaar in het programma).
 2. Systeem toont de **komende** diensten op datum: de plekken waar het lid zelf op staat, met activiteit, tijd, plaats en rol (R15: alleen gepubliceerde activiteiten die nog niet zijn geweest).
 3. Systeem toont in een eigen blok "Afgemeld" de activiteiten waarvoor het lid is afgemeld. De regel opent de activiteit, waar de afmelding kan worden ingetrokken (R9).
 4. Onderaan, grijs, staat "Geweest dit seizoen" met de diensten die al achter de rug zijn.
@@ -478,7 +482,7 @@ Er bestaan N nieuwe rijen in `activiteiten` met status `concept`, type `seizoen`
 **Ontwerpkeuzes**
 
 - *Alleen plekken waar je op staat, niet "aanwezig zonder dienst".* Iedereen staat standaard op aanwezig (R1); neem je dat mee, dan is het overzicht gelijk aan het programma en heeft het geen nut. Het aantal staat in de tegel ("Mijn diensten, 3 komende"). De tegel toont de naam vet en het aantal eronder, zodat hij als navigatie wordt gelezen en niet als statistiek (interactiecheck B3).
-- *Geen vierde item in de bovenbalk maar een wisselaar bovenaan het programma.* Het is dezelfde lijst, anders gefilterd: twee schermen die elkaar bijna weerspiegelen. Een wisselaar toont dat, en houdt de bovenbalk bij drie items. Eerder was "Mijn diensten" geschrapt omdat geen bron erom vroeg (`UX-FLOWS.md`, Navigatiepatronen); nu vraagt de opdrachtgever erom en is dat besluit herzien.
+- *(Herzien 24-11-2026: Mijn diensten staat nu in de bovenbalk, met Beheer als knop naast je naam zodat de balk drie onderdelen blijft; zie UX-FLOWS.md.)* *Geen vierde item in de bovenbalk maar een wisselaar bovenaan het programma.* Het is dezelfde lijst, anders gefilterd: twee schermen die elkaar bijna weerspiegelen. Een wisselaar toont dat, en houdt de bovenbalk bij drie items. Eerder was "Mijn diensten" geschrapt omdat geen bron erom vroeg (`UX-FLOWS.md`, Navigatiepatronen); nu vraagt de opdrachtgever erom en is dat besluit herzien.
 - *Afmeldingen wel tonen.* Het ontwerp zegt dat intrekken overal kan waar een afmelding zichtbaar is; dat geldt hier ook.
 
 **Postconditions**
@@ -576,7 +580,7 @@ Het lid is beheerder met een bevestigde app, of is geen beheerder meer. Elke wij
 **Main flow**
 
 1. Het lid opent een activiteit (`welkom`, `activiteit-optocht`, `activiteit-bonte-avond-afgemeld`, `welkom-afgemeld`). In de zijkolom, onder "Jouw status", staat de kaart **Wie komt er?**: "27 aanwezig · 15 afgemeld".
-2. Daaronder een ledenraster: een bolletje met initialen per lid, gevuld grijs voor wie komt en gestippeld en licht voor wie is afgemeld. Hover (op mobiel: tikken) toont de naam. Geen dropdown.
+2. Daaronder een ledenraster: een bolletje met initialen per lid, gevuld grijs voor wie komt en gestippeld en licht voor wie is afgemeld. Hover toont de naam. Met de knop **Toon namen** (30-12-2026) komen de namen in de plaats van de bolletjes, eerst *Aanwezig*, dan *Afgemeld*; dat is ook de weg op een telefoon, waar geen hover is.
 3. Er is niets te kiezen of te wijzigen. De kaart staat op mobiel onderaan de zijkolom (niet in de statusbalk).
 4. Een beheerder die de volledige afmeldingen wil nalopen, ziet op het bewerkscherm nog de kaart "Afgemeld" met toelichting (FO 4.2) en de link "Alle 15 bekijken ›" naar het ledenscherm.
 
@@ -695,7 +699,11 @@ UC-001 AF-6 (sinds 29-10-2026 beantwoord door `storing.html` en `fout.html`). Zi
 | 85 | Beheer — beheerders, toegang bevestigd | `admin-beheerders-bevestigd.html` | UC-009 stap 7 | Melding |
 | 86 | Beheer — beheerrechten intrekken bevestigen | `admin-beheerder-intrekken.html` | UC-009 AF-1 | Bevestigen |
 | 87 | Beheer — beheerders, rechten ingetrokken | `admin-beheerders-ingetrokken.html` | UC-009 AF-1 | Melding |
-| 88 | Beheer — wie is aan de beurt? (alle leden) | `admin-verdeling.html` | UC-012 stap 3 | Overzicht |
+| 88 | *Vervallen 27-11-2026:* wie is aan de beurt? staat als kaart op het beheeroverzicht (nr. 61, `admin-activiteiten.html`) | — | UC-012 stap 1 | — |
+| 89 | Mijn account — nog geen telefoonnummer | `mijn-account-telefoon-leeg.html` | UC-011 | Staat |
+| 90 | Mijn account — telefoonnummer klopt niet | `mijn-account-telefoon-fout.html` | UC-011 Fout, R25 | Fout |
+| 91 | Mijn account — telefoonnummer opgeslagen | `mijn-account-telefoon-opgeslagen.html` | UC-011 hoofdpad | Melding |
+| 92 | Mijn account — telefoonnummer wijzigen | `mijn-account-telefoon-wijzigen.html` | UC-011 | Formulier |
 
 ## Besloten punten (11-09-2026)
 
@@ -741,19 +749,160 @@ het FO moet dezelfde punten krijgen zodat beide documenten hetzelfde zeggen.
 
 **Fout:** een nummer dat niet klopt geeft een melding bij het veld ("Dit nummer klopt niet. Een nummer dat met 0 of + begint, bijvoorbeeld 06 12 34 56 78. Spaties en streepjes mogen.") en bewaart niets.
 
-**Status:** gebouwd en online op 17-11-2026 (`zet_eigen_telefoon`). Staat in `mijn-account.html` (bijgewerkt 17-11-2026).
+**Staten (24-11-2026, wireframes; patroon: eerst lezen, dan wijzigen):** het nummer staat eerst als tekst met een knop *Wijzig* (`mijn-account.html`); die opent het veld met *Opslaan* en *Annuleren* (`-telefoon-wijzigen`). Is er nog geen nummer, dan staat het veld meteen open, met een voorbeeld en zonder Annuleren (`-telefoon-leeg`). Een nummer dat niet klopt geeft een rood veld met de melding eronder en bewaart niets (`-telefoon-fout`). Na het opslaan sta je terug in de leesweergave met "Je nummer is opgeslagen." (`-telefoon-opgeslagen`); wijzigen kan altijd weer. Opslaan is in de bewerkstand altijd beschikbaar (een fout verschijnt bij het veld, geen grijze knop); tijdens het opslaan zegt de knop "Bezig met opslaan…" en is hij niet beschikbaar (geen eigen scherm). Onderbouwing: de leesweergave is zelf de "opgeslagen"-staat, en de wijzigknop maakt zichtbaar dat het kan; vergeleken met een altijd open veld (A) en een Opslaan dat grijs is tot je iets wijzigt (B) naar GOV.UK (Change-link), PatternFly, Atlassian en SAP Fiori. De uitleg is korter: één zin over wie het nummer ziet (R27); de regel over het nummer wissen (R26) staat niet meer op de kaart; wissen blijft onmogelijk.
+
+**Status:** gebouwd en online op 17-11-2026 (`zet_eigen_telefoon`). Staat in `mijn-account.html` (bijgewerkt 24-11-2026). De code heeft nu een altijd open veld (patroon A) met de staten fout, opgeslagen en bezig; de leesweergave met Wijzig, het scherm zonder Annuleren bij een leeg nummer en de kortere uitleg zijn nog niet gebouwd.
 
 ## UC-012: Wie is aan de beurt? (admin)
 
 **Actor:** beheerder. **Aanleiding (de opdrachtgever, 21-11-2026):** een overzicht voor de beheerders van wie er nog niet aan de beurt is geweest, zodat ze die kunnen invullen. FO 9.2 en bouwgids 8.2 (fase 6) beschrijven het als "overzichten voor eerlijke verdeling"; dit is de eerste uitwerking, bewust klein en op de plekken waar de beheerder het nodig heeft: geen eigen scherm.
 
-**Hoofdpad:**
-1. Op het activiteitscherm (nieuw of bewerken, UC-004 en UC-005) staat bovenin de Rolbezetting een strook "Nog niet aan de beurt · N": de namen van de leden die dit seizoen nog geen dienst hebben, met "Alle leden bekijken ›". Kies je op dit scherm iemand voor een plek, dan wordt die naam in de strook doorgestreept, ook als je nog niet hebt opgeslagen: de strook toont wie er na jouw keuzes nog overblijft.
-2. Bij een plek staat in de keuzelijst onder elke naam "nog geen dienst dit seizoen" of "N diensten dit seizoen", de minste bovenaan: de keuze valt zo op iemand die aan de beurt is. De strook is wat je ziet, de keuzelijst is waar je klikt.
-3. "Alle leden bekijken" → `admin-verdeling.html`: alle leden als raster, naar het voorbeeld van "Wie komt er?" op Start, de minste diensten eerst. Op elk bolletje het aantal diensten, de naam bij hover.
+**Hoofdpad (herzien 27-11-2026, de bouwer: De opdrachtgever bedoelde een overzicht bij Beheer, niet een hulpje bij het aanmaken):**
+1. Op het beheeroverzicht staat in de zijkolom, onder Ledenbeheer, de kaart "Wie is aan de beurt?": alle leden als bolletje met het aantal diensten dit seizoen, de minste eerst (gestippeld = nog geen dienst, licht = 1 of 2, donker = 3 of meer), de naam bij hover en focus. Geen uitleg en geen apart scherm.
+2. Bij een plek staat in de keuzelijst eerst de groep "Nog niet aan de beurt" (leden zonder dienst dit seizoen), daarna "Overige leden"; elke regel is alleen de naam (met een korte aantekening als iemand niet te kiezen is). Het aantal diensten staat dus niet meer in de keuzelijst: dat staat in de kaart.
+
+**Herzien 10-12-2026 (de opdrachtgever, gebouwd):** het raster met bolletjes is vervallen. Op zijn plek staat een eigen kaart "Indelen" met één regel: "Diensten en afmeldingen · N leden nog zonder dienst" → `admin-verdeling.html`. Dat scherm is één rustige tabel met per lid de groep, het aantal diensten, hoe vaak hij zich afmeldde (gepubliceerde activiteiten van het seizoen) en de laatste en volgende dienst; sorteren op elke kolomkop (standaard de minste diensten eerst), zoeken op naam, filteren op groep; een rij opent het lid (`admin-lid.html`). Rechts de totalen van het seizoen. Op mobiel vallen groep en datums weg. Het vervangt ook de lijst "Afmeldingen per lid" onder Ledenbeheer. Drankhaler en fotograaf tellen apart (bestuur, 8-12-2026) en staan in de app klein onder de naam.
+
+**Herzien 30-12-2026 (gebouwd in PR 197 op besluit van de bouwer; punt 1 is nog niet door de opdrachtgever bevestigd):** (1) *Diensten* telt elke werkdienst, dus ook drankhaler en fotograaf; de uitsplitsing blijft klein onder de naam. Eerst telden ze wel in het totaal en in *Volgende dienst*, maar niet in de kolom, waardoor iemand met vier keer drankhaler op 0 staat en bij "nog zonder dienst" hoort. (2) Een rij opent het lid; daar staat bovenaan welke diensten (komend en geweest) en afmeldingen achter de getallen zitten, elk met een link naar de activiteit. (3) Onder de totalen staat wat er meetelt.
+
+*Vervallen:* de strook "Nog niet aan de beurt · N" met snelkeuze bij een lege plek en het aparte scherm `admin-verdeling.html` (een snelkeuze gaf verwarring, en de browserlijst met twee gegevens op één regel werkte niet goed op elk apparaat).
 
 **Regels:**
 - **R28** Wat telt: elke plek van een lid bij een concept of gepubliceerde activiteit van het seizoen, behalve de bak (geen dienst, R23). Een geannuleerde activiteit telt niet mee. Oud papier telt mee. Alleen aantallen, geen weging naar zwaarte (FO 9.2). Het seizoen begint op nul (1 september, BG 6.2). Een externe helper en een beheeraccount staan er niet in (BG 9).
 - **R29** Het systeem telt en signaleert, het bestuur beslist (FO 9.2): geen automatische indeling, geen waarschuwing die iets blokkeert.
 
 **Niet in deze uitwerking:** een signaal bij onder- of oververtegenwoordiging, een filter op groep (Alle · Bestuur · Raad van Elf · Dames · Overige leden boven het raster, als blijkt dat het nodig is), de diensten per rol ("wie is nog nooit tapper geweest"), het terugkijken naar eerdere seizoenen, en staven met de verdeling, een derde teller en een zijkaart op het overzicht (bewust vervallen, zie `UX-FLOWS.md` ronde 21).
+
+---
+
+## UC-013 — Leden beheren (admin)
+
+*Voorstel van 26-11-2026, gebaseerd op FO 8.1 en 9.1 en op het patroon van UC-009. Het toevoegen van een nieuw lid, de uitnodiging opnieuw sturen, het e-mailadres corrigeren en meerdere leden uit Excel toevoegen (27-11-2026, tweede stap) maken een inlogaccount aan, en de geheime sleutel daarvoor mag niet in de app staan (Bouwbesluiten). Daarom zet de app een opdracht klaar en maakt de taken-Worker (die de sleutel heeft) het account aan, zoals bij de berichten per mail (BA-11).*
+
+| Veld | Inhoud |
+|---|---|
+| Actor | Beheerder |
+| Doel | Weten wie er lid is en wie nog niet is ingelogd; telefoon, groepen en aanmerkingen van een lid zetten; een lid dat stopt of niet meer meedoet op inactief zetten |
+| Voorwaarde | Beheerder is ingelogd (met een tweede stap, zoals bij elk beheerscherm) |
+
+**Hoofdpad: een lid op inactief zetten**
+1. Beheerder opent de kaart "Leden" in de zijkolom van het activiteitenoverzicht (met als regel de taak: "2 nog niet ingelogd") → `admin-leden.html`.
+2. Kiest een lid (zoekveld of lijst) → `admin-lid.html`.
+3. Kiest de tekstlink "Op inactief zetten" onder het statuspaneel → `admin-lid-inactief-bevestigen.html`: wat er open valt, en dat er geen bericht uitgaat.
+4. "Op inactief zetten": alle komende plekken van het lid worden leeg, het lid kan niet meer inloggen. Overzicht met melding (`admin-leden-inactief-gezet.html`).
+
+**Alternatieve paden**
+- **AF-1 — Gegevens wijzigen.** In `admin-lid.html`: telefoon, groepen, "bijzondere rollen": mag BOB zijn, mag eindverantwoordelijke zijn. Alles gaat door bij Opslaan, één transactie (zoals `activiteit_opslaan`).
+- **AF-2 — Weer actief maken.** Tegel "inactief" → `admin-leden-inactief.html` → rij → `admin-lid-actief.html` (bevestigen) → melding in het overzicht.
+- **AF-3 — Zoeken.** Het zoekveld filtert de lijst op naam.
+- **AF-4 — Een lid toevoegen.** Kaart "Nieuw lid" op `admin-leden.html` → `admin-lid-nieuw.html`: voornaam, achternaam, e-mailadres, telefoon (niet verplicht), minstens één groep, bijzondere rollen. De knop wordt pas actief als alles klopt → `admin-lid-nieuw-bevestigen.html` (er gaat een mail naar iemand anders) → overzicht met melding; het lid staat onder "Vraagt aandacht" met "uitnodiging wordt verstuurd", daarna "nog niet ingelogd".
+- **AF-5 — De uitnodiging opnieuw sturen.** Lid dat nog nooit is ingelogd (`admin-lid-nog-niet-ingelogd.html`) → "Uitnodiging opnieuw sturen" → bevestigen → melding. Dezelfde mail als de eerste.
+- **AF-6 — Het e-mailadres corrigeren.** Alleen voor een lid dat nog nooit is ingelogd: een typfout of een adres dat nooit aankwam (Rick en Dion, 14-11-2026). Eén veld; na het wijzigen krijgt het lid direct een uitnodiging op het nieuwe adres en werkt het oude adres niet meer.
+- **AF-7 — Meerdere leden uit Excel.** Kaart "Nieuw lid" → "Meerdere leden toevoegen" → sjabloon downloaden, bestand kiezen, controle (alles of niets, een regel met een fout houdt alles tegen; een adres dat al lid is wordt overgeslagen) → melding. Zelfde patroon als activiteiten in bulk (UC-006).
+
+**Foutpaden**
+- **FP-1 — Jezelf of een beheerder.** Op inactief zetten kan niet bij jezelf of bij een lid dat beheerder is: eerst de rechten intrekken (UC-009). Zo blijft er altijd een beheerder over. Foutcodes `zelf` en `is_beheerder`.
+- **FP-2 — De groepswijziging haalt iemand van zijn eigen komende dienst af.** Wordt geweigerd, met de activiteit erbij (zoals `leden:zet`).
+- **FP-3 — Het lid is net gewijzigd door een ander.** `lid_gewijzigd`: terug naar `admin-lid.html` met de actuele gegevens.
+- **FP-4 — Het e-mailadres hoort al bij een lid.** `email_bestaat`: de fout staat bij het veld, met een link naar dat lid (`admin-lid-nieuw-fout.html`). Is dat lid inactief, dan zegt de link dat het weer actief gemaakt kan worden.
+- **FP-5 — Het lid is al ingelogd.** Het e-mailadres corrigeren kan dan niet meer (`al_ingelogd`); wel de uitnodiging opnieuw sturen blijft overbodig. Het adres van een lid dat al inlogt blijft staan: dat is waarmee het lid inlogt (R33).
+
+**Regels**
+- **R30.** Op inactief zetten maakt het lid leeg op alle komende plekken, van concepten en van gepubliceerde activiteiten. Afmeldingen en eerdere diensten blijven staan (historie voor "Wie is aan de beurt"). Dit is één transactie die eerst de locks op de betrokken activiteiten neemt, in vaste volgorde, daarna het lid wijzigt.
+- **R31.** Een inactief lid kan niet inloggen, krijgt geen indeling, bericht of uitnodiging en komt in geen keuzelijst. Weer actief maken brengt de plekken van eerder niet terug.
+- **R32.** Is het lid eindverantwoordelijke van een gepubliceerde activiteit, dan mag het toch op inactief: de plek valt open en de activiteit komt onder "Vraagt aandacht" met de taak "eindverantwoordelijke kiezen". De bevestigpagina zegt dit vooraf. (Alternatief dat is afgewezen: blokkeren. Een lid kan ziek of vertrokken zijn; de beheerder moet het kunnen zetten.)
+- **R33.** Het e-mailadres en de naam van het inlogaccount wijzig je hier niet. Wel telefoon, groepen en de aanmerkingen.
+- **R34.** Elke handeling staat in het wijzigingenlog (`lid_inactief_gezet`, `lid_actief_gezet`, `lid_gewijzigd`, `lid_toegevoegd`, `uitnodiging_gestuurd`, `adres_gecorrigeerd`).
+- **R38.** Een nieuw lid is meteen actief, heeft minstens één groep en een eigen e-mailadres (hoofdletters tellen niet mee, spaties worden weggehaald). Het adres is uniek over actieve en inactieve leden. Een nieuw lid krijgt geen indeling of bericht voor het kan inloggen.
+- **R39.** De uitnodiging is de gewone mail met uitleg hoe je inlogt (een code per mail, geen wachtwoord). Niet vaker dan één keer per 10 minuten per lid, tegen per ongeluk dubbel klikken.
+- **R40.** Een import is alles of niets: de eerste regel met een fout houdt alles tegen en het scherm noemt het regelnummer. Een adres dat al lid is wordt overgeslagen (geen fout), zodat een bestand dat een tweede keer wordt aangeboden niets dubbel maakt. Maximaal 200 regels.
+
+**Postconditions**
+Het lid is actief of inactief, met de plekken zoals de regels zeggen. Berichten gaan er niet uit (berichten staan nog uit, O-1): het scherm zegt dat de beheerder het het lid zelf vertelt.
+
+**Schermen**
+| # | Scherm | Bestand | Plek |
+|---|---|---|---|
+| 93 | Beheer — leden | `admin-leden.html` | Overzicht |
+| 94 | Beheer — lid | `admin-lid.html` | Formulier |
+| 95 | Beheer — lid op inactief zetten | `admin-lid-inactief-bevestigen.html` | Bevestigen |
+| 96 | Beheer — leden, lid op inactief gezet | `admin-leden-inactief-gezet.html` | Melding |
+| 97 | Beheer — inactieve leden | `admin-leden-inactief.html` | Overzicht (filter) |
+| 98 | Beheer — lid weer actief maken | `admin-lid-actief.html` | Bevestigen |
+| 99 | Beheer — leden, lid weer actief | `admin-leden-actief-gezet.html` | Melding |
+| 100 | Beheer — nieuw lid | `admin-lid-nieuw.html` | Formulier |
+| 101 | Beheer — nieuw lid ingevuld | `admin-lid-nieuw-ingevuld.html` | Formulier |
+| 102 | Beheer — nieuw lid, adres bestaat al | `admin-lid-nieuw-fout.html` | Fout |
+| 103 | Beheer — nieuw lid toevoegen | `admin-lid-nieuw-bevestigen.html` | Bevestigen |
+| 104 | Beheer — leden, lid toegevoegd | `admin-leden-toegevoegd.html` | Melding |
+| 105 | Beheer — lid dat nog niet is ingelogd | `admin-lid-nog-niet-ingelogd.html` | Formulier |
+| 106 | Beheer — uitnodiging opnieuw sturen | `admin-lid-uitnodigen.html` | Bevestigen |
+| 107 | Beheer — e-mailadres corrigeren | `admin-lid-adres.html` | Formulier |
+| 108 | Beheer — leden, lid uitgenodigd | `admin-leden-uitgenodigd.html` | Melding |
+| 109 | Beheer — meerdere leden toevoegen | `admin-leden-importeren.html` | Formulier |
+| 110 | Beheer — leden controleren, met fout | `admin-leden-importeren-controle.html` | Controle |
+| 111 | Beheer — leden controleren | `admin-leden-importeren-controle-klopt.html` | Controle |
+| 112 | Beheer — leden, meerdere toegevoegd | `admin-leden-geimporteerd.html` | Melding |
+| 113 | Beheer — wijzigingenlog | `admin-wijzigingen.html` | Overzicht |
+| 114 | Beheer — wijzigingenlog, diensten | `admin-wijzigingen-diensten.html` | Overzicht (filter) |
+| 115 | Beheer — diensten en afmeldingen | `admin-verdeling.html` | Overzicht (UC-012) |
+| 116 | Beheer — lid met niet-opgeslagen wijzigingen | `admin-lid-gewijzigd.html` | Formulier |
+| 117 | Beheer — wijzigingen van een lid weggooien | `admin-lid-weggooien.html` | Bevestigen |
+| 118 | Ruilen — naam gezocht | `ruilen-kies-vervanger-zoeken.html` | UC-002 | Happy path, stap 4 |
+| 118 | Beheer — nieuwe activiteit weggooien | `admin-activiteit-nieuw-weggooien.html` | Bevestigen |
+| 119 | Welkom — beheeraccount | `welkom-beheeraccount.html` | UC-001 | AF-9 |
+| 120 | Afmelden — na de deadline | `afmelden-na-deadline.html` | UC-003 | Happy path, na de deadline |
+
+---
+
+## UC-014 — Oud papier automatisch aanmaken (systeem)
+
+*Voorstel van 26-11-2026 (FO 6, BG 8.1). Geen scherm: het systeem maakt activiteiten aan die de beheerder daarna zelf afmaakt in het bestaande beheeroverzicht.*
+
+| Veld | Inhoud |
+|---|---|
+| Actor | Het systeem (een taak die elke dag draait) |
+| Doel | De beheerder hoeft de oud-papierdagen niet elke maand zelf aan te maken |
+| Uitkomst | Concepten "Oud papier" op de eerste vrijdag en zaterdag van elke maand, 12 maanden vooruit |
+
+**Hoofdpad**
+1. Elke dag controleert de taak welke eerste vrijdagen en zaterdagen in de komende 12 maanden nog niet zijn aangemaakt.
+2. Per ontbrekende dag maakt het een activiteit: naam "Oud papier", type oud papier, status **concept**, ondergrens uit, één lege plek eindverantwoordelijke. Verder leeg (geen tijden, geen locatie, geen werkers).
+3. De beheerder ziet de concepten in het beheeroverzicht (de teller "concepten" en "Vraagt aandacht": "eindverantwoordelijke kiezen", "tijden invullen"), vult tijden en locatie in, deelt mensen in en publiceert zoals bij elke activiteit (UC-004, UC-005).
+
+**Regels**
+- **R35.** Eerste vrijdag en zaterdag van elke maand, de hele maand. Een andere dag (feestdag, carnaval) past de beheerder per concept aan of verwijdert hij.
+- **R36.** Nooit dubbel, ook niet als de beheerder een dag verwijdert of verplaatst: het systeem onthoudt per datum dat het die heeft aangemaakt (`oud_papier_aangemaakt`) en maakt een datum nooit nogmaals. Staat er op die dag al een oud-papieractiviteit (handmatig), dan slaat het die dag over.
+- **R37.** Een concept geeft geen bericht aan leden (R18); pas bij publiceren (met tijden, locatie en een eindverantwoordelijke, R21) is het zichtbaar. De aanmaker in het wijzigingenlog is "het systeem".
+
+**BA-10 — Oud papier komt binnen als concept (besloten 26-11-2026 door de bouwer; de opdrachtgever moet dit nog bevestigen).** Reden: tijden, locatie en een eindverantwoordelijke ontbreken, dus een direct gepubliceerde activiteit zou halfaf zijn (R21 staat dat zelfs niet toe). Alternatief: direct gepubliceerd met vaste standaarden voor tijd en locatie; later te kiezen als de standaarden vaststaan.
+
+**BA-11 — Een lid toevoegen via een opdracht aan de taken-Worker (besloten 27-11-2026, de bouwer; de developer-reviewer moet het nog zien).** De app kan geen inlogaccount aanmaken: dat vraagt de geheime sleutel van Supabase en die hoort alleen bij de taken-Worker (Bouwbesluiten). De database maakt daarom het lid aan (zodat het meteen in lijsten, groepen en het overzicht staat) en zet een opdracht klaar; de taken-Worker maakt binnen een minuut het inlogaccount en stuurt de mail. Alternatief dat is afgewezen: de app direct in `auth.users` laten schrijven (niet ondersteund door Supabase, kan bij een update breken).
+
+**Wat dit niet doet:** de herinnering een week van tevoren en de melding op de dag zelf (FO 6, 11) blijven apart werk.
+
+---
+
+## UC-015 — Het wijzigingenlog bekijken (admin)
+
+*Voorstel van 27-11-2026 (V8 3.5 en 7.1: het log bestaat, het scherm ontbrak). Het log wordt al gevuld door elke schrijffunctie, in dezelfde transactie.*
+
+| Veld | Inhoud |
+|---|---|
+| Actor | Beheerder |
+| Doel | Zien wie wanneer wat heeft gewijzigd, bijvoorbeeld wie iemand van een dienst heeft gehaald |
+| Voorwaarde | Beheerder is ingelogd met een recente code |
+
+**Hoofdpad**
+1. Beheerder kiest de rij "Wijzigingen" in de kaart Ledenbeheer van het activiteitenoverzicht → `admin-wijzigingen.html`.
+2. Ziet per dag, van nieuw naar oud, wie wat deed: de naam, de tekst van de wijziging en het uur. Een regel over een activiteit of lid dat er nog is, opent die.
+3. "Toon oudere wijzigingen" laadt er 50 bij.
+
+**Alternatieve paden**
+- **AF-1 — Filteren.** In de zijkolom: Alles, Diensten (indelen, vervangen, eraf halen, ruilen), Activiteiten (aanmaken, wijzigen, publiceren, verwijderen), Leden (toevoegen, uitnodigen, inactief, gegevens) en Beheer (rechten). Het filter staat in de adresbalk, zodat een link terugkomt op hetzelfde.
+
+**Regels**
+- **R41.** Alleen een beheerder met een recente code ziet het log (de database weigert de rest, `geen_admin`). Eén lijst voor de vereniging, geen aparte lijst per beheerder.
+- **R42.** Het log bevat geen afmeldingen met toelichting of andere privévelden, en geen e-mailadressen (Bouwbesluiten 4.6). Wat erin staat zijn namen in tekst, zoals ze op het moment van de wijziging waren; na wissen op verzoek (AVG) zijn die geanonimiseerd.
+- **R43.** "Het systeem" staat als wijziger bij wat de taken-Worker of de database zelf deed (oud papier, herinnering). Een lid dat is gewist heeft geen naam meer: dan staat er "Een voormalig lid".
+- **R44.** Het log is alleen-lezen: niets is te wijzigen of te wissen vanuit de app.

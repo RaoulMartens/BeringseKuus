@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mijn account - Wireframe</title>
+    <title>Mijn account - ingevuld - Wireframe</title>
     <style>
         * {
             margin: 0;
@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1095,12 +1122,12 @@
             <a href="programma.html" class="wf-link">
                 <div class="wf-topnav-item">Programma</div>
             </a>
-            <a href="admin-activiteiten.html" class="wf-link">
-                <div class="wf-topnav-item">Beheer</div>
+            <a href="mijn-diensten.html" class="wf-link">
+                <div class="wf-topnav-item">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <a href="mijn-account.html" class="wf-link"><span class="wf-subtitle">Mark Hendriks</span></a>
-            <div class="wf-icon-placeholder"></div>
+            <a href="admin-activiteiten.html" class="wf-link"><span class="wf-beheerlink">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Mark Hendriks</span><div class="wf-icon-placeholder"></div></a>
         </div>
         <div class="wf-nav">
             <a href="welkom.html" class="wf-link wf-back">&larr; Terug naar start</a>
@@ -1112,35 +1139,57 @@
         <div class="wf-content">
 
             <div class="wf-col wf-narrow">
+<div class="wf-card wf-alleen-mobiel">
+<span class="wf-title">Beheer</span>
+<div class="wf-spacer"></div>
+<div class="wf-subtitle">Activiteiten aanmaken, mensen indelen en publiceren.</div>
+<div class="wf-spacer"></div>
+<a href="admin-activiteiten.html" class="wf-link"><div class="wf-button-secondary">Naar Beheer</div></a></div>
 <div class="wf-card">
 <table class="wf-table">
 <tr><th>Naam</th><td>Mark Hendriks</td></tr>
 <tr><th>E-mailadres</th><td>mark.hendriks@example.com</td></tr>
 <tr><th>Je bent</th><td>Bestuur en beheerder</td></tr>
-</table>
-<div class="wf-spacer"></div>
-<a href="uitgelogd.html" class="wf-link"><div class="wf-button">Uitloggen</div></a></div>
+</table></div>
 <div class="wf-card">
 <span class="wf-title">Je telefoonnummer</span>
 <div class="wf-spacer"></div>
-<div class="wf-subtitle">Dit nummer zie je alleen zelf. Alleen als jij eindverantwoordelijke bent van een activiteit, zien de leden die de activiteit zien je nummer erbij, zodat ze je kunnen bellen.</div>
+<div class="wf-subtitle">Leden zien dit alleen bij activiteiten waar jij eindverantwoordelijke bent.</div>
 <div class="wf-spacer"></div>
 <div class="wf-veld">
 <span class="wf-label">Telefoonnummer</span>
-<div class="wf-input">06 12 34 56 78</div>
-<span class="wf-subtitle">Een nummer dat met 0 of + begint, bijvoorbeeld 06 12 34 56 78. Spaties en streepjes mogen.</span>
+<div style="display:flex;align-items:center;gap:12px"><strong style="flex:1">06 12 34 56 78</strong><a href="mijn-account-telefoon-wijzigen.html" class="wf-link"><div class="wf-button-secondary">Wijzig</div></a></div>
 </div>
 <div class="wf-spacer"></div>
-<div class="wf-button">Opslaan</div></div>
-<a href="mfa-toestel-kwijt.html" class="wf-link">
-<div class="wf-list-item"><span style="flex:1">Beheer: nieuwe telefoon of telefoon kwijt? Lees wat je dan doet</span><span>&rsaquo;</span></div>
+<a href="mfa-toestel-kwijt.html" class="wf-link"><span class="wf-subtitle">Telefoon kwijt of een nieuwe telefoon? Lees wat je dan doet &rarr;</span></a>
+</div>
+<a href="uitgelogd.html" class="wf-link"><div class="wf-button-secondary">Uitloggen</div></a>
+<div class="wf-card">
+<span class="wf-label">Prototype: staten van je telefoonnummer</span>
+<div class="wf-subtitle">Geen onderdeel van het product &mdash; alleen om de staten van het veld te kunnen bekijken.</div>
+<div class="wf-spacer"></div>
+<a href="mijn-account.html" class="wf-link">
+<div class="wf-list-item">Ingevuld</div>
 </a>
+<a href="mijn-account-telefoon-leeg.html" class="wf-link">
+<div class="wf-list-item">Nog geen nummer</div>
+</a>
+<a href="mijn-account-telefoon-wijzigen.html" class="wf-link">
+<div class="wf-list-item">Wijzigen</div>
+</a>
+<a href="mijn-account-telefoon-fout.html" class="wf-link">
+<div class="wf-list-item">Nummer klopt niet</div>
+</a>
+<a href="mijn-account-telefoon-opgeslagen.html" class="wf-link">
+<div class="wf-list-item">Net opgeslagen</div>
+</a>
+</div>
             </div>
 
         </div>
 
         <div class="wf-footer">
-            mijn-account.html &mdash; Ontwerpgat uit de bouw (tijdelijk scherm, vervalt mogelijk in Start of Mijn diensten). Bijgewerkt 17-11-2026 met je groepen bij &ldquo;Je bent&rdquo; en de kaart Je telefoonnummer (UC-011)
+            mijn-account.html &mdash; UC-011, ingevuld: het nummer als tekst met Wijzig
         </div>
     </div>
 </body>

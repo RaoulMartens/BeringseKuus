@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beheer - wie is aan de beurt - Wireframe</title>
+    <title>Diensten en afmeldingen (beheer)</title>
     <style>
         * {
             margin: 0;
@@ -321,24 +321,6 @@
         .wf-bericht strong {
             color: #444;
             font-weight: 600;
-        }
-        .wf-status-kop {
-            font-size: 20px;
-            font-weight: 600;
-            color: #333;
-        }
-        .wf-status-kop .wf-stip {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            border: 2px solid #999;
-            margin-right: 8px;
-            vertical-align: 2px;
-        }
-        .wf-status-kop .wf-stip.wf-vol {
-            background: #777;
-            border-color: #777;
         }
         .wf-paneel-scheiding {
             border: none;
@@ -899,7 +881,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1067,9 +1053,7 @@
             .wf-screen .wf-paneel-scheiding {
                 margin: 8px 0;
             }
-            .wf-screen .wf-sidebar.wf-sticky .wf-status-kop {
-                font-size: 16px;
-            }
+            .wf-screen .wf-sidebar.wf-sticky
             /* knoppen over de volle breedte: groot doel voor de duim */
             .wf-screen .wf-button-row {
                 flex-direction: column;
@@ -1082,7 +1066,50 @@
                 align-self: stretch;
             }
         }
-    </style>
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    
+        /* Eenvoudige tabel (alleen dit scherm). */
+        .wf-ledentabel { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .wf-ledentabel th { text-align: left; font-weight: 400; font-size: 12px; color: #777; padding: 8px 10px; border-bottom: 1px solid #ccc; white-space: nowrap; }
+        .wf-ledentabel th u { cursor: pointer; }
+        .wf-ledentabel td { padding: 12px 10px; border-bottom: 1px dashed #ddd; }
+        .wf-ledentabel tr:hover td { background: #f4f4f4; cursor: pointer; }
+        .wf-ledentabel .wf-getal { text-align: right; width: 72px; }
+        .wf-ledentabel .wf-nul { color: #999; }
+        @media (max-width: 700px) {
+            .wf-ledentabel .wf-breed { display: none; }
+        }
+        .wf-telpil { display: inline-block; min-width: 28px; padding: 2px 8px; border-radius: 12px; text-align: center; font-weight: 700; }
+        .wf-tel-nul { color: #999; font-weight: 400; }
+        .wf-tel-laag, .wf-tel-af { background: #e4e4e4; }
+        .wf-tel-hoog { background: #666; color: #fff; }
+        .wf-ledentabel-onder { display: block; font-size: 12px; color: #666; }
+</style>
+
+
+
 </head>
 <body>
     <div class="wf-screen">
@@ -1095,36 +1122,120 @@
             <a href="programma.html" class="wf-link">
                 <div class="wf-topnav-item">Programma</div>
             </a>
-            <a href="admin-activiteiten.html" class="wf-link">
-                <div class="wf-topnav-item active">Beheer</div>
+            <a href="mijn-diensten.html" class="wf-link">
+                <div class="wf-topnav-item">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <a href="mijn-account.html" class="wf-link"><span class="wf-subtitle">Mark Hendriks</span></a>
-            <div class="wf-icon-placeholder"></div>
+            <a href="admin-activiteiten.html" class="wf-link"><span class="wf-beheerlink active">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Mark Hendriks</span><div class="wf-icon-placeholder"></div></a>
         </div>
         <div class="wf-nav">
             <a href="admin-activiteiten.html" class="wf-link wf-back">&larr; Terug naar activiteiten</a>
             <span></span>
         </div>
 
-        <div class="wf-header">Wie is aan de beurt?</div>
+        <div class="wf-header">Diensten en afmeldingen</div>
 
         <div class="wf-content">
 
-            <div class="wf-col wf-narrow">
-                <div class="wf-card"><!--verdeling-raster-->
-                    <span class="wf-label">Alle leden &middot; 42</span>
-                    <div class="wf-subtitle">Vastelaovend 2026/2027, de minste diensten eerst. Het getal op een bolletje is het aantal diensten; de naam staat erbij.</div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Hub Simons &middot; nog geen dienst">HS</span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Karin Peeters &middot; nog geen dienst">KP</span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Math Reijnders &middot; nog geen dienst">MR</span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Wiel Hendrikx &middot; nog geen dienst">WH</span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Thijs Meijers &middot; nog geen dienst">TM</span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Marij Hoeben &middot; nog geen dienst">MH</span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Jo Kessels &middot; 1 dienst dit seizoen">JK<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Truus Janssen &middot; 1 dienst dit seizoen">TJ<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Piet Verhoeven &middot; 1 dienst dit seizoen">PV<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Bert Claessens &middot; 1 dienst dit seizoen">BC<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Frans Peeters &middot; 1 dienst dit seizoen">FP<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Mieke Custers &middot; 1 dienst dit seizoen">MC<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Harry Smeets &middot; 1 dienst dit seizoen">HS<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">1</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Loes Driessen &middot; 2 diensten dit seizoen">LD<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Sjaak Nelissen &middot; 2 diensten dit seizoen">SN<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Lies Janssen &middot; 2 diensten dit seizoen">LJ<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Theo Verstraten &middot; 2 diensten dit seizoen">TV<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Rob Lemmens &middot; 2 diensten dit seizoen">RL<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Pieter Jacobs &middot; 2 diensten dit seizoen">PJ<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Huub Verhaegh &middot; 2 diensten dit seizoen">HV<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#ccc;color:#444;" title="Leon Schreurs &middot; 2 diensten dit seizoen">LS<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">2</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Mark Hendriks &middot; 3 diensten dit seizoen">MH<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ger Hermans &middot; 3 diensten dit seizoen">GH<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Chris Nijssen &middot; 3 diensten dit seizoen">CN<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ton Gubbels &middot; 3 diensten dit seizoen">TG<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Wil Coenen &middot; 3 diensten dit seizoen">WC<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Rick Simons &middot; 3 diensten dit seizoen">RS<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Daan Thissen &middot; 3 diensten dit seizoen">DT<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Joke Kuijpers &middot; 3 diensten dit seizoen">JK<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Sanne Willems &middot; 3 diensten dit seizoen">SW<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Bram Jonkers &middot; 3 diensten dit seizoen">BJ<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">3</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Els Vossen &middot; 4 diensten dit seizoen">EV<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Guus Panis &middot; 4 diensten dit seizoen">GP<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Nel Dols &middot; 4 diensten dit seizoen">ND<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ruud Mertens &middot; 4 diensten dit seizoen">RM<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Tinie Wolters &middot; 4 diensten dit seizoen">TW<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Jan Weijers &middot; 4 diensten dit seizoen">JW<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Kees Boonen &middot; 4 diensten dit seizoen">KB<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Mia Franssen &middot; 4 diensten dit seizoen">MF<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">4</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ine Cuijpers &middot; 5 diensten dit seizoen">IC<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">5</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Sef Daniels &middot; 5 diensten dit seizoen">SD<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">5</i></span><span style="display:inline-flex;align-items:center;justify-content:center;position:relative;width:34px;height:34px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Anna Smeets &middot; 5 diensten dit seizoen">AS<i style="position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;border-radius:7px;background:#fff;border:1px solid #999;font-size:9px;font-style:normal;line-height:12px;text-align:center;color:#444;">5</i></span></div>
-                    <div class="wf-spacer"></div>
-                    <div class="wf-subtitle">Gestippeld: nog geen dienst &middot; lichtgrijs: 1 of 2 &middot; donker: 3 of meer</div>
+            <div class="wf-columns">
+                <div class="wf-col">
+                <div class="wf-card">
+                    <div class="wf-veldrij">
+                        <div class="wf-input" style="flex:2">Zoek een lid&hellip;</div>
+                        <div class="wf-input wf-kiesveld" style="flex:1">Alle groepen</div>
+                    </div>
+                    <table class="wf-ledentabel">
+                        <tr>
+                            <th><u>Naam</u></th>
+                            <th class="wf-getal"><u>Diensten</u> &uarr;</th>
+                            <th class="wf-getal"><u>Afgemeld</u></th>
+                            <th class="wf-breed">Laatste dienst</th>
+                            <th class="wf-breed">Volgende dienst</th>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Hub Simons</strong><span class="wf-ledentabel-onder">Overige leden</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-breed">&ndash;</td>
+                            <td class="wf-breed">&ndash;</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Karin Peeters</strong><span class="wf-ledentabel-onder">Aanhang van RV11 en bestuur</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-af">2</span></td>
+                            <td class="wf-breed">&ndash;</td>
+                            <td class="wf-breed">&ndash;</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Math Reijnders</strong><span class="wf-ledentabel-onder">Raad van Elf</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-af">4</span></td>
+                            <td class="wf-breed">&ndash;</td>
+                            <td class="wf-breed">&ndash;</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Piet Verhoeven</strong><span class="wf-ledentabel-onder">Raad van Elf</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-laag">1</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-breed">&ndash;</td>
+                            <td class="wf-breed">za 6 feb</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Loes Driessen</strong><span class="wf-ledentabel-onder">Aanhang van RV11 en bestuur &middot; 2&times; drankhaler</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-laag">2</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-breed">za 5 dec</td>
+                            <td class="wf-breed">za 6 feb</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Sjaak Nelissen</strong><span class="wf-ledentabel-onder">Overige leden &middot; 1&times; fotograaf</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-laag">2</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-af">1</span></td>
+                            <td class="wf-breed">za 9 jan</td>
+                            <td class="wf-breed">za 6 feb</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Mark Hendriks</strong><span class="wf-ledentabel-onder">Bestuur &middot; 1&times; drankhaler</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-hoog">3</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-af">1</span></td>
+                            <td class="wf-breed">&ndash;</td>
+                            <td class="wf-breed">vr 22 jan</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Truus Janssen</strong><span class="wf-ledentabel-onder">Aanhang van RV11 en bestuur</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-hoog">3</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-af">1</span></td>
+                            <td class="wf-breed">za 5 dec</td>
+                            <td class="wf-breed">za 6 feb</td>
+                        </tr>
+                        <tr onclick="location.href='admin-lid.html'">
+                            <td><strong>Anna Smeets</strong><span class="wf-ledentabel-onder">Overige leden</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-hoog">5</span></td>
+                            <td class="wf-getal"><span class="wf-telpil wf-tel-nul">0</span></td>
+                            <td class="wf-breed">za 9 jan</td>
+                            <td class="wf-breed">vr 5 feb</td>
+                        </tr>
+                    </table>
+                    <div class="wf-subtitle wf-ledentabel-meer">&hellip; en 33 leden meer</div>
+                </div>
+                </div>
+                <div class="wf-sidebar">
+                    <div class="wf-card">
+                        <span class="wf-label">Vastelaovend 2026/2027</span>
+                        <div class="wf-spacer"></div>
+                        <div class="wf-list-item"><span style="flex:1">Diensten ingedeeld</span><strong>96</strong></div>
+                        <div class="wf-list-item"><span style="flex:1">Afmeldingen</span><strong>58</strong></div>
+                        <div class="wf-list-item"><span style="flex:1">Leden nog zonder dienst</span><strong>6</strong></div>
+                        <div class="wf-subtitle">Elke werkdienst telt mee, ook als die nog komt of nog in een concept staat.</div>
+                    </div>
                 </div>
             </div>
 
         </div>
 
         <div class="wf-footer">
-            admin-verdeling.html &mdash; UC-012: wie is aan de beurt? (ronde 21, FO 9.2); bereikbaar via de strook in de Rolbezetting
+            admin-verdeling.html &mdash; UC-012: diensten en afmeldingen. Eenvoudige tabel: per lid groep, aantal diensten en afmeldingen dit seizoen, laatste en volgende dienst. Kolomkop klikken = sorteren (standaard minste diensten eerst); een rij opent het lid. Op mobiel: naam, diensten, afgemeld.
         </div>
     </div>
 </body>

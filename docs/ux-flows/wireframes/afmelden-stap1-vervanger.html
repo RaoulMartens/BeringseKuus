@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1095,12 +1122,12 @@
             <a href="programma.html" class="wf-link">
                 <div class="wf-topnav-item">Programma</div>
             </a>
-            <a href="admin-activiteiten.html" class="wf-link">
-                <div class="wf-topnav-item">Beheer</div>
+            <a href="mijn-diensten.html" class="wf-link">
+                <div class="wf-topnav-item">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <span class="wf-subtitle">Mark Hendriks</span>
-            <div class="wf-icon-placeholder"></div>
+            <a href="admin-activiteiten.html" class="wf-link"><span class="wf-beheerlink">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Mark Hendriks</span><div class="wf-icon-placeholder"></div></a>
         </div>
 
         <div class="wf-nav">
@@ -1124,14 +1151,10 @@
                     <div class="wf-card">
                         <div class="wf-input">Typ een naam&hellip;</div>
                         <div class="wf-spacer"></div>
+                        <span class="wf-label wf-kies-kop">Kunnen overnemen (10)</span>
                         <a href="afmelden-stap1-bevestigen.html" class="wf-link">
                             <div class="wf-list-item">
-                                <span style="flex:1">Wil Coenen</span>
-                            </div>
-                        </a>
-                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
-                            <div class="wf-list-item">
-                                <span style="flex:1">Karin Peeters</span>
+                                <span style="flex:1">Dirk Stevens</span>
                             </div>
                         </a>
                         <a href="afmelden-stap1-bevestigen.html" class="wf-link">
@@ -1139,6 +1162,51 @@
                                 <span style="flex:1">Hub Simons</span>
                             </div>
                         </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Joke Wolters</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Jos Kuijpers</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Marij Peeters</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Nicole Hofman</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Ria Coolen</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Sandra Crombach</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Tom Aarts</span>
+                            </div>
+                        </a>
+                        <a href="afmelden-stap1-bevestigen.html" class="wf-link">
+                            <div class="wf-list-item">
+                                <span style="flex:1">Wil Coenen</span>
+                            </div>
+                        </a>
+                        <details class="wf-kan-niet" style="margin-top:12px">
+                            <summary>Kunnen niet (31)</summary>
+                            <p><strong>Afgemeld (15)</strong><br>B&egrave;r Jacobs, Corrie Lemmens, Door Cuijpers, Fons Reijnders, Frans Peeters, Harry Smeets, Jan Geurts, Lies Janssen, Mia Houben, Mieke Custers, Nel Hermans, Riet Gielen, Sjef Willems, Tiny Vossen, Wiel Hendrikx</p>
+                            <p><strong>Heeft al een plek (16)</strong><br>Anne Smeets, Bert Claessens, Chris Nijssen, Ger Hermans, Huub Verhaegh, Leon Schreurs, Loes Driessen, Math Reijnders, Piet Verhoeven, Pieter Jacobs, Rob Lemmens, Sjaak Nelissen, Theo Verstraten, Ton Gubbels, Truus Janssen, Wim Coumans</p>
+                        </details>
                     </div>
                 </div>
                 <div class="wf-sidebar">

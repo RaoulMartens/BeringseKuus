@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1093,14 +1120,14 @@
                 <div class="wf-topnav-item">Start</div>
             </a>
             <a href="programma-raadslid.html" class="wf-link">
-                <div class="wf-topnav-item active">Programma</div>
+                <div class="wf-topnav-item">Programma</div>
             </a>
-            <a href="alleen-bestuur.html" class="wf-link">
-                <div class="wf-topnav-item">Beheer</div>
+            <a href="mijn-diensten-raadslid.html" class="wf-link">
+                <div class="wf-topnav-item active">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <span class="wf-subtitle">Ton Gubbels</span>
-            <div class="wf-icon-placeholder"></div>
+            <a href="alleen-bestuur.html" class="wf-link"><span class="wf-beheerlink">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Ton Gubbels</span><div class="wf-icon-placeholder"></div></a>
         </div>
 
         <div class="wf-nav">
@@ -1108,44 +1135,37 @@
             <span></span>
         </div>
 
-        <div class="wf-header">Vastelaovend 2026/2027</div>
+        <div class="wf-header">Mijn diensten</div>
 
         <div class="wf-content">
 
             <div class="wf-columns">
                 <div class="wf-col">
-                    <div class="wf-tegels">
-                        <a href="programma-raadslid.html" class="wf-link"><div class="wf-tegel"><b>Alle activiteiten</b>8 komende</div></a>
-                        <a href="mijn-diensten-raadslid.html" class="wf-link"><div class="wf-tegel wf-actief"><b>Mijn diensten</b>2 komende</div></a>
-                    </div>
                 <div class="wf-card">
                     <span class="wf-label">Komende diensten</span>
                     <div class="wf-spacer"></div>
-                    <a href="welkom-raadslid.html" class="wf-link"><div class="wf-list-item">
-                        <span class="wf-datum">vr 22 januari</span>
-                        <span style="flex:1"><strong>Bonte Avond</strong> &mdash; 18:30 &mdash; De Kuus</span>
-                        <span class="wf-badge">bak</span>
-                    </div></a>
+                    <a href="welkom-raadslid.html" class="wf-link">
+                        <div class="wf-list-item">
+                            <span class="wf-datum">vr 22 januari</span>
+                            <span style="flex:1"><strong>Bonte Avond</strong> &mdash; 18:30 &mdash; De Kuus</span>
+                            <span class="wf-badge">bak</span>
+                        </div>
+                    </a>
                     <div class="wf-list-item">
-                        <span class="wf-datum">za 23 januari</span>
-                        <span style="flex:1"><strong>Bonte Avond</strong> &mdash; 18:30 &mdash; De Kuus</span>
-                        <span class="wf-badge">bak</span>
-                    </div>
+                            <span class="wf-datum">za 23 januari</span>
+                            <span style="flex:1"><strong>Bonte Avond</strong> &mdash; 18:30 &mdash; De Kuus</span>
+                            <span class="wf-badge">bak</span>
+                        </div>
                 </div>
                 </div>
                 <div class="wf-sidebar">
-                    <div class="wf-card wf-mobiel-onderaan">
-                        <span class="wf-title">In je agenda</span>
-                        <div class="wf-subtitle" style="margin-top:4px">Alle activiteiten in de agenda
-                        van je telefoon, ook als er iets verandert.</div>
+                    <div class="wf-card wf-niet-op-mobiel">
+                        <span class="wf-label">Je seizoen</span>
                         <div class="wf-spacer"></div>
-                        <a href="agenda.html" class="wf-link"><div class="wf-button-secondary">Zet in je agenda</div></a>
-                    </div>
-<div class="wf-card wf-niet-op-mobiel">
-                        <span class="wf-title">&ldquo;Merge kumt later&rdquo;</span>
-                        <div class="wf-spacer"></div>
-                        <div class="wf-foto">foto prins en adjudant</div>
-                        <div class="wf-subtitle">Prins Bram I en Adjudant Koen</div>
+                        <div class="wf-kaartje-stops wf-seizoen">
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot"></span><strong>22 jan</strong><span class="wf-kaartje-naam">Bonte Avond<br><span class="wf-subtitle">bak</span></span></div>
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot"></span><strong>23 jan</strong><span class="wf-kaartje-naam">Bonte Avond<br><span class="wf-subtitle">bak</span></span></div>
+                        </div>
                     </div>
                 </div>
             </div>
