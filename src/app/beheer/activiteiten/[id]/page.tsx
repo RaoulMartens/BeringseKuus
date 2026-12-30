@@ -8,7 +8,12 @@ import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
 import { Lijst, Lijstrij } from '@/components/lijst/lijst';
 import { Melding } from '@/components/melding/melding';
-import { NietOpgeslagen, OngedaanKnop, Wijzigingsstand } from '@/components/nietopgeslagen/nietopgeslagen';
+import {
+  NietOpgeslagen,
+  OngedaanKnop,
+  OpslaanKnop,
+  Wijzigingsstand,
+} from '@/components/nietopgeslagen/nietopgeslagen';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Statuspaneel } from '@/components/statuspaneel/statuspaneel';
 import { eisBeheer } from '@/lib/beheer';
@@ -131,16 +136,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
                 </Knop>
               }
             >
-              <Knop
-                type="submit"
-                soort="positief"
-                icoon="opslaan"
-                formulier={FORMULIER_ID}
-                naam="actie"
-                waarde="opslaan"
-              >
-                Indeling opslaan
-              </Knop>
+              <OpslaanKnop formulier={FORMULIER_ID}>Indeling opslaan</OpslaanKnop>
               <OngedaanKnop />
             </Statuspaneel>
           ) : gepubliceerd ? (
@@ -166,16 +162,7 @@ export default async function Activiteit({ params }: { params: Promise<{ id: str
                 </>
               }
             >
-              <Knop
-                type="submit"
-                soort="positief"
-                icoon="opslaan"
-                formulier={FORMULIER_ID}
-                naam="actie"
-                waarde="opslaan"
-              >
-                Wijzigingen opslaan
-              </Knop>
+              <OpslaanKnop formulier={FORMULIER_ID}>Wijzigingen opslaan</OpslaanKnop>
               <OngedaanKnop />
             </Statuspaneel>
           ) : (

@@ -91,7 +91,13 @@ export function InlogFormulier({ alVerstuurd, adresOngeldig }: Eigenschappen) {
   }
 
   return (
-    <Kaart titel="Log in met je e-mailadres">
+    <Kaart
+      titel={
+        <>
+          Log in met je <span className={stijl.heel}>e-mailadres</span>
+        </>
+      }
+    >
       <p>
         Vul het e-mailadres in waarmee je bij de vereniging staat. Je krijgt een code in je mail. Daarmee log
         je hier in. Een wachtwoord heb je niet nodig.

@@ -117,7 +117,11 @@ export function Lidformulier({
           naam="groep"
           legenda="Groepen"
           uitleg="Leden zien alleen activiteiten van hun groepen."
-          opties={groepen.map((g) => ({ waarde: g.id, label: g.naam, toelichting: `${g.aantal} leden` }))}
+          opties={groepen.map((g) => ({
+            waarde: g.id,
+            label: g.naam,
+            toelichting: g.aantal === 1 ? '1 lid' : `${g.aantal} leden`,
+          }))}
           gekozen={begin.groepen}
           vast
           onWijzig={(groepen) => zet({ groepen })}

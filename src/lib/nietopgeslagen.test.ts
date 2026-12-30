@@ -6,6 +6,7 @@ import {
   verschilLid,
   wegVanPagina,
   weggooiVraag,
+  zelfdeInvoer,
   type ActiviteitNamen,
   type Invoer,
 } from './nietopgeslagen';
@@ -52,6 +53,16 @@ describe('leesInvoer', () => {
     f.append('groep', 'b');
     f.append('$ACTION_ID_x', '');
     expect(leesInvoer(f)).toEqual({ groep: ['a', 'b'] });
+  });
+});
+
+describe('zelfdeInvoer', () => {
+  it('ziet elk verschil: een waarde, een veld erbij of eraf, een extra keuze', () => {
+    expect(zelfdeInvoer(begin, { ...begin })).toBe(true);
+    expect(zelfdeInvoer(begin, { ...begin, naam: ['Optocht'] })).toBe(false);
+    expect(zelfdeInvoer(begin, { ...begin, extern: ['on'] })).toBe(false);
+    expect(zelfdeInvoer({ groep: ['a'] }, {})).toBe(false);
+    expect(zelfdeInvoer({ groep: ['a'] }, { groep: ['a', 'b'] })).toBe(false);
   });
 });
 

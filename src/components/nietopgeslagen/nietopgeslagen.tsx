@@ -39,6 +39,8 @@ export interface Melding {
   velden?: string[];
   /** De naam op de kaart als die in het formulier zelf staat (een nieuwe activiteit). */
   naam?: string;
+  /** Is er iets anders dan bij het openen? Dan is er iets op te slaan (OpslaanKnop). */
+  anders?: boolean;
 }
 
 /** Waar iemand heen wilde: een link, terug in de browser, of nergens (alles ongedaan maken). */
@@ -307,6 +309,24 @@ export function Wijzigingsstand({ children }: { children: ReactNode }) {
     <p aria-live="polite" className={aantal > 0 ? stijl.stand : stijl.standaard}>
       {aantal > 0 ? wijzigingenTekst(aantal) : children}
     </p>
+  );
+}
+
+/** Opslaan in het statuspaneel van een activiteit: pas te gebruiken als er iets is gewijzigd, net als bij een lid. */
+export function OpslaanKnop({ formulier, children }: { formulier: string; children: ReactNode }) {
+  const kader = useContext(Staat);
+  return (
+    <Knop
+      type="submit"
+      soort="positief"
+      icoon="opslaan"
+      formulier={formulier}
+      naam="actie"
+      waarde="opslaan"
+      disabled={kader !== null && !kader.stand.anders}
+    >
+      {children}
+    </Knop>
   );
 }
 

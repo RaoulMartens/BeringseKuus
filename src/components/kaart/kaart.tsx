@@ -10,7 +10,7 @@ import { Icoon, type IcoonNaam } from '@/components/icoon/icoon';
 import stijl from './kaart.module.css';
 
 interface Eigenschappen {
-  titel?: string;
+  titel?: ReactNode;
   /** Een icoon voor de titel, in de kleur van de titel (alleen de kaart In je agenda, docs/visueel/INDEX.md punt 67). */
   icoon?: IcoonNaam;
   /** Het kopniveau in de pagina; kies het niveau dat bij de plek in de koppenstructuur hoort. */

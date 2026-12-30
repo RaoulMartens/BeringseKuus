@@ -267,11 +267,28 @@ export default async function Beheer({
     }
   }
 
+  // Voor welke groep een activiteit is: de namen, zodat er "alleen Bestuur" staat.
+  const groepenPerId = new Map<string, string[]>();
+  const metGroep = rijen.filter((rij) => rij.alleen_groepen).map((rij) => rij.activiteit_id);
+  if (metGroep.length > 0) {
+    const [doelgroepen, groepen] = await Promise.all([
+      supabase.from('activiteit_groep').select('activiteit_id, groep_id').in('activiteit_id', metGroep),
+      supabase.from('groepen').select('id, naam').order('volgorde'),
+    ]);
+    const fout = doelgroepen.error ?? groepen.error;
+    if (fout) throw new Error(`doelgroepen niet te lezen: ${fout.code ?? fout.message}`);
+    for (const id of metGroep) {
+      const gekozen = doelgroepen.data?.filter((d) => d.activiteit_id === id).map((d) => d.groep_id) ?? [];
+      groepenPerId.set(id, groepen.data?.filter((g) => gekozen.includes(g.id)).map((g) => g.naam) ?? []);
+    }
+  }
+
   const overzichtsrijen = rijen.flatMap((rij): OverzichtRij[] =>
     // Zonder afmeld-deadline geldt het minimum niet (BA-5): dan is er ook geen "te weinig" om te melden.
     maakRij(
       { ...rij, min_aanwezigen: heeftDeadline.has(rij.activiteit_id) ? rij.min_aanwezigen : null },
       tijdPerId.get(rij.activiteit_id) ?? null,
+      groepenPerId.get(rij.activiteit_id),
     ),
   );
   const overzicht = maakOverzicht(overzichtsrijen, vandaagInNederland(new Date()), filter);

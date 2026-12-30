@@ -26,6 +26,15 @@ export function leesInvoer(formulier: FormData): Invoer {
   return uit;
 }
 
+/** Staat er in het formulier precies hetzelfde als bij het openen? Strenger dan de lijst met wijzigingen: bij twijfel is het anders. */
+export function zelfdeInvoer(a: Invoer, b: Invoer): boolean {
+  const namen = Object.keys(a);
+  return (
+    namen.length === Object.keys(b).length &&
+    namen.every((naam) => JSON.stringify(a[naam]) === JSON.stringify(b[naam]))
+  );
+}
+
 export interface ActiviteitNamen {
   /** De plekken waarmee het scherm opende. */
   plekken: { id: string; rol: string; bezetter: string | null }[];

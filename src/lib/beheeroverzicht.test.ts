@@ -32,6 +32,7 @@ function rij(naam: string, datum: string, rest: Partial<OverzichtRij> = {}): Ove
     aanwezigenRaad: 30,
     minAanwezigen: 13,
     alleenGroepen: false,
+    groepen: [],
     tijd: null,
     ...rest,
   };
@@ -53,6 +54,7 @@ const WIREFRAME: OverzichtRij[] = [
     aanwezigen: 9,
     aanwezigenRaad: 9,
     alleenGroepen: true,
+    groepen: ['Bestuur'],
     minAanwezigen: null,
   }),
   rij('Oud papier noord', '2027-02-05', {
@@ -111,9 +113,18 @@ describe('maakOverzicht', () => {
   it('zet de rest onder "Op orde" met het aantal aanwezigen', () => {
     expect(overzicht.opOrde.map((r) => [r.dag, r.naam, r.aanwezigheid])).toEqual([
       ['za 23 januari', 'Bonte Avond', '30 aanwezig'],
-      ['ma 25 januari', 'Bestuursvergadering', '9 aanwezig · alleen voor een groep'],
+      ['ma 25 januari', 'Bestuursvergadering', '9 aanwezig · alleen Bestuur'],
       ['za 6 februari', 'Oud papier zuid', '39 aanwezig'],
     ]);
+  });
+
+  it('noemt twee groepen bij naam en telt ze daarna', () => {
+    const aanwezigheid = (groepen: string[]) =>
+      maakOverzicht([rij('Optocht', '2027-02-07', { alleenGroepen: true, groepen })], VANDAAG, 'alles')
+        .opOrde[0]?.aanwezigheid;
+    expect(aanwezigheid(['Bestuur', 'Raad van Elf'])).toBe('30 aanwezig · alleen Bestuur en Raad van Elf');
+    expect(aanwezigheid(['A', 'B', 'C'])).toBe('30 aanwezig · alleen voor 3 groepen');
+    expect(aanwezigheid([])).toBe('30 aanwezig · alleen voor een groep');
   });
 
   it('geeft een concept het label en geen aanwezigen (leden zien het nog niet)', () => {

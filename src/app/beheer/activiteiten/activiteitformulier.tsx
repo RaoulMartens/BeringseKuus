@@ -16,7 +16,13 @@ import { Veld } from '@/components/veld/veld';
 import { Tekstvak } from '@/components/veld/tekstvak';
 import { TEKENS_NAAM, TEKENS_NOTITIE } from '@/lib/activiteitformulier';
 import { bakUitTekst, type BakPlek } from '@/lib/bak';
-import { leesInvoer, verschilActiviteit, type ActiviteitNamen, type Invoer } from '@/lib/nietopgeslagen';
+import {
+  leesInvoer,
+  verschilActiviteit,
+  zelfdeInvoer,
+  type ActiviteitNamen,
+  type Invoer,
+} from '@/lib/nietopgeslagen';
 
 import { slaActiviteitOp, type FormulierStaat } from './acties';
 import { Bak } from './bak';
@@ -121,7 +127,11 @@ export function Activiteitformulier({
       const nu = leesInvoer(new FormData(el));
       invoerBijBegin.current ??= nu;
       const verschil = verschilActiviteit(invoerBijBegin.current, nu, namen);
-      meld({ ...verschil, naam: activiteitId === null ? nu.naam?.[0]?.trim() : undefined });
+      meld({
+        ...verschil,
+        naam: activiteitId === null ? nu.naam?.[0]?.trim() : undefined,
+        anders: !zelfdeInvoer(invoerBijBegin.current, nu),
+      });
     };
     // Na een klik of toets eerst React laten tekenen, dan meten.
     const straks = () => window.setTimeout(meet, 0);
