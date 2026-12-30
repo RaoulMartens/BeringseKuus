@@ -31,7 +31,9 @@ af moet zijn (bouwgids 13.3).
 | Welkom — niets gepland | Lege staat | [welkom-leeg.html](wireframes/welkom-leeg.html) | UC-001 AF-1 |
 | Welkom — twee activiteiten | Alle activiteiten van vandaag tonen, op tijd; wat voorbij is verdwijnt (FO 7.1, R11, R16) | [welkom-twee.html](wireframes/welkom-twee.html) | UC-001 AF-8 |
 | Welkom — afgemeld | Status tonen + intrekken aanbieden | [welkom-afgemeld.html](wireframes/welkom-afgemeld.html) | UC-001 AF-3 |
+| Welkom — beheeraccount | Een account dat niet meetelt als lid krijgt geen status en geen Afmelden | [welkom-beheeraccount.html](wireframes/welkom-beheeraccount.html) | UC-001 AF-9 |
 | Ruilen — vervanger kiezen | Uitkomst van onderlinge afstemming vastleggen | [ruilen-kies-vervanger.html](wireframes/ruilen-kies-vervanger.html) | UC-002 |
+| Ruilen — naam gezocht | Zien of een bepaalde persoon kan, en zo niet waarom | [ruilen-kies-vervanger-zoeken.html](wireframes/ruilen-kies-vervanger-zoeken.html) | UC-002 stap 4 |
 | Ruilen — bevestigen | Onomkeerbare stap expliciet maken | [ruilen-bevestigen.html](wireframes/ruilen-bevestigen.html) | UC-002 |
 | Ruilen — gelukt | Bevestigen + doorstap naar afmelden | [ruilen-gelukt.html](wireframes/ruilen-gelukt.html) | UC-002 |
 | Ruilen geweigerd — vervanger net afgemeld | Alleen bij gelijktijdigheid (R5) | [ruilen-fout-afgemeld.html](wireframes/ruilen-fout-afgemeld.html) | UC-002 AF-1 |
@@ -41,6 +43,7 @@ af moet zijn (bouwgids 13.3).
 | Afmelden stap 1 — overdracht bevestigen | Onomkeerbare stap, stap 2 aangekondigd | [afmelden-stap1-bevestigen.html](wireframes/afmelden-stap1-bevestigen.html) | UC-003 AF-1 → UC-002 |
 | Afmelden stap 2 — afmelding bevestigen | Afronden waar het lid aan begon | [afmelden-stap2-bevestigen.html](wireframes/afmelden-stap2-bevestigen.html) | UC-003 |
 | Afmelden — bevestigen | Afmelding + optionele toelichting | [afmelden-bevestigen.html](wireframes/afmelden-bevestigen.html) | UC-003 |
+| Afmelden — na de deadline | Zeggen wat de deadline voor jou betekent, niet alleen dat hij voorbij is | [afmelden-na-deadline.html](wireframes/afmelden-na-deadline.html) | UC-003 |
 | Afmelden — gelukt | Bevestigen + intrekken aanbieden | [afmelden-gelukt.html](wireframes/afmelden-gelukt.html) | UC-003 |
 | Afmelden geblokkeerd — ondergrens | Foutpad R8 | [afmelden-fout-ondergrens.html](wireframes/afmelden-fout-ondergrens.html) | UC-003 AF-3 |
 | Welkom — BOB | Geen knop Afmelden: het nummer van de eindverantwoordelijke (R4, interactiecheck B4) | [welkom-bob.html](wireframes/welkom-bob.html) | UC-003 AF-2 |
@@ -116,13 +119,15 @@ Volledige beschrijving met preconditions, stappen en alternative flows:
 | welkom.html | Knop "Dienst overdragen" | ruilen-kies-vervanger.html |
 | welkom.html | Knop "Afmelden" (lid heeft ruilbare rol) | afmelden-eerst-ruilen.html |
 | welkom.html | Variantenblok (prototype-navigatie) | welkom-leeg · welkom-afgemeld · welkom-bob · afmelden-fout-ondergrens · ruilen-fout-afgemeld · ruilen-fout-dubbel |
-| ruilen-kies-vervanger.html | Lid "Wil Coenen" / "Karin Peeters" / "Hub Simons" | ruilen-bevestigen.html |
+| ruilen-kies-vervanger.html | Een van de tien leden die kunnen | ruilen-bevestigen.html |
+| ruilen-kies-vervanger.html | Zoekveld "Typ een naam…" | ruilen-kies-vervanger-zoeken.html |
+| ruilen-kies-vervanger-zoeken.html | Lid "Marij Peeters" | ruilen-bevestigen.html |
 | ruilen-bevestigen.html | Knop "Ja, dienst overdragen" | ruilen-gelukt.html |
 | ruilen-gelukt.html | Knop "Ook afmelden" (secundair) | afmelden-bevestigen.html |
 | ruilen-fout-afgemeld.html | Knop "Iemand anders kiezen" | ruilen-kies-vervanger.html |
 | ruilen-fout-dubbel.html | Knop "Iemand anders kiezen" | ruilen-kies-vervanger.html |
 | afmelden-eerst-ruilen.html | Knop "Beginnen met stap 1" | afmelden-stap1-vervanger.html |
-| afmelden-stap1-vervanger.html | Lid "Wil Coenen" / "Karin Peeters" / "Hub Simons" | afmelden-stap1-bevestigen.html |
+| afmelden-stap1-vervanger.html | Een van de tien leden die kunnen | afmelden-stap1-bevestigen.html |
 | afmelden-stap1-bevestigen.html | Knop "Ja, dienst overdragen" | afmelden-stap2-bevestigen.html |
 | afmelden-stap2-bevestigen.html | Knop "Afmelden bevestigen" | afmelden-gelukt.html |
 | afmelden-bevestigen.html | Knop "Afmelden bevestigen" | afmelden-gelukt.html |
@@ -138,6 +143,8 @@ Volledige beschrijving met preconditions, stappen en alternative flows:
 | admin-wijzigingen-opslaan.html | Opslaan | admin-activiteiten-opgeslagen.html |
 | admin-activiteit-bewerken.html | "← Terug naar activiteiten" of "Alles ongedaan maken" met open wijzigingen | admin-wijzigingen-weggooien.html |
 | admin-wijzigingen-weggooien.html | Weggooien | admin-activiteiten.html |
+| admin-activiteit-nieuw.html | "← Terug naar activiteiten" met iets ingevuld | admin-activiteit-nieuw-weggooien.html |
+| admin-lid-gewijzigd.html | "← Terug naar leden" of "Alles ongedaan maken" | admin-lid-weggooien.html |
 | admin-activiteit-onvolledig.html (en de andere conceptschermen) | "Concept verwijderen" onderaan het statuspaneel | admin-concept-verwijderen.html |
 | admin-concept-verwijderen.html | "Concept verwijderen" / "Annuleren" | admin-activiteiten-verwijderd.html / admin-activiteit-onvolledig.html |
 | admin-activiteit-nieuw.html &middot; admin-activiteit-onvolledig.html | Opslaan als concept | admin-activiteiten-concept.html |
@@ -160,7 +167,7 @@ Volledige beschrijving met preconditions, stappen en alternative flows:
 | admin-activiteit-nieuw.html · admin-activiteit-onvolledig.html (en de keuzelijstvarianten) | Veld Voor wie | admin-activiteit-voor-wie-concept.html |
 | admin-activiteit-voor-wie-concept.html | Een groep | admin-activiteit-onvolledig.html |
 | admin-activiteit-voor-wie.html | Bestuur, Raad van Elf, Dames of Overige leden | admin-wijzigingen-opslaan-groep.html |
-| welkom.html | Knop Al je diensten (eigen rij in de rolbezetting) | mijn-diensten.html |
+| elk ingelogd scherm | Onderdeel Mijn diensten in de bovenbalk (sinds 24-11-2026; de knop "Al je diensten" op Start en de kaart "Mijn diensten" zijn vervallen) | mijn-diensten.html |
 | welkom-afgemeld.html | Kaart Mijn diensten · 3 komende (zijkolom) | mijn-diensten.html |
 | agenda.html | Link kopiëren (Android) | agenda-android.html |
 | admin-activiteiten.html | Rij za 23 januari Bonte Avond (Op orde) | admin-activiteit-bewerken-za.html |
@@ -188,7 +195,7 @@ Volledige beschrijving met preconditions, stappen en alternative flows:
 
 | Patroon | Toepassing |
 |---------|------------|
-| **Topnav** | Drie items: Start, Programma en Beheer (alleen bestuursleden), het actieve gemarkeerd. "Mijn diensten" stond eerst in het template maar kwam in geen enkele bron voor en is toen geschrapt. Op 15-10-2026 vraagt de opdrachtgever er wel om; het wordt **geen vierde item** maar een wisselaar bovenaan het programma ("Alles" / "Mijn diensten", zelfde patroon als de filtertellers in beheer), met een kaart "Mijn diensten" op het welkomscherm (eerst een link in de kop, zie de twaalfde ronde). Het is dezelfde lijst, anders gefilterd, en zo blijft de bovenbalk kort. Zie UC-007. |
+| **Topnav** | **Sinds 24-11-2026:** drie onderdelen, Start · Programma · Mijn diensten, het actieve gemarkeerd. **Beheer** is geen onderdeel meer maar een kleine knop naast je naam (alleen voor beheerders; actief op een beheerscherm), zodat de balk voor een beheerder niet langer is dan voor een lid. Mijn diensten stond eerst op het template, werd geschrapt, kwam op 15-10-2026 terug als wisselaar bovenaan het programma en staat nu in de balk: de opdrachtgever wil het hoger in de opbouw. Zie "Mijn diensten in de bovenbalk (24-11-2026)" hieronder en UC-007. |
 | **Terug-link** | Elk vervolgscherm heeft `← Terug` in de subnavigatie, naar het logisch voorgaande scherm. De subnavigatie bevat verder niets: een schermnaam daar herhaalt alleen de kop eronder. |
 | **Eén plek per boodschap** | Waar je in een taak zit, staat op één plek: de stapbadges. Niet ook nog in de subnavigatie, de paginakop en een kaartlabel — vier formuleringen van hetzelfde maken het niet duidelijker, alleen drukker. De kop zegt wat dit scherm doet ("Overdracht bevestigen"), de badges waar dat in het geheel zit. |
 | **Geen cijfers zonder onderbouwing** | Het aantal aanwezigen staat alleen op het blokkadescherm, waar het een weigering verantwoordt. Op de gewone afmeldschermen is het weggelaten: het systeem kan het getal wel afleiden (actieve leden minus afmeldingen) maar een lid krijgt de onderliggende lijst nergens te zien en kan het dus niet narekenen, en zichtbaar maken hoeveel ruimte er nog boven de ondergrens is, zet aan tot racen — terwijl "wie het eerst komt" juist een bewuste keuze van het FO is, geen wedstrijd om te promoten. |
@@ -248,7 +255,7 @@ en "Op orde". Per regel staat één kort zinnetje op een vaste plek, en dat zinn
 versie met stipjes (één per plek) was compacter, maar de doelgroep — vrijwilligers die de computer
 vooral voor e-mail gebruiken — leest woorden sneller dan symbolen. "Morgen" staat op de plek van
 de datum, zoals in een mailprogramma; "concept" is het enige label, omdat het over de status gaat.
-Achter de naam staat de verzameltijd, zoals in het ledenprogramma: op één dag kunnen meerdere activiteiten staan.
+Achter de naam staat de starttijd, zoals in het ledenprogramma (30-12-2026: in de app stond hier de verzameltijd en in het programma de starttijd, waardoor dezelfde activiteit twee tijden leek te hebben): op één dag kunnen meerdere activiteiten staan.
 Per regel staat ook hoeveel mensen er aanwezig zijn: plekken bezet is de helft van \"op orde\", genoeg
 mensen de andere helft. Zit een activiteit dicht bij het minimum, dan staat er \"14 aanwezig (minimaal 13)\"
 en komt hij onder \"Vraagt aandacht\" — daarna kunnen leden zich niet meer afmelden. Het minimum staat
@@ -321,7 +328,7 @@ viel op een telefoon half buiten beeld, met het statuspaneel en de knoppen helem
   dan de rest. Bij overdragen komt "Dienst die je overdraagt" boven de lijst met namen. Het
   seizoensblok van het programma gaat helemaal naar onderaan (`.wf-mobiel-onderaan`); het
   staat anders tussen de kop en de lijst.
-- *Dezelfde bovenbalk, compacter.* Start, Programma en Beheer passen op 375px. Het merk en
+- *Dezelfde bovenbalk, compacter.* Start, Programma en Mijn diensten passen op 375px (24-11-2026). De knop Beheer staat op mobiel niet in de balk: met hem erbij was het te krap (de bouwer: "heel krap op kleinere telefoontjes"). Een beheerder komt er via het bolletje rechtsboven, naar Mijn account, waar bovenaan een kaart Beheer met de knop "Naar Beheer" staat. Het merk en
   de naam vallen weg; de avatar blijft. Geen tabbalk onderaan: dat zou een tweede
   navigatiepatroon zijn naast dat van desktop.
 - *Knoppen over de volle breedte*, in dezelfde volgorde als op desktop. Een groot doel voor de
@@ -397,6 +404,30 @@ De opdrachtgever, die de mensen kent, kan dat in de app doen. De procedure veran
 **Schermen** (8, `ronde19_beheerders.py`): overzicht `admin-beheerders`, kiezen, beheerder maken bevestigen, toegang bevestigen,
 rechten intrekken bevestigen, en drie keer het overzicht met een melding. Ingang: kaart "Beheerders" in de zijkolom van het
 activiteitenoverzicht, met als regel de taak ("1 toegang bevestigen"), zoals "Vraagt aandacht" dat voor activiteiten doet.
+
+### Leden beheren in de app (UC-013, voorstel 26-11-2026)
+
+De opdrachtgever en de beheerders moeten leden kunnen bekijken en op inactief zetten zonder de bouwer. **7 schermen**, op het patroon van beheerders beheren:
+- *Sorteren op werk*: "Vraagt aandacht" bovenaan (wie nog niet is ingelogd), daaronder alle actieve leden met een zoekveld. De tegels actief/inactief zijn het filter.
+- *Eén lid = één scherm* met hetzelfde statuspaneel als een activiteit: wijzigingen gaan door bij Opslaan, de tekstlink "Op inactief zetten" onderaan.
+- *Bevestigen op een eigen pagina* met vooraf wat er open valt en dat er geen bericht uitgaat; melding in de woorden van de knop (B3).
+- *Het e-mailadres blijft staan*: daarmee logt het lid in. Naam en e-mail wijzig je hier niet (R33).
+- *Toevoegen, uitnodiging opnieuw sturen, adres corrigeren en importeren (27-11-2026, 13 schermen, UC-013 AF-4 t/m AF-7):* ze maken een inlogaccount, en dat mag niet vanuit de app. Daarom zet de app een opdracht klaar en maakt de taken-Worker het account aan (BA-11).
+- *Een lid toevoegen is één formulier, daarna één bevestigingspagina* (er gaat een mail naar iemand anders). De knop is uit tot alles klopt en het paneel zegt wat nog nodig is. Telefoon is niet verplicht: het lid vult het zelf in op Mijn account (UC-011).
+- *Het e-mailadres corrigeren kan alleen zolang het lid nooit is ingelogd.* Aanleiding: twee leden hadden bij de uitnodiging van 14-11 een verkeerd adres. Daarna is het adres de sleutel van het inloggen en wijzig je het hier niet meer (R33).
+- *Importeren volgt het patroon van activiteiten in bulk:* sjabloon, bestand, controle (eerst wat niet kan, dan wat al bestaat, dan wat erbij komt), alles of niets.
+
+### Wijzigingenlog (UC-015, voorstel 27-11-2026)
+
+- *Eén scherm met filters in de zijkolom, geen losse schermen per soort.* Een beheerder wil meestal weten "wie heeft Piet van die dienst gehaald": Diensten is het filter dat dat beantwoordt.
+- *Per dag gegroepeerd, van nieuw naar oud, wie vet en wat eronder.* Zelfde regelopbouw als de andere lijsten (naam vet, daaronder de toelichting); het uur rechts.
+- *Alleen-lezen.* Er is niets te wijzigen of wissen; het is bewijs, geen takenlijst. Daarom staat het niet onder "Vraagt aandacht" maar als rij in Ledenbeheer.
+- *Geen afmeldingen met reden en geen e-mailadressen* (R42).
+
+### Oud papier automatisch (UC-014)
+
+Geen scherm. Het systeem maakt concepten aan op de eerste vrijdag en zaterdag van de maand; de beheerder ziet ze in het gewone overzicht en maakt ze af. Concept (BA-10): niets gaat naar leden voor de beheerder publiceert.
+
 
 **Keuzes en onderbouwing**
 - *Sorteren op werk, in woorden.* "Vraagt aandacht" bovenaan met de taak ("Toegang bevestigen"), daaronder wie beheerder is. Zelfde logica als het activiteitenoverzicht.
@@ -486,13 +517,13 @@ terug-links en zijkaarten op een rij). Houd deze regels aan bij elk nieuw scherm
 
 | Handeling | Zo werkt het overal |
 |---|---|
-| **Iemand kiezen** | Eén zoekveld met daaronder alleen wie je kunt kiezen. Wie niet beschikbaar is, staat er niet; zoek je op die naam, dan verschijnt hij grijs en niet klikbaar, met de reden. Geldt voor leden (vervanger) en bestuur (plek vullen). |
+| **Iemand kiezen** | Eén zoekveld met daaronder alleen wie je kunt kiezen. Wie niet beschikbaar is, staat er niet; zoek je op die naam, dan verschijnt hij grijs en niet klikbaar, met de reden. Geldt voor leden (vervanger) en bestuur (plek vullen). Bij het kiezen van een vervanger staat wie niet kan ook ingeklapt onder de lijst, per reden (24-12-2026): een lid wil soms weten waarom iemand ontbreekt zonder te raden welke naam. |
 | **Foutscherm** | Alleen voor wat de lijst niet kon voorzien: iets veranderde terwijl je koos. Titel zegt wat er aan de hand is, kaart "Er is niets gewijzigd", knoppen "Iemand anders kiezen" + "Terug naar …". Geen uitlegkaart "waarom deze regel". Bij het bestuur alleen "Terug naar de activiteit": de plek is al gevuld, dus eerst zie je de actuele stand; wie toch iemand anders wil, klikt daar op de naam. |
 | **Fout buiten het lid om** | Pagina niet gevonden, algemene fout en storing: titel zegt wat er aan de hand is, de zin "Dat ligt niet aan jou" (bij een fout of storing), één uitweg naar Start. Een storing stuurt nooit naar Inloggen. |
 | **Wanneer bevestigen** | Bevestig als het anderen raakt of niet terug te draaien is (dienst overdragen, publiceren, opslaan met berichten). Niet als alleen jij het merkt en je het zo weer ongedaan maakt (afmelding intrekken, opslaan als concept). |
 | **Bevestigen** | Altijd een eigen pagina, nooit een venster eroverheen. Titel is de vraag ("Dienst overdragen aan Wil Coenen?"), één kaart met wat er gebeurt, eventueel één waarschuwing, dan de hoofdknop met het werkwoord en "Annuleren". |
 | **Terugkoppeling** | Na elke handeling zie je dat het gelukt is. Leden krijgen een gelukt-scherm met de volgende stap; het bestuur een melding bovenaan het overzicht, in dezelfde woorden als de knop (gepubliceerd, opgeslagen als concept, wijzigingen opgeslagen). |
-| **Weggaan met open wijzigingen** | Eerst een bevestigingspagina "N wijzigingen weggooien?" met welke wijzigingen het zijn; Weggooien · Annuleren. Geldt voor terug, de bovenbalk en "Alles ongedaan maken". |
+| **Weggaan met open wijzigingen** | Eerst een bevestigingspagina "N wijzigingen weggooien?" met welke wijzigingen het zijn; **Verder bewerken** (groen, voorop) · Weggooien. Hier geen "Annuleren": dat kan ook betekenen "annuleer mijn wijzigingen". De veilige keuze staat voorop, omdat je hier meestal per ongeluk komt. Geldt voor terug, de bovenbalk en "Alles ongedaan maken", bij een activiteit, een concept en een lid. Een nieuwe activiteit heeft geen lijst: "Nieuwe activiteit weggooien?". Is er niets gewijzigd, dan komt de vraag niet. Het tabblad sluiten of verversen geeft de standaardvraag van de browser zelf. |
 | **Woorden** | *Dienst* is wat jij doet bij een activiteit ("Jouw dienst: drankhaler"); *rol* is het soort taak (werker, drankhaler …); *plek* is één regel in de rolbezetting. *Minimaal aanwezig* heet overal zo, ook op het blokkadescherm, en het aantal heet "N aanwezig" (niet "komen"). Het welkomscherm begroet met "Alaaf, [voornaam]"; in de tabel van de activiteit staat als eerste rij "Wanneer": Vandaag, Morgen of de datum. Namen en sfeer in de taal van de vereniging (Vastelaovend, het motto, de eigen activiteitnamen en tijden op x:11); handelingen en meldingen in gewoon Nederlands. Zie "Taal en toon". |
 | **Lay-out** | Twee vormen, niet meer. Bekijken, bewerken en overzichten: hoofdkolom met zijkolom (acties en status rechts). Bevestigen en resultaat: één smalle kolom. Past iets niet, dan wordt de inhoud compacter, niet de lay-out anders. |
 | **Terug** | Elk vervolgscherm heeft linksboven "← Terug naar …" met de naam van waar je heen gaat. |
@@ -819,7 +850,7 @@ De opdrachtgever vroeg om een overzicht voor de beheerders: wie is nog niet aan 
 |---|---|---|
 | Strook "Nog niet aan de beurt · N" | *Wie is er nog niet aan de beurt geweest?* | Bovenin de Rolbezetting, vóór de plekken |
 | Aantallen in de keuzelijst bij een plek | *Wie kies ik nu?* | Op het moment van klikken, bij elke naam |
-| Het raster (`admin-verdeling`) | *Hoe staat iedereen ervoor?* | Eén klik achter de strook ("Alle leden bekijken ›") |
+| Het raster (kaart op `admin-activiteiten`) | *Hoe staat iedereen ervoor?* | Direct zichtbaar op het beheeroverzicht (herzien 27-11-2026; het aparte scherm en de strook zijn vervallen) |
 
 **De strook beweegt mee.** Kies je op dit scherm iemand voor een plek, dan wordt die naam in de strook doorgestreept, ook als je nog niet hebt opgeslagen: de strook toont wie er na jouw keuzes nog overblijft. Dat kan het overzicht niet, want daar weet het systeem nog niet wat je gaat kiezen. De strook is wat je ziet, de keuzelijst is waar je klikt, in dezelfde volgorde.
 
@@ -832,3 +863,37 @@ De opdrachtgever vroeg om een overzicht voor de beheerders: wie is nog niet aan 
 **Wat het niet doet:** geen weging naar zwaarte (FO 9.2: puur aantallen), geen oordeel of iemand "te veel" heeft, geen automatische indeling. Het systeem telt, het bestuur beslist.
 
 **Open (voor de opdrachtgever en de bouwer):** (1) het raster toont alleen het huidige seizoen; is terugkijken nodig? (2) een raadslid dat alleen in de bak zit, staat onder "geen dienst" (de bak is geen dienst); een label "Raad van Elf" achter de naam kan helpen. (3) Op een telefoon is er geen hover: daar toont een tik op een bolletje de naam (te ontwerpen in de visuele versie). (4) De strook past op het activiteitscherm van de beheerder; bij "Meerdere aanmaken" en bij een reeks bewerken (waar je een eindverantwoordelijke kiest, geen plekken) is hij niet nodig. Niet getoetst met de opdrachtgever of leden.
+
+## Mijn diensten in de bovenbalk (24-11-2026)
+
+**Aanleiding.** Na het gesprek met de opdrachtgever: Mijn diensten moet hoger in de opbouw staan. Het was bereikbaar via een knop of kaart op Start en een wisselaar in het programma, en dus nergens een vast onderdeel.
+
+**Onderzochte varianten** (schetsen in `docs/ux-flows/varianten/`, vergelijking op `vergelijking.html`):
+- *Vier onderdelen in de balk.* Niet gekozen: op 375 px te vol voor een beheerder.
+- *Variant 2, gekozen:* Start · Programma · Mijn diensten, Beheer als knop naast je naam. De balk blijft drie onderdelen voor iedereen. Op een telefoon is de balk met de Beheer-knop erbij te krap (de bouwer zag het op een echte telefoon); daar valt de knop weg en staat Beheer als kaart met een knop bovenaan Mijn account, bereikbaar via het bolletje. Overwogen en niet gekozen: een tabbalk onderaan (botst met het statuspaneel dat op mobiel al een balk onderaan is, en met het eerdere besluit voor één navigatiepatroon) en "Diensten" als korter label op mobiel.
+- *Variant 3, niet gekozen:* de balk ongewijzigd en Mijn diensten als vaste kaart op Start. Maakt Start voller; Start toont al kaartje, status en rolbezetting.
+
+**Mijn diensten en Programma (24-11-2026).** Mijn diensten had dezelfde kop en rijen als Programma. Er is gezocht naar een eigen indeling: een grote kaart met je rol (afgewezen: een standaard-kaart die niet bij de stijl past), en drie low-fi alternatieven (`varianten/mijn-diensten-vergelijking.html`: B het kaartje van Start, C een agenda per dag, D een rooster). Het rooster is gebouwd en daarna verlaten ("niet logisch"). **Besluit: Mijn diensten volgt de opmaak van Programma**; het verschil zit in de kop, in dat het alleen jouw diensten zijn, en in de zijkolom zonder motto en foto. Programma blijft het overzicht van alles per maand.
+
+**Gevolgen in het prototype.** De knop "Al je diensten" op je eigen rij en de kaart "Mijn diensten · N komende" op Start vervallen, net als de wisselaar bovenaan het programma en op Mijn diensten: de balk is de ingang en doet de keuze. De keuze "Alle activiteiten / Mijn diensten" op de agenda-schermen (wat komt er in je agenda, BA-7) blijft: dat is een keuze, geen navigatie. Op Mijn diensten is het onderdeel actief. Een beheerder heeft op een beheerscherm de knop Beheer actief en geen onderdeel. Wat niet verandert: de inhoud van Mijn diensten, dat de bak er niet in staat, en dat het BOB-scherm geen eigen ingang kent.
+
+**Nog open.** De wijziging is nog niet in `docs/visueel` en niet in de code. De stippen en kleuren van de balk in het visuele ontwerp horen bij het ontwerp, niet bij de wireframes. De stippen lopen daar rond over drie themakleuren; hoe de vier posities (balk plus Beheer) daarbij horen, moet nog worden gekozen.
+
+
+## Ronde 23: kaart externe bijeenkomsten (15-12-2026)
+
+De kaart "Bestuur: externe bijeenkomsten" (lijst van de opdrachtgever van 7-12: bestuursleden minimaal 3 per seizoen) stond live als lange tekst per regel ("0 van 3 bijgewoond, nog 7 gepland") die in de smalle zijkolom over twee regels liep; elke regel zei bijna hetzelfde. Ontwerp op `admin-activiteiten.html`, onder Indelen:
+
+- **Wat voor iedereen geldt staat één keer bovenaan:** "Minimaal 3 per seizoen. 3 geweest, nog 4 gepland."
+- **Per regel alleen naam en stand** ("1 van 3"), rechts uitgelijnd op één regel, ook wie er al 3 heeft ("3 van 3": geen "Klaar" en geen kleur, de bouwer). De minste staat bovenaan.
+- **Alleen wat afwijkt krijgt een tweede regel:** "1 keer afgemeld" bij wie zich voor een externe bijeenkomst afmeldde.
+- Nog te vragen aan de opdrachtgever: wil het bestuur deze stand zien, en hier of bij Diensten en afmeldingen? Tot die tijd niet gebouwd.
+
+## Ronde 22: Diensten en afmeldingen (10-12-2026)
+
+De opdrachtgever vroeg om een totaaloverzicht van hoe vaak iemand zich afmeldde; dat werd eerst een eigen lijst onder Ledenbeheer. Daarna (de bouwer): het raster met bolletjes eruit, en diensten en afmeldingen samen op één groter scherm dat bruikbaar is bij het indelen (`admin-verdeling.html`, UC-012 herzien).
+
+- **Een tabel, geen raster.** Varianten met een raster en met grote kleurtegels zijn geprobeerd en afgewezen ("hou het simpel"): de beheerder wil vergelijken en sorteren, en dat doet een tabel het best. Kolomkoppen sorteren; de standaard is de minste diensten eerst, de vraag "wie is aan de beurt?".
+- **Rustig.** Geen avatar voor de naam, geen gekleurde getallen in de zijkolom. Alleen de getallen in de tabel krijgen een zacht label in de bestaande statustinten (groen diensten, oranje afmeldingen), zodat een 0 en een uitschieter opvallen zonder dat de tabel schreeuwt.
+- **Uitlijning en lucht.** De tabel loopt tot de rand van de kaart (hover en lijnen lopen door), de tekst staat op de binnenrand en lijnt uit met zoekveld en filter; getallen gecentreerd onder hun kop.
+- **Ingang.** Een eigen kaart "Indelen" naast Ledenbeheer (niet erin: het is indelen, geen ledenbeheer), met de taak in woorden: "6 leden nog zonder dienst".

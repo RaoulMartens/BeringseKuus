@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1095,12 +1122,12 @@
             <a href="programma.html" class="wf-link">
                 <div class="wf-topnav-item">Programma</div>
             </a>
-            <a href="admin-activiteiten.html" class="wf-link">
-                <div class="wf-topnav-item active">Beheer</div>
+            <a href="mijn-diensten.html" class="wf-link">
+                <div class="wf-topnav-item">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <span class="wf-subtitle">Mark Hendriks</span>
-            <div class="wf-icon-placeholder"></div>
+            <a href="admin-activiteiten.html" class="wf-link"><span class="wf-beheerlink active">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Mark Hendriks</span><div class="wf-icon-placeholder"></div></a>
         </div>
 
         <div class="wf-nav">
@@ -1157,7 +1184,7 @@
                             <div class="wf-list-item" data-groep="Iedereen"><span class="wf-vink">&#9745;</span><span style="flex:1">Iedereen</span><span class="wf-subtitle">42 leden</span></div>
                             <div class="wf-list-item" data-groep="Bestuur"><span class="wf-vink">&#9744;</span><span style="flex:1">Bestuur</span><span class="wf-subtitle">9 leden</span></div>
                             <div class="wf-list-item" data-groep="Raad van Elf"><span class="wf-vink">&#9744;</span><span style="flex:1">Raad van Elf</span><span class="wf-subtitle">11 leden</span></div>
-                            <div class="wf-list-item" data-groep="Dames"><span class="wf-vink">&#9744;</span><span style="flex:1">Dames</span><span class="wf-subtitle">14 leden</span></div>
+                            <div class="wf-list-item" data-groep="Aanhang van RV11 en bestuur"><span class="wf-vink">&#9744;</span><span style="flex:1">Aanhang van RV11 en bestuur</span><span class="wf-subtitle">14 leden</span></div>
                             <div class="wf-list-item" data-groep="Overige leden"><span class="wf-vink">&#9744;</span><span style="flex:1">Overige leden</span><span class="wf-subtitle">6 leden</span></div>
                             <a href="admin-wijzigingen-opslaan-groep.html" class="wf-link"><div class="wf-button-secondary" data-klaar="1">Klaar</div></a>
                         </div>
@@ -1303,7 +1330,7 @@
                     <div class="wf-spacer"></div>
                     <div class="wf-veldrij">
                         <div class="wf-veld wf-middel">
-                            <span class="wf-label">Afmeld-deadline</span>
+                            <span class="wf-label">Afmeld-deadline Raad van Elf</span>
                             <div class="wf-input">22 januari 12:00</div>
                         </div>
                         <div class="wf-veld wf-middel">
@@ -1312,7 +1339,16 @@
                         </div>
                     </div>
                     <div class="wf-spacer"></div>
-                    <div class="wf-subtitle">Zonder afmeld-deadline geldt dit minimum niet.</div>
+                    <div class="wf-subtitle">Geldt alleen voor de Raad van Elf. Zonder deadline geldt het minimum niet; 0 is geen minimum.</div>
+                    <div class="wf-spacer"></div>
+                    <div class="wf-veldrij">
+                        <div class="wf-veld wf-middel">
+                            <span class="wf-label">Afmeld-deadline aanhang</span>
+                            <div class="wf-input">20 januari 20:00</div>
+                        </div>
+                    </div>
+                    <div class="wf-spacer"></div>
+                    <div class="wf-subtitle">Voor de aanhang van RV11 en bestuur. Daarna kunnen zij zich niet meer zelf afmelden. Leeg: geen deadline.</div>
                 </div>
                 <div class="wf-card">
                     <span class="wf-title">Afgemeld &mdash; 15</span>

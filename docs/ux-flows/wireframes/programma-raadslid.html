@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1095,12 +1122,12 @@
             <a href="programma-raadslid.html" class="wf-link">
                 <div class="wf-topnav-item active">Programma</div>
             </a>
-            <a href="alleen-bestuur.html" class="wf-link">
-                <div class="wf-topnav-item">Beheer</div>
+            <a href="mijn-diensten-raadslid.html" class="wf-link">
+                <div class="wf-topnav-item">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <span class="wf-subtitle">Ton Gubbels</span>
-            <div class="wf-icon-placeholder"></div>
+            <a href="alleen-bestuur.html" class="wf-link"><span class="wf-beheerlink">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Ton Gubbels</span><div class="wf-icon-placeholder"></div></a>
         </div>
 
         <div class="wf-header">Vastelaovend 2026/2027</div>
@@ -1109,10 +1136,6 @@
 
             <div class="wf-columns">
                 <div class="wf-col">
-                    <div class="wf-tegels">
-                        <a href="programma-raadslid.html" class="wf-link"><div class="wf-tegel wf-actief"><b>Alle activiteiten</b>8 komende</div></a>
-                        <a href="mijn-diensten-raadslid.html" class="wf-link"><div class="wf-tegel"><b>Mijn diensten</b>2 komende</div></a>
-                    </div>
                 <div class="wf-card">
                     <span class="wf-label">Januari 2027</span>
                     <div class="wf-spacer"></div>

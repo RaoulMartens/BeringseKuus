@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1095,12 +1122,12 @@
             <a href="programma.html" class="wf-link">
                 <div class="wf-topnav-item active">Programma</div>
             </a>
-            <a href="admin-activiteiten.html" class="wf-link">
-                <div class="wf-topnav-item">Beheer</div>
+            <a href="mijn-diensten.html" class="wf-link">
+                <div class="wf-topnav-item">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <span class="wf-subtitle">Mark Hendriks</span>
-            <div class="wf-icon-placeholder"></div>
+            <a href="admin-activiteiten.html" class="wf-link"><span class="wf-beheerlink">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Mark Hendriks</span><div class="wf-icon-placeholder"></div></a>
         </div>
 
         <div class="wf-nav">
@@ -1164,6 +1191,7 @@
                         <span class="wf-label">Wie komt er?</span>
                         <div class="wf-spacer"></div>
                         <div class="wf-subtitle"><strong>38</strong> aanwezig &middot; <strong>4</strong> afgemeld</div>
+                        <details class="wf-toon-namen" style="margin-top:8px"><summary>Toon namen</summary><p><strong>Aanwezig</strong><br>Anne Smeets<br>B&egrave;r Jacobs<br>Bert Claessens<br>Chris Nijssen<br>Corrie Lemmens<br>Dirk Stevens<br>Door Cuijpers<br>Fons Reijnders<br>Ger Hermans<br>Harry Smeets<br>Hub Simons<br>Huub Verhaegh<br>Joke Wolters<br>Jos Kuijpers<br>Leon Schreurs<br>Loes Driessen<br>Marij Peeters<br>Mark Hendriks (jij)<br>Math Reijnders<br>Mieke Custers<br>Nel Hermans<br>Nicole Hofman<br>Piet Verhoeven<br>Pieter Jacobs<br>Ria Coolen<br>Riet Gielen<br>Rob Lemmens<br>Sandra Crombach<br>Sjaak Nelissen<br>Sjef Willems<br>Theo Verstraten<br>Tiny Vossen<br>Tom Aarts<br>Ton Gubbels<br>Truus Janssen<br>Wiel Hendrikx<br>Wil Coenen<br>Wim Coumans</p><p><strong>Afgemeld</strong><br>Frans Peeters<br>Jan Geurts<br>Lies Janssen<br>Mia Houben</p></details>
                         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Anne Smeets">AS</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="B&egrave;r Jacobs">BJ</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Bert Claessens">BC</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Chris Nijssen">CN</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Corrie Lemmens">CL</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Dirk Stevens">DS</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Door Cuijpers">DC</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Fons Reijnders">FR</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Frans Peeters">FP</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ger Hermans">GH</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Harry Smeets">HS</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Hub Simons">HS</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Huub Verhaegh">HV</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Jan Geurts">JG</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Joke Wolters">JW</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Jos Kuijpers">JK</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Leon Schreurs">LS</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Lies Janssen">LJ</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Loes Driessen">LD</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Marij Peeters">MP</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Mark Hendriks (jij)">MH</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Math Reijnders">MR</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;" title="Mia Houben">MH</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Mieke Custers">MC</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Nel Hermans">NH</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Nicole Hofman">NH</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Piet Verhoeven">PV</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Pieter Jacobs">PJ</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ria Coolen">RC</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Riet Gielen">RG</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Rob Lemmens">RL</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Sandra Crombach">SC</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Sjaak Nelissen">SN</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Sjef Willems">SW</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Theo Verstraten">TV</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Tiny Vossen">TV</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Tom Aarts">TA</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Ton Gubbels">TG</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Truus Janssen">TJ</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Wiel Hendrikx">WH</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Wil Coenen">WC</span><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;" title="Wim Coumans">WC</span></div>
                         <div class="wf-subtitle" style="margin-top:10px"><span style="display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;font-size:10px;font-weight:600;background:#666;color:#fff;">&nbsp;</span> komt &nbsp; <span style="display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;font-size:10px;font-weight:600;background:transparent;border:1px dashed #aaa;color:#999;">&nbsp;</span> afgemeld</div>
                     </div>

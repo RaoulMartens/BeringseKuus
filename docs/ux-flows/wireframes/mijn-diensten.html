@@ -899,7 +899,11 @@
                 display: none;
             }
             .wf-screen .wf-topnav-item {
-                padding: 8px 10px;
+                padding: 8px 7px;
+                font-size: 13px;
+            }
+            .wf-screen .wf-beheerlink {
+                display: none; /* op mobiel staat Beheer op Mijn account (bolletje rechtsboven) */
             }
             .wf-screen .wf-nav {
                 padding: 10px 16px;
@@ -1082,6 +1086,29 @@
                 align-self: stretch;
             }
         }
+
+        /* Beheer als knop naast je naam (Mijn diensten staat in de balk; de balk blijft drie onderdelen) */
+        .wf-beheerlink {
+            padding: 5px 12px;
+            font-size: 13px;
+            color: #666;
+            border: 1px dashed #999;
+            border-radius: 14px;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        .wf-beheerlink.active {
+            color: #444;
+            font-weight: 600;
+            border-style: solid;
+        }
+
+        /* naam en bolletje rechtsboven zijn één link naar Mijn account */
+        .wf-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -1093,26 +1120,22 @@
                 <div class="wf-topnav-item">Start</div>
             </a>
             <a href="programma.html" class="wf-link">
-                <div class="wf-topnav-item active">Programma</div>
+                <div class="wf-topnav-item">Programma</div>
             </a>
-            <a href="admin-activiteiten.html" class="wf-link">
-                <div class="wf-topnav-item">Beheer</div>
+            <a href="mijn-diensten.html" class="wf-link">
+                <div class="wf-topnav-item active">Mijn diensten</div>
             </a>
             <span class="wf-spacer-flex"></span>
-            <span class="wf-subtitle">Mark Hendriks</span>
-            <div class="wf-icon-placeholder"></div>
+            <a href="admin-activiteiten.html" class="wf-link"><span class="wf-beheerlink">Beheer</span></a>
+            <a href="mijn-account.html" class="wf-link wf-account"><span class="wf-subtitle">Mark Hendriks</span><div class="wf-icon-placeholder"></div></a>
         </div>
 
-        <div class="wf-header">Vastelaovend 2026/2027</div>
+        <div class="wf-header">Mijn diensten</div>
 
         <div class="wf-content">
 
             <div class="wf-columns">
                 <div class="wf-col">
-                    <div class="wf-tegels">
-                        <a href="programma.html" class="wf-link"><div class="wf-tegel"><b>Alle activiteiten</b>9 komende</div></a>
-                        <a href="mijn-diensten.html" class="wf-link"><div class="wf-tegel wf-actief"><b>Mijn diensten</b>3 komende</div></a>
-                    </div>
                 <div class="wf-card">
                     <span class="wf-label">Komende diensten</span>
                     <div class="wf-spacer"></div>
@@ -1124,15 +1147,15 @@
                         </div>
                     </a>
                     <div class="wf-list-item">
-                        <span class="wf-datum">vr 5 februari</span>
-                        <span style="flex:1"><strong>Oud papier</strong> &mdash; 09:00 &mdash; route noord</span>
-                        <span class="wf-badge">werker</span>
-                    </div>
+                            <span class="wf-datum">vr 5 februari</span>
+                            <span style="flex:1"><strong>Oud papier</strong> &mdash; 09:00 &mdash; route noord</span>
+                            <span class="wf-badge">werker</span>
+                        </div>
                     <div class="wf-list-item">
-                        <span class="wf-datum">za 6 februari</span>
-                        <span style="flex:1"><strong>Oud papier</strong> &mdash; 09:00 &mdash; route zuid</span>
-                        <span class="wf-badge">werker</span>
-                    </div>
+                            <span class="wf-datum">za 6 februari</span>
+                            <span style="flex:1"><strong>Oud papier</strong> &mdash; 09:00 &mdash; route zuid</span>
+                            <span class="wf-badge">werker</span>
+                        </div>
                 </div>
                 <div class="wf-card">
                     <span class="wf-label">Afgemeld</span>
@@ -1153,19 +1176,23 @@
                     <span class="wf-label">November 2026</span>
                     <div class="wf-spacer"></div>
                     <div class="wf-list-item wf-disabled">
-                        <span class="wf-datum">za 14 november</span>
-                        <span style="flex:1"><strong>Prins Onthulling</strong> &mdash; 20:11 &mdash; De Kuus</span>
-                        <span class="wf-badge">werker</span>
-                    </div>
+                            <span class="wf-datum">za 14 november</span>
+                            <span style="flex:1"><strong>Prins Onthulling</strong> &mdash; 20:11 &mdash; De Kuus</span>
+                            <span class="wf-badge">werker</span>
+                        </div>
                 </div>
                 </div>
                 <div class="wf-sidebar">
-                    <div class="wf-card wf-mobiel-onderaan">
-                        <span class="wf-title">In je agenda</span>
-                        <div class="wf-subtitle" style="margin-top:4px">Alle activiteiten in de agenda
-                        van je telefoon, ook als er iets verandert.</div>
+                    <div class="wf-card wf-niet-op-mobiel">
+                        <span class="wf-label">Je seizoen</span>
                         <div class="wf-spacer"></div>
-                        <a href="agenda.html" class="wf-link"><div class="wf-button-secondary">Zet in je agenda</div></a>
+                        <div class="wf-kaartje-stops wf-seizoen">
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot" style="background:#444;border-color:#444"></span><strong>14 nov</strong><span class="wf-kaartje-naam">Prins Onthulling<br><span class="wf-subtitle">werker &middot; gedaan</span></span></div>
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot"></span><strong>22 jan</strong><span class="wf-kaartje-naam">Bonte Avond<br><span class="wf-subtitle">drankhaler</span></span></div>
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot" style="border-style:dashed;background:#f2eddd"></span><strong>23 jan</strong><span class="wf-kaartje-naam">Bonte Avond<br><span class="wf-subtitle">afgemeld</span></span></div>
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot"></span><strong>5 feb</strong><span class="wf-kaartje-naam">Oud papier<br><span class="wf-subtitle">werker</span></span></div>
+                        <div class="wf-kaartje-stop"><span class="wf-kaartje-dot"></span><strong>6 feb</strong><span class="wf-kaartje-naam">Oud papier<br><span class="wf-subtitle">werker</span></span></div>
+                        </div>
                     </div>
                     <div class="wf-card wf-mobiel-onderaan">
                         <span class="wf-label">Prototype: andere varianten</span>
@@ -1178,12 +1205,6 @@
                         <a href="mijn-diensten-raadslid.html" class="wf-link">
                             <div class="wf-list-item">Raadslid met een plek in de bak</div>
                         </a>
-                    </div>
-                    <div class="wf-card wf-niet-op-mobiel">
-                        <span class="wf-title">&ldquo;Merge kumt later&rdquo;</span>
-                        <div class="wf-spacer"></div>
-                        <div class="wf-foto">foto prins en adjudant</div>
-                        <div class="wf-subtitle">Prins Bram I en Adjudant Koen</div>
                     </div>
                 </div>
             </div>
