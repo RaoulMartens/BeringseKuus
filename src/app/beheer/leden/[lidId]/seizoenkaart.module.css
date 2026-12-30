@@ -1,0 +1,92 @@
+/* Diensten en afmeldingen van één lid (docs/visueel admin-lid, .wf-seizoen): twee lijsten naast elkaar, in een smalle kaart onder elkaar. */
+.houder {
+  container-type: inline-size;
+}
+
+.kolommen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.kop {
+  margin: 0;
+  padding-bottom: 8px;
+  font: 400 var(--maat-tekst-plus)/1.4 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
+.kop strong {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.tussen {
+  margin: 0;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--neutraal-lijn);
+  font: 600 var(--maat-bij)/1.4 var(--font-tekst);
+  color: var(--neutraal-tekst-zacht);
+}
+
+/* direct onder de kop is er al genoeg ruimte */
+.kop + .tussen {
+  padding-top: 12px;
+}
+
+.lijst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rij {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--neutraal-lijn);
+  font-size: var(--maat-tekst);
+  color: var(--neutraal-tekst);
+  text-decoration: none;
+}
+
+.tussen + .lijst > li:first-child > .rij {
+  border-top-color: transparent;
+}
+
+.tekst {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.naam {
+  font-weight: 600;
+}
+
+.rij:hover .naam {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.onder {
+  line-height: 1.4286;
+  color: var(--neutraal-tekst-zacht);
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--neutraal-tekst-zacht);
+}
+
+@container (max-width: 30rem) {
+  .kolommen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

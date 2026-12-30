@@ -209,6 +209,14 @@ th[aria-sort] .sorteer {
   font-variant-numeric: tabular-nums;
 }
 
+/* Wat er meetelt, onder de totalen. */
+.uitleg {
+  margin: 0;
+  font-size: var(--maat-bij);
+  line-height: 1.4;
+  color: var(--neutraal-tekst-zacht);
+}
+
 /* Een smalle kaart (een telefoon, of een tablet met de zijkolom ernaast): alleen de naam en de twee aantallen. */
 @container (max-width: 580px) {
   .breed {

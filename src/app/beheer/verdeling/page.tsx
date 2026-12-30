@@ -82,6 +82,9 @@ export default async function DienstenEnAfmeldingen({
               <dd>{zonderDienst}</dd>
             </div>
           </dl>
+          <p className={stijl.uitleg}>
+            Elke werkdienst telt mee, ook als die nog komt of nog in een concept staat.
+          </p>
         </Kaart>
       }
     >

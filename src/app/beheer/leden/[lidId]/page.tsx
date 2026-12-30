@@ -4,18 +4,21 @@ import { z } from 'zod';
 
 import { Kaart } from '@/components/kaart/kaart';
 import { Knop } from '@/components/knop/knop';
-import { Lijst, Lijstrij } from '@/components/lijst/lijst';
 import { NietOpgeslagen } from '@/components/nietopgeslagen/nietopgeslagen';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { eisBeheer } from '@/lib/beheer';
-import { dienstRegel, ingelogdTekst, uitnodigingTekst } from '@/lib/leden';
-import { korteDatum } from '@/lib/programma';
+import { ingelogdTekst, uitnodigingTekst } from '@/lib/leden';
+import { vandaagInNederland } from '@/lib/programma';
 import { maakSupabase } from '@/lib/supabase/server';
 import { leesTabtitel } from '@/lib/tabtitel';
+import { maakSeizoensoverzicht } from '@/lib/verdeling';
+import { seizoenTitel } from '@/lib/vereniging';
 
+import { leesHuidigSeizoen, leesSeizoenVanLid } from '../../verdeling/gegevens';
 import { leesLidBeheer, leesUitnodigingen } from '../gegevens';
 import stijl from '../leden.module.css';
 import { Lidformulier, Lidpaneel, Lidscherm } from './lidstaat';
+import { Seizoenkaart } from './seizoenkaart';
 
 export async function generateMetadata({
   params,
@@ -38,9 +41,14 @@ export default async function LidPagina({ params }: { params: Promise<{ lidId: s
   const id = z.uuid().safeParse((await params).lidId);
   if (!id.success) notFound();
 
-  const lid = await leesLidBeheer(await maakSupabase(), id.data);
+  const supabase = await maakSupabase();
+  const lid = await leesLidBeheer(supabase, id.data);
   if (!lid) notFound();
   if (!lid.actief) redirect(`/beheer/leden/${lid.lidId}/actief`);
+
+  const seizoen = await leesHuidigSeizoen(supabase);
+  const { diensten, afgemeld } = await leesSeizoenVanLid(supabase, lid.lidId, seizoen);
+  const overzicht = maakSeizoensoverzicht(diensten, lid.diensten, afgemeld, vandaagInNederland(new Date()));
 
   const nogNietIngelogd = lid.laatstIngelogd === null;
   const uitnodiging = nogNietIngelogd
@@ -70,33 +78,9 @@ export default async function LidPagina({ params }: { params: Promise<{ lidId: s
           actief="beheer"
           titel={lid.naam}
           terug={{ href: '/beheer/leden', tekst: 'Terug naar leden' }}
-          zijkolom={
-            <>
-              <Kaart titel="Komende diensten" label lijst={lid.diensten.length > 0}>
-                {lid.diensten.length === 0 ? (
-                  <p className={stijl.leeg}>Geen komende diensten.</p>
-                ) : (
-                  <Lijst>
-                    {lid.diensten.map((d) => (
-                      <Lijstrij
-                        key={`${d.activiteitId}-${d.rol}`}
-                        href={`/beheer/activiteiten/${d.activiteitId}`}
-                      >
-                        <span className={stijl.tekst}>
-                          <strong className={stijl.naam}>{d.naam}</strong>
-                          <span className={stijl.onder}>
-                            {korteDatum(d.datum)} · {dienstRegel(d)}
-                          </span>
-                        </span>
-                      </Lijstrij>
-                    ))}
-                  </Lijst>
-                )}
-              </Kaart>
-              <Lidpaneel lidId={lid.lidId} kanInactief={kanInactief} reden={reden} />
-            </>
-          }
+          zijkolom={<Lidpaneel lidId={lid.lidId} kanInactief={kanInactief} reden={reden} />}
         >
+          <Seizoenkaart titel={seizoenTitel(seizoen)} overzicht={overzicht} />
           <Kaart titel="Gegevens" label>
             <dl className={stijl.gegevens}>
               <div>

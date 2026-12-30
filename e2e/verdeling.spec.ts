@@ -59,7 +59,7 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
   const geannuleerd = maakTestlid('Geannuleerd', kenmerk);
   const extern = maakTestlid('Helper', kenmerk, { extern: true });
 
-  // Binnen het seizoen: Vaak is twee keer tapper (één gepubliceerd, één concept) en één keer bij oud papier; de bak telt niet mee.
+  // Binnen het seizoen: Vaak is twee keer tapper (één gepubliceerd, één concept) één keer bij oud papier en één keer drankhaler; de bak telt niet mee.
   const een = maakActiviteit(`E2E Verdeling een ${kenmerk}`, `${j + 1}-02-05`);
   const twee = maakActiviteit(`E2E Verdeling twee ${kenmerk}`, `${j + 1}-02-06`, { status: 'concept' });
   const papier = maakActiviteit(`E2E Verdeling papier ${kenmerk}`, `${j + 1}-03-05`, { type: 'oud_papier' });
@@ -67,6 +67,8 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
   plek(een, 'tapper', vaak.id);
   plek(twee, 'tapper', vaak.id);
   plek(papier, 'werker', vaak.id);
+  const halen = maakActiviteit(`E2E Verdeling halen ${kenmerk}`, `${j + 1}-02-08`);
+  plek(halen, 'drankhaler', vaak.id);
   plek(weg, 'tapper', geannuleerd.id);
   plek(een, 'werker', extern.id);
   psql(`insert into public.rol_slots (activiteit_id, rol_type, bezetter_id, plek_label, volgorde)
@@ -87,8 +89,9 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
   await expect(rij(nog.naam).locator('td').nth(1)).toHaveText('0');
   await expect(rij(nog.naam).locator('td').nth(2)).toHaveText('1');
   await expect(rij(geannuleerd.naam).locator('td').nth(1)).toHaveText('0');
-  // Wel diensten: gewoon programma, concept en oud papier tellen mee.
-  await expect(rij(vaak.naam).locator('td').nth(1)).toHaveText('3');
+  // Wel diensten: gewoon programma, concept, oud papier en drankhaler tellen mee; de uitsplitsing staat onder de naam.
+  await expect(rij(vaak.naam).locator('td').nth(1)).toHaveText('4');
+  await expect(rij(vaak.naam)).toContainText('1× drankhaler');
   // De minste diensten eerst.
   const namen = await tabel.getByRole('link').allTextContents();
   expect(namen.indexOf(nog.naam)).toBeLessThan(namen.indexOf(vaak.naam));
@@ -122,6 +125,32 @@ test('de tabel toont per lid de diensten en afmeldingen, de minste diensten eers
   // Een rij opent het lid.
   await tabel.getByRole('link', { name: vaak.naam }).click();
   await expect(page).toHaveURL(new RegExp(`/beheer/leden/${vaak.id}`));
+});
+
+test('het lid laat zien welke diensten en afmeldingen achter de getallen zitten', async ({ page }) => {
+  aangemaakt.push(await logInAlsBeheerder(page));
+  const lid = maakTestlid('Achter', kenmerk);
+  // Dit seizoen, rond vandaag; het begin van een seizoen is 1 september, dus de dag zelf valt er altijd in.
+  const vandaag = psql('select intern.vandaag(clock_timestamp());').trim();
+  const dienst = maakActiviteit(`E2E Verdeling dienst ${kenmerk}`, vandaag, { status: 'concept' });
+  const af = maakActiviteit(`E2E Verdeling af ${kenmerk}`, vandaag);
+  const leiding = maakActiviteit(`E2E Verdeling leiding ${kenmerk}`, vandaag);
+  plek(dienst, 'drankhaler', lid.id);
+  plek(leiding, 'eindverantwoordelijke', lid.id);
+  psql(`insert into public.afmeldingen (activiteit_id, lid_id) values ('${af}', '${lid.id}');`);
+
+  await page.goto(`/beheer/leden/${lid.id}`);
+  await expect(page.getByRole('heading', { level: 3, name: '1 dienst', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: '1 afmelding', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: /E2E Verdeling dienst .*drankhaler · concept/ })).toBeVisible();
+  // Eindverantwoordelijke is geen dienst, maar blijft wel te zien.
+  await expect(page.getByRole('heading', { name: 'Ook ingedeeld, telt hier niet mee' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /E2E Verdeling leiding/ })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.getByRole('link', { name: /E2E Verdeling af/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/beheer/activiteiten/${af}`));
 });
 
 test('de kaart externe bijeenkomsten zegt één keer wat geldt en per bestuurslid alleen de stand', async ({
