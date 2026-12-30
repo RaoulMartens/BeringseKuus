@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
   title: 'Ledenplatform',
-  description: 'Ledenplatform voor een carnavalsvereniging (in aanbouw).',
+  description: 'Ledenplatform voor een carnavalsvereniging.',
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

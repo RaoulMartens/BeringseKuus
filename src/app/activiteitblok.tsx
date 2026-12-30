@@ -8,6 +8,7 @@ import type { StatusRegel } from '@/components/jouwstatus/jouwstatus';
 import { Tijdlijnkaartje } from '@/components/tijdlijnkaartje/tijdlijnkaartje';
 import { afmeldenHref, maakAanbod } from '@/lib/afmelden';
 import { groepeerBak } from '@/lib/bak';
+import type { Gebruiker } from '@/lib/gebruiker';
 import { ruilHref } from '@/lib/ruilen';
 import {
   groepeerRollen,
@@ -97,10 +98,10 @@ export function Activiteitblok({
 export function maakStatusRegel(
   activiteit: LedenActiviteit,
   indeling: Indeling,
-  eigenLidId: string,
-  beheren: boolean,
+  gebruiker: Pick<Gebruiker, 'lidId' | 'isBeheerder' | 'alleenBeheer'>,
   nu: Date,
 ): StatusRegel {
+  const eigenLidId = gebruiker.lidId;
   const groepen = groepeerRollen(indeling.plekken, eigenLidId);
   const status = maakJouwstatus(
     activiteit.naam,
@@ -109,6 +110,18 @@ export function maakStatusRegel(
     indeling.bak.some((plek) => plek.lidId === eigenLidId),
   );
   const geweest = new Date(activiteit.eindigtOm).getTime() <= nu.getTime();
+  const beheerHref = gebruiker.isBeheerder ? { beheerHref: `/beheer/activiteiten/${activiteit.id}` } : {};
+  // Een beheeraccount telt niet mee als lid: het staat dus niet op aanwezig en heeft niets af te melden. Staat er toch een plek of een
+  // afmelding op, dan blijft die gewoon zichtbaar.
+  if (gebruiker.alleenBeheer && status.rollen.length === 0 && !status.afgemeld) {
+    return {
+      id: activiteit.id,
+      naam: activiteit.naam,
+      soort: 'beheerder',
+      tekst: 'Je kijkt mee als beheerder.',
+      ...beheerHref,
+    };
+  }
   const zin = statusZin(status, geweest);
   // Welke knoppen er staan: afmelden zonder dienst, intrekken als je bent afgemeld, en een uitleg bij een beheerrol of dienst.
   const ev = indeling.plekken.find((plek) => plek.rol === 'eindverantwoordelijke');
@@ -125,7 +138,7 @@ export function maakStatusRegel(
     soort: zin.soort,
     tekst: zin.tekst,
     ...(geweest ? { geweest } : {}),
-    ...(beheren ? { beheerHref: `/beheer/activiteiten/${activiteit.id}` } : {}),
+    ...beheerHref,
     ...(aanbod.afmelden ? { afmeldHref: afmeldenHref(activiteit.id) } : {}),
     ...(aanbod.overdragen ? { overdragenHref: ruilHref(activiteit.id) } : {}),
     ...(aanbod.intrekken ? { intrekActie: trekAfmeldingIn } : {}),

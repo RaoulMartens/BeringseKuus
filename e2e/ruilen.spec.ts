@@ -181,7 +181,7 @@ test('je dienst overdragen: de lijst met redenen, de bevestiging en het resultaa
   // Ook afmelden: het gewone afmelden zonder dienst.
   await page.getByRole('link', { name: 'Ook afmelden' }).click();
   await expect(page).toHaveURL(new RegExp(`/afmelden/${id}$`));
-  await expect(page.getByText('Geen — je kunt je vrij afmelden')).toBeVisible();
+  await expect(page.getByText('Jouw dienst').locator('xpath=following-sibling::dd')).toHaveText('Geen');
 });
 
 test('afmelden met een dienst: eerst overdragen, dan afmelden, in twee stappen', async ({ page }) => {

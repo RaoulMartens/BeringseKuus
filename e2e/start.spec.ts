@@ -4,15 +4,17 @@ import { expect, test } from '@playwright/test';
 import { headersVasteBestanden } from '../src/lib/beveiligingsheaders.ts';
 import { WCAG } from './normen.ts';
 
-test.describe('startpagina', () => {
+// Wie niet is ingelogd, komt van de voorpagina meteen op Inloggen.
+test.describe('voorpagina zonder inlog', () => {
   test('is semantisch opgebouwd', async ({ page }) => {
     const antwoord = await page.goto('/');
     expect(antwoord?.status()).toBe(200);
-    await expect(page).toHaveTitle('Ledenplatform');
+    await expect(page).toHaveURL(/\/inloggen$/);
+    await expect(page).toHaveTitle('Inloggen – Ledenplatform');
     await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('header')).toHaveCount(1);
-    // Een gast ziet geen menu: alleen de bovenbalk met de naam en de knop om in te loggen.
+    // Een gast ziet geen menu: alleen de bovenbalk met de naam.
     await expect(page.locator('nav')).toHaveCount(0);
     await expect(page.locator('main')).toHaveCount(1);
   });
@@ -41,10 +43,15 @@ test.describe('startpagina', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('#inhoud')).toBeFocused();
     await page.keyboard.press('Tab');
-    const link = page.getByRole('link', { name: 'Inloggen' });
-    await expect(link).toBeFocused();
+    const veld = page.getByLabel('E-mailadres');
+    await expect(veld).toBeFocused();
     // toBeFocused zegt niets over zichtbaarheid (review PR1-08): controleer ook de focusrand zelf.
-    const rand = await link.evaluate((element) => {
+    // Een veld heeft een donkere rand met een ring erbuiten (veld.module.css); de knop erna de gewone focusrand.
+    expect(await veld.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
+    await page.keyboard.press('Tab');
+    const knop = page.getByRole('main').getByRole('button').first();
+    await expect(knop).toBeFocused();
+    const rand = await knop.evaluate((element) => {
       const stijl = getComputedStyle(element);
       return { soort: stijl.outlineStyle, breedte: Number.parseFloat(stijl.outlineWidth) };
     });

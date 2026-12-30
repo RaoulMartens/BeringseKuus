@@ -8,7 +8,13 @@ import { Knop } from '@/components/knop/knop';
 import { Melding } from '@/components/melding/melding';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { Stappenbalk } from '@/components/stappenbalk/stappenbalk';
-import { afgemeldHref, deadlineTekst, maakAanbod } from '@/lib/afmelden';
+import {
+  afgemeldHref,
+  DEADLINE_AANHANG_TEKST,
+  deadlineTekst,
+  deadlineVoorbij,
+  maakAanbod,
+} from '@/lib/afmelden';
 import { huidigeGebruiker } from '@/lib/gebruiker';
 import { langeDag, tijdTekst } from '@/lib/programma';
 import { rolBij } from '@/lib/rollen';
@@ -17,7 +23,7 @@ import { huidigeAuthGebruiker } from '@/lib/sessie';
 import { maakSupabase } from '@/lib/supabase/server';
 
 import { leesContact, leesDienstVan, leesLidNaam } from '../../ruilen/gegevens';
-import { leesAfmeldActiviteit, leesEigenAfmelding, leesEigenRollen } from '../gegevens';
+import { leesAfmeldActiviteit, leesEigenAfmelding, leesEigenRollen, leesGeldendeDeadline } from '../gegevens';
 import stijl from '../afmelden.module.css';
 
 import { Afmeldformulier } from './afmeldformulier';
@@ -61,12 +67,24 @@ export default async function Afmelden({
   const terug = { href: '/', tekst: 'Terug naar start' };
   const wat = `${activiteit.naam} — ${langeDag(activiteit.datum)}`;
 
-  if (!aanbod.afmelden) {
+  const deadline = await leesGeldendeDeadline(supabase, activiteit.id, gebruiker.lidId);
+  // Twee redenen om hier al te stoppen in plaats van na de knop: een beheeraccount telt niet mee, en de aanhang kan zich na de eigen
+  // deadline niet meer zelf afmelden (dan ook niet eerst een dienst laten overdragen).
+  const kanNiet =
+    gebruiker.alleenBeheer && rollen.length === 0
+      ? 'Dit account telt niet mee bij wie er komt. Afmelden is dus niet nodig.'
+      : deadline?.soort === 'aanhang' && deadlineVoorbij(deadline.moment, nu)
+        ? DEADLINE_AANHANG_TEKST
+        : null;
+
+  if (!aanbod.afmelden || kanNiet) {
     return (
       <Schermkader actief="start" titel="Afmelden kan hier niet" terug={terug}>
         <Kaart titel={wat}>
           <p className={stijl.tekst}>
-            <Beltekst>{aanbod.hulp ?? 'Voor deze activiteit kun je je niet (meer) afmelden.'}</Beltekst>
+            <Beltekst>
+              {aanbod.hulp ?? kanNiet ?? 'Voor deze activiteit kun je je niet (meer) afmelden.'}
+            </Beltekst>
           </p>
         </Kaart>
       </Schermkader>
@@ -147,12 +165,14 @@ export default async function Afmelden({
           )}
           <div className={stijl.rij}>
             <dt>Jouw dienst</dt>
-            <dd>{overdracht ? 'Geen' : 'Geen — je kunt je vrij afmelden'}</dd>
+            <dd>Geen</dd>
           </div>
-          <div className={stijl.rij}>
-            <dt>Afmeld-deadline</dt>
-            <dd>{deadlineTekst(activiteit.afmeldDeadline, nu)}</dd>
-          </div>
+          {deadline && (
+            <div className={stijl.rij}>
+              <dt>Afmelden</dt>
+              <dd>{deadlineTekst(deadline, nu)}</dd>
+            </div>
+          )}
         </dl>
         <p className={stijl.tekst}>
           Je kunt je afmelding altijd weer intrekken, zolang de activiteit nog niet is geweest.

@@ -124,8 +124,9 @@ test('afmelden zonder dienst, het resultaat, en weer intrekken', async ({ page }
   await afmeldLink(page, naam).click();
   await expect(page).toHaveURL(new RegExp(`/afmelden/${id}$`));
   await expect(page.getByRole('heading', { level: 1, name: `Afmelden voor ${naam}?` })).toBeVisible();
-  await expect(page.getByText('Geen — je kunt je vrij afmelden')).toBeVisible();
-  await expect(page.getByText('Geen deadline: je kunt je vrij afmelden')).toBeVisible();
+  await expect(page.getByText('Jouw dienst').locator('xpath=following-sibling::dd')).toHaveText('Geen');
+  // Er geldt geen deadline voor dit lid: dan staat er ook geen regel over.
+  await expect(page.getByRole('term').filter({ hasText: /^Afmelden$/ })).toHaveCount(0);
   await expect(page.getByText('Je kunt je afmelding altijd weer intrekken')).toBeVisible();
   await isNetjes(page);
   expect(afmeldingen(id, lidId)).toBe('0');
@@ -199,6 +200,27 @@ test('een afgemeld lid ziet het op Start en in het programma, en kan overal intr
   await expect(geenFoutmelding(page)).toHaveCount(0);
 });
 
+test('de aanhang leest de eigen deadline, en daarna dat afmelden niet meer zelf kan', async ({ page }) => {
+  const { lidId } = await logInAlsLid(page);
+  const id = maakActiviteit(maakNaam('aanhang'), { voorLid: lidId });
+  psql(`
+    update public.groepen set aanhang = true where id in (select groep_id from public.activiteit_groep where activiteit_id = '${id}');
+    update public.activiteiten set afmeld_deadline_aanhang = now() + interval '5 minutes' where id = '${id}';
+  `);
+  await page.goto(`/afmelden/${id}`);
+  await expect(page.getByText(/^Vrij tot .+\. Daarna kun je je niet meer zelf afmelden\.$/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Afmelden bevestigen' })).toBeVisible();
+
+  psql(
+    `update public.activiteiten set afmeld_deadline_aanhang = now() - interval '1 day' where id = '${id}';`,
+  );
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Afmelden kan hier niet' })).toBeVisible();
+  await expect(page.getByText('De afmeld-deadline voor de aanhang is voorbij.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Afmelden bevestigen' })).toHaveCount(0);
+  await isNetjes(page);
+});
+
 test('onder de ondergrens na de deadline kan afmelden niet: de blokkade met het nummer van de eindverantwoordelijke', async ({
   page,
 }) => {
@@ -221,7 +243,11 @@ test('onder de ondergrens na de deadline kan afmelden niet: de blokkade met het 
   );
 
   await page.goto(`/afmelden/${id}`);
-  await expect(page.getByText(/\(verstreken\)/)).toBeVisible();
+  await expect(
+    page.getByText(
+      /De deadline van .+ is voorbij\. Je kunt je nog afmelden zolang er genoeg mensen overblijven\./,
+    ),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Afmelden bevestigen' }).click();
 
   await expect(page).toHaveURL(new RegExp(`/afmelden/${id}/kan-niet\\?min=1&nu=1$`));

@@ -39,7 +39,7 @@ export interface OverzichtRij {
   alleenGroepen: boolean;
   /** De namen van die groepen, op volgorde. */
   groepen: string[];
-  /** De verzameltijd, anders de starttijd (HH:MM of HH:MM:SS); leeg als er geen tijd is. */
+  /** De starttijd, zoals in het programma (HH:MM of HH:MM:SS); leeg als er geen tijd is. */
   tijd: string | null;
 }
 

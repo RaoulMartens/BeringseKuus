@@ -114,11 +114,50 @@ export function deadlineVoorbij(deadline: string | null, nu: Date): boolean {
   return deadline !== null && nu.getTime() > new Date(deadline).getTime();
 }
 
-/** De regel "Afmeld-deadline" van de bevestigingspagina. Op het deadline-moment zelf mag je nog vrij afmelden (R8). */
-export function deadlineTekst(deadline: string | null, nu: Date): string {
-  if (!deadline) return 'Geen deadline: je kunt je vrij afmelden';
-  const verstreken = deadlineVoorbij(deadline, nu);
-  return `${momentTekst(deadline)} (${verstreken ? 'verstreken' : 'nog niet verstreken'})`;
+/** De deadline die voor dit lid geldt, en welke regel erbij hoort. */
+export interface GeldendeDeadline {
+  /** raad: daarna alleen als er genoeg van de Raad overblijven. aanhang: daarna niet meer zelf. */
+  soort: 'raad' | 'aanhang';
+  moment: string;
+}
+
+/**
+ * Welke deadline voor dit lid geldt, in dezelfde volgorde als meld_af in de database: wie in de Raad zit volgt de regels van de Raad
+ * (deadline met een minimum, en alleen als de Raad tot de doelgroep hoort), de aanhang heeft een eigen deadline, en voor elk ander lid
+ * geldt er geen.
+ */
+export function geldendeDeadline(
+  lid: { inRaad: boolean; inAanhang: boolean },
+  activiteit: {
+    afmeldDeadline: string | null;
+    minAanwezigen: number | null;
+    raadInDoelgroep: boolean;
+    afmeldDeadlineAanhang: string | null;
+  },
+): GeldendeDeadline | null {
+  if (lid.inRaad) {
+    const geldt = activiteit.minAanwezigen !== null && activiteit.raadInDoelgroep;
+    return activiteit.afmeldDeadline && geldt ? { soort: 'raad', moment: activiteit.afmeldDeadline } : null;
+  }
+  if (lid.inAanhang && activiteit.afmeldDeadlineAanhang)
+    return { soort: 'aanhang', moment: activiteit.afmeldDeadlineAanhang };
+  return null;
+}
+
+export const DEADLINE_AANHANG_TEKST =
+  'De afmeld-deadline voor de aanhang is voorbij. Kun je niet komen, neem dan contact op met de eindverantwoordelijke.';
+
+/** De regel "Afmelden" van de bevestigingspagina: wat de deadline voor jou betekent. Op het moment zelf mag je nog vrij afmelden (R8). */
+export function deadlineTekst({ soort, moment }: GeldendeDeadline, nu: Date): string {
+  const wanneer = momentTekst(moment);
+  if (soort === 'aanhang') {
+    return deadlineVoorbij(moment, nu)
+      ? DEADLINE_AANHANG_TEKST
+      : `Vrij tot ${wanneer}. Daarna kun je je niet meer zelf afmelden.`;
+  }
+  return deadlineVoorbij(moment, nu)
+    ? `De deadline van ${wanneer} is voorbij. Je kunt je nog afmelden zolang er genoeg mensen overblijven.`
+    : `Vrij tot ${wanneer}. Daarna alleen als er genoeg mensen overblijven.`;
 }
 
 // ===== Foutcodes in woorden =====
@@ -187,8 +226,7 @@ export function vertaalAfmeldfout(code: string, detail: unknown): AfmeldUitkomst
     case 'deadline_aanhang':
       return {
         soort: 'melding',
-        tekst:
-          'De afmeld-deadline voor de aanhang is voorbij. Kun je niet komen, neem dan contact op met de eindverantwoordelijke.',
+        tekst: DEADLINE_AANHANG_TEKST,
       };
     case 'afmeldlimiet':
       return {

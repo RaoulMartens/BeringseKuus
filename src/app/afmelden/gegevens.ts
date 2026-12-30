@@ -1,6 +1,7 @@
 // Wat de afmeldpagina's lezen. Alles via de rechten van de database: een lid ziet alleen gepubliceerde activiteiten voor zijn
 // groepen (R15, R22), alleen bezette plekken (R13) en alleen zijn eigen afmelding. Aan de serverkant, nooit in de browser.
 
+import { geldendeDeadline, type GeldendeDeadline } from '@/lib/afmelden';
 import { isActiviteitStatus, type ActiviteitStatus } from '@/lib/programma';
 import type { maakSupabase } from '@/lib/supabase/server';
 
@@ -39,6 +40,44 @@ export async function leesAfmeldActiviteit(supabase: Supabase, id: string): Prom
     eindigtOm: data.eindigt_om,
     status: data.status,
   };
+}
+
+/** De afmeld-deadline die voor dit lid geldt, of niets. De database beslist bij het afmelden zelf (meld_af); dit is voor de uitleg. */
+export async function leesGeldendeDeadline(
+  supabase: Supabase,
+  activiteitId: string,
+  lidId: string,
+): Promise<GeldendeDeadline | null> {
+  const [activiteit, doelgroep, eigen] = await Promise.all([
+    supabase
+      .from('activiteiten')
+      .select('afmeld_deadline, min_aanwezigen, afmeld_deadline_aanhang')
+      .eq('id', activiteitId)
+      .single(),
+    supabase
+      .from('activiteit_groep')
+      .select('groepen!inner(bezettingsregels)')
+      .eq('activiteit_id', activiteitId),
+    // Een beheerder leest alle koppelingen: daarom met het eigen lid-id.
+    supabase.from('lid_groep').select('groepen!inner(bezettingsregels, aanhang)').eq('lid_id', lidId),
+  ]);
+  const fout = activiteit.error ?? doelgroep.error ?? eigen.error;
+  if (fout) throw new Error(`afmeld-deadline niet te lezen: ${fout.code ?? fout.message}`);
+  if (!activiteit.data || !doelgroep.data || !eigen.data) return null;
+  return geldendeDeadline(
+    {
+      inRaad: eigen.data.some((rij) => rij.groepen.bezettingsregels),
+      inAanhang: eigen.data.some((rij) => rij.groepen.aanhang),
+    },
+    {
+      afmeldDeadline: activiteit.data.afmeld_deadline,
+      minAanwezigen: activiteit.data.min_aanwezigen,
+      // Geen groepen betekent iedereen, dus ook de Raad.
+      raadInDoelgroep:
+        doelgroep.data.length === 0 || doelgroep.data.some((rij) => rij.groepen.bezettingsregels),
+      afmeldDeadlineAanhang: activiteit.data.afmeld_deadline_aanhang,
+    },
+  );
 }
 
 /** De rollen waarin dit lid bij de activiteit staat ("werker", "bob"); leeg als hij geen dienst heeft. */
