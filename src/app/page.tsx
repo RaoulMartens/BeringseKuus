@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { Jouwstatus } from '@/components/jouwstatus/jouwstatus';
@@ -10,11 +11,17 @@ import { dagLabel, kiesWelkom } from '@/lib/ledenactiviteit';
 import { vandaagInNederland } from '@/lib/programma';
 import { huidigeAuthGebruiker } from '@/lib/sessie';
 import { maakSupabase } from '@/lib/supabase/server';
+import { tabtitel } from '@/lib/tabtitel';
 import { VERENIGING } from '@/lib/vereniging';
 
 import { Activiteitblok, maakStatusRegel } from './activiteitblok';
 import { leesIndelingen, leesKomendeActiviteiten, leesWieKomtEr } from './ledenactiviteit';
 import stijl from './ledenscherm.module.css';
+
+/** Wie niet is ingelogd ziet geen Start maar de voordeur: die heet naar het platform. */
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await huidigeAuthGebruiker()) ? tabtitel('Start') : 'Ledenplatform' };
+}
 
 /**
  * Het welkomscherm (UC-001): "Alaaf, [voornaam]" en de activiteit van vandaag of de eerstvolgende, met de tijden, de plaats,

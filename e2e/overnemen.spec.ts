@@ -44,7 +44,9 @@ test('het bestuur neemt een dienst over in drie klikken', async ({ page }) => {
   `);
 
   await page.goto(`/programma/${activiteit}`);
-  await expect(page.getByText(lid.naam, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: /^Rolbezetting/ }).getByText(lid.naam, { exact: true }),
+  ).toBeVisible();
   await page.getByRole('link', { name: /^Neem over: dienst van / }).click();
 
   // De bevestigingspagina: wat er gebeurt, met het werkwoord op de knop.

@@ -8,6 +8,18 @@ import { Kader } from './kader';
 
 const html = renderToStaticMarkup;
 
+describe('Kader: naar de inhoud', () => {
+  it('begint met een link die het menu overslaat', () => {
+    const uit = html(
+      <Kader titel="Start">
+        <p>Inhoud</p>
+      </Kader>,
+    );
+    expect(uit).toMatch(/^(<link[^>]*>)*<a href="#inhoud"[^>]*>Naar de inhoud<\/a>/);
+    expect(uit).toMatch(/<main id="inhoud" tabindex="-1"/);
+  });
+});
+
 describe('Kader: de terug-link', () => {
   it('staat in een eigen balk tussen de bovenbalk en het kopvlak, niet in de inhoud', () => {
     const uit = html(
@@ -18,7 +30,7 @@ describe('Kader: de terug-link', () => {
     const balk = uit.indexOf('aria-label="Terug"');
     expect(balk).toBeGreaterThan(uit.indexOf('<header'));
     expect(balk).toBeLessThan(uit.indexOf('<h1'));
-    expect(balk).toBeLessThan(uit.indexOf('Inhoud'));
+    expect(balk).toBeLessThan(uit.indexOf('<p>Inhoud'));
     expect(uit).toMatch(/<nav [^>]*aria-label="Terug"[^>]*><a href="\/"[^>]*>.*Terug naar start<\/a><\/nav>/);
   });
 

@@ -1,7 +1,7 @@
 # Wie komt er? (UC-010)
 
 Een lid ziet bij een activiteit wie er komt en wie zich heeft afgemeld, als raster van bolletjes met initialen. Gevuld is
-"komt", gestippeld is "afgemeld". De naam staat bij hover, bij focus en voor een schermlezer. De reden van een afmelding is
+"komt", gestippeld is "afgemeld". De naam staat bij hover en voor een schermlezer; met "Toon namen" komen de namen in de plaats van de bolletjes (30-12-2026). De reden van een afmelding is
 er niet.
 
 ## Besluit

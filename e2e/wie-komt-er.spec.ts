@@ -91,11 +91,17 @@ test('het raster toont wie komt en wie is afgemeld, zonder reden', async ({ page
   await expect(kaart.getByLabel(`${carla.naam}, aanwezig`)).toBeVisible();
   await expect(kaart.getByLabel(/\(jij\), aanwezig$/)).toBeVisible();
 
-  // De naam staat bij het bolletje, ook met het toetsenbord; de reden staat nergens.
-  const bramBolletje = kaart.getByLabel(`${bram.naam}, afgemeld`);
-  await bramBolletje.focus();
-  const tooltip = await bramBolletje.evaluate((el) => getComputedStyle(el, '::after').content);
-  expect(tooltip).toBe(`"${bram.naam}"`);
+  // Een bolletje is geen Tab-stop. Met "Toon namen" (ook met het toetsenbord) komen de namen in de plaats van de bolletjes.
+  await expect(leden.first()).not.toHaveAttribute('tabindex');
+  await expect(page).toHaveTitle(new RegExp(`^${naam}, \\d+ \\p{L}+ – Ledenplatform$`, 'u'));
+  await isNetjes(page);
+  await kaart.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(leden).toHaveCount(0);
+  await expect(kaart.getByRole('list', { name: 'Aanwezig' }).getByRole('listitem')).toHaveCount(3);
+  await expect(kaart.getByRole('list', { name: 'Afgemeld' }).getByRole('listitem')).toHaveText([bram.naam]);
+  await expect(kaart.getByText('Verberg namen')).toBeVisible();
+  // De reden van een afmelding staat nergens.
   await expect(page.getByText('Privéreden')).toHaveCount(0);
   expect(await page.content()).not.toContain('Privéreden');
 

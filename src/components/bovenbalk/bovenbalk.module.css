@@ -118,6 +118,30 @@
   background: color-mix(in srgb, var(--thema-op-balk, var(--neutraal-tekst)) 80%, white);
 }
 
+/* het tikvlak is groter dan wat je ziet: ongeveer 44 px hoog, zonder dat de balk verandert */
+.onderdeel::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.beheer,
+.account {
+  position: relative;
+}
+
+.beheer::after,
+.account::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.account::after {
+  right: -4px;
+  left: -6px;
+}
+
 /* naam en rondje zijn samen één link naar Mijn account */
 .account {
   display: flex;

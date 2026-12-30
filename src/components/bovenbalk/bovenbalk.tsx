@@ -6,8 +6,8 @@
 // rondje zijn samen één link naar Mijn account.
 //
 // Op een telefoon (smaller dan 700 px) vervalt de naam van de vereniging en van de gebruiker (ontwerpbesluit): het menu en het rondje blijven.
-// Voor een beheerder krijgt de balk een tweede rij (7-12-2026, bestuur): bovenaan het logo en het rondje, eronder het menu met Beheer als
-// pil aan het einde. Zo staan alle vier de ingangen op één tik, met hun eigen naam; leden houden de balk met één rij.
+// Voor een beheerder krijgt de balk een tweede rij (7-12-2026, bestuur): bovenaan het logo, Beheer en het rondje, eronder het menu over de
+// volle breedte. Zo staan alle vier de ingangen op één tik, met hun eigen naam; leden houden de balk met één rij.
 
 import Image from 'next/image';
 import Link from 'next/link';

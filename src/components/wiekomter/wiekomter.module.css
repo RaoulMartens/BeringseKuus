@@ -1,6 +1,8 @@
 /* "Wie komt er?", overgenomen uit docs/visueel/stijl.css (".wf-komt-er", ".wf-lid"). Het bolletje is er voor het overzicht; de
-   naam staat bij hover en focus. De rand bij focus is er alleen voor het toetsenbord (focus-visible), niet bij hover of tikken. */
+   naam staat bij hover, en met "Toon namen" in een lijst. */
 .kaart {
+  position: relative;
+  container-type: inline-size;
   background: var(--neutraal-kaart);
   border-radius: var(--radius-card);
   padding: var(--padding-card);
@@ -9,6 +11,7 @@
 
 .label {
   display: block;
+  padding-right: 9rem; /* de plek van "Toon namen" */
   margin: 0;
   font: 700 var(--maat-tekst)/1.4286 var(--font-tekst);
   color: var(--neutraal-tekst-zacht);
@@ -62,19 +65,11 @@
   color: var(--neutraal-tekst-zacht);
 }
 
-.lid:hover,
-.lid:focus {
+.lid:hover {
   z-index: 1;
-  outline: none;
 }
 
-.lid:focus-visible {
-  outline: 2px solid var(--thema-primair);
-  outline-offset: 2px;
-}
-
-.lid[data-naam]:hover::after,
-.lid[data-naam]:focus::after {
+.lid[data-naam]:hover::after {
   content: attr(data-naam);
   position: absolute;
   bottom: calc(100% + 8px);
@@ -89,6 +84,100 @@
   white-space: nowrap;
   pointer-events: none;
   z-index: 2;
+}
+
+/* een telefoon heeft geen hover: daar is de namenlijst */
+@media (hover: none) {
+  .lid[data-naam]:hover::after {
+    content: none;
+  }
+}
+
+/* "Toon namen" staat rechts in de kop en blijft daar staan als de lijst opengaat. */
+.toon > summary {
+  position: absolute;
+  top: calc(var(--padding-card) - 12px);
+  right: calc(var(--padding-card) - 8px);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  font: 600 var(--maat-tekst)/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.toon > summary::-webkit-details-marker {
+  display: none;
+}
+
+.toon > summary:hover {
+  background: var(--neutraal-hover);
+}
+
+.toon > summary:focus-visible {
+  outline-offset: 0;
+}
+
+.toon:not([open]) .open,
+.toon[open] .dicht {
+  display: none;
+}
+
+.kaart:has(> .toon[open]) > .leden,
+.kaart:has(> .toon[open]) > .legenda {
+  display: none;
+}
+
+.namen h3 {
+  margin: 20px 0 8px;
+  font: 700 var(--maat-tekst)/1.4286 var(--font-tekst);
+  color: var(--neutraal-tekst);
+}
+
+/* twee kolommen als ze passen; bij grote letters of een heel smalle telefoon één */
+.namen ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 8.5rem 2;
+  column-gap: 16px;
+}
+
+.namen li {
+  padding: 3px 0;
+  font-size: var(--maat-tekst);
+  line-height: 1.4286;
+  color: var(--neutraal-tekst);
+  break-inside: avoid;
+}
+
+/* heel grote letters: kop en knop passen niet naast elkaar, dan staat de knop onder de telling */
+@container (max-width: 14rem) {
+  .label {
+    padding-right: 0;
+  }
+
+  .toon > summary {
+    position: static;
+    margin-left: -8px;
+  }
+}
+
+/* Alleen voor een schermlezer: bij twee activiteiten op één dag zegt de knop bij welke hij hoort. */
+.verborgen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .legenda {
@@ -116,8 +205,7 @@
 
 @supports (corner-shape: squircle) {
   .kaart,
-  .lid[data-naam]:hover::after,
-  .lid[data-naam]:focus::after {
+  .lid[data-naam]:hover::after {
     corner-shape: squircle;
   }
 }

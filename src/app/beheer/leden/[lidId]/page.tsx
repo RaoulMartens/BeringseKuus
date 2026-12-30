@@ -11,12 +11,22 @@ import { eisBeheer } from '@/lib/beheer';
 import { dienstRegel, ingelogdTekst, uitnodigingTekst } from '@/lib/leden';
 import { korteDatum } from '@/lib/programma';
 import { maakSupabase } from '@/lib/supabase/server';
+import { leesTabtitel } from '@/lib/tabtitel';
 
 import { leesLidBeheer, leesUitnodigingen } from '../gegevens';
 import stijl from '../leden.module.css';
 import { Lidformulier, Lidpaneel, Lidscherm } from './lidstaat';
 
-export const metadata: Metadata = { title: 'Lid – Ledenplatform' };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lidId: string }>;
+}): Promise<Metadata> {
+  return leesTabtitel('Lid', async () => {
+    const id = z.uuid().safeParse((await params).lidId);
+    return id.success ? ((await leesLidBeheer(await maakSupabase(), id.data))?.naam ?? null) : null;
+  });
+}
 
 /**
  * Een lid (wireframe admin-lid): wat je niet wijzigt (het e-mailadres is waarmee het lid inlogt), en wat wel: telefoon, groepen en bijzondere
