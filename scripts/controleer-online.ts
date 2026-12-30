@@ -86,22 +86,18 @@ export async function controleerOnline(
     return ['de site levert na een minuut nog niet de nieuwe versie uit (BUILD_ID wijkt af)'];
   const problemen: string[] = [];
 
-  const start = await ophalen(`${site}/`);
-  const startHtml = await start.text();
-  if (start.status !== 200) problemen.push(`/: status ${start.status}`);
-  problemen.push(...vergelijkHeaders('/', verwachtePaginaHeaders(start.headers), start.headers));
-  problemen.push(...controleerScriptsInHtml('/', startHtml, start.headers));
-
-  // Een nonce die niet per aanvraag verschilt (bijvoorbeeld door een cache) beschermt niets (review PR10-07).
-  const nogEens = await ophalen(`${site}/`);
-  if (nonceUit(nogEens.headers) === nonceUit(start.headers))
-    problemen.push('/: de nonce is bij een tweede aanvraag dezelfde');
-
   const inloggen = await ophalen(`${site}/inloggen`);
+  const inloggenHtml = await inloggen.text();
   if (inloggen.status !== 200) problemen.push(`/inloggen: status ${inloggen.status}`);
   problemen.push(
     ...vergelijkHeaders('/inloggen', verwachtePaginaHeaders(inloggen.headers), inloggen.headers),
   );
+  problemen.push(...controleerScriptsInHtml('/inloggen', inloggenHtml, inloggen.headers));
+
+  // Een nonce die niet per aanvraag verschilt (bijvoorbeeld door een cache) beschermt niets (review PR10-07).
+  const nogEens = await ophalen(`${site}/inloggen`);
+  if (nonceUit(nogEens.headers) === nonceUit(inloggen.headers))
+    problemen.push('/inloggen: de nonce is bij een tweede aanvraag dezelfde');
 
   // Over http geen formulier, maar een doorverwijzing naar hetzelfde adres over https (review F0-05).
   if (site.startsWith('https://')) {
@@ -112,26 +108,28 @@ export async function controleerOnline(
     problemen.push('--site moet met https:// beginnen');
   }
 
-  // /inloggen toont het formulier ook zonder Supabase. /mijn stuurt een bezoeker zonder sessie door, maar alleen als
+  // /inloggen toont het formulier ook zonder Supabase. De voorpagina en /mijn sturen een bezoeker zonder sessie door, maar alleen als
   // SUPABASE_URL en SUPABASE_PUBLISHABLE_KEY bij de Worker staan (anders een serverfout). Meer bewijst dit niet:
   // zonder sessiecookie belt de Supabase-client niet naar buiten, dus een typfout in het adres of een ingetrokken
   // sleutel valt hier niet op (review F0-14). Dat laat pas inloggen zien (docs/hosting.md stap 10).
   // Next.js stuurt een relatief adres (location: /inloggen); lees het als adres op deze site.
-  const mijn = await ophalen(`${site}/mijn`);
-  const naar = new URL(mijn.headers.get('location') ?? '', `${site}/`).href;
-  if (mijn.status !== 307 || naar !== `${site}/inloggen`)
-    problemen.push(
-      `/mijn: stuurt niet door naar /inloggen (status ${mijn.status}); staan de Supabase-gegevens bij de Worker?`,
-    );
+  for (const pad of ['/', '/mijn']) {
+    const antwoord = await ophalen(`${site}${pad}`);
+    const naar = new URL(antwoord.headers.get('location') ?? '', `${site}/`).href;
+    if (antwoord.status !== 307 || naar !== `${site}/inloggen`)
+      problemen.push(
+        `${pad}: stuurt niet door naar /inloggen (status ${antwoord.status}); staan de Supabase-gegevens bij de Worker?`,
+      );
+  }
 
   // Een geplande taak is online niet van buiten te starten (/__scheduled bestaat alleen in wrangler dev).
   const taak = await ophalen(`${site}/__scheduled?cron=*+*+*+*+*`);
   if (taak.status !== 404)
     problemen.push(`/__scheduled: status ${taak.status}; de taak is van buiten te starten`);
 
-  const vast = vindVastBestand(startHtml);
+  const vast = vindVastBestand(inloggenHtml);
   if (vast === undefined) {
-    problemen.push('/: geen vast bestand onder /_next/static/ gevonden');
+    problemen.push('/inloggen: geen vast bestand onder /_next/static/ gevonden');
   } else {
     const bestand = await ophalen(`${site}${vast}`);
     if (bestand.status !== 200) problemen.push(`vast bestand: status ${bestand.status}`);

@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 
 import { Jouwstatus } from '@/components/jouwstatus/jouwstatus';
 import { Kaart } from '@/components/kaart/kaart';
-import { Knop } from '@/components/knop/knop';
 import { Schermkader } from '@/components/schermkader/schermkader';
 import { WieKomter } from '@/components/wiekomter/wiekomter';
 import { huidigeGebruiker } from '@/lib/gebruiker';
@@ -18,29 +17,15 @@ import { Activiteitblok, maakStatusRegel } from './activiteitblok';
 import { leesIndelingen, leesKomendeActiviteiten, leesWieKomtEr } from './ledenactiviteit';
 import stijl from './ledenscherm.module.css';
 
-/** Wie niet is ingelogd ziet geen Start maar de voordeur: die heet naar het platform. */
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await huidigeAuthGebruiker()) ? tabtitel('Start') : 'Ledenplatform' };
-}
+export const metadata: Metadata = { title: tabtitel('Start') };
 
 /**
  * Het welkomscherm (UC-001): "Alaaf, [voornaam]" en de activiteit van vandaag of de eerstvolgende, met de tijden, de plaats,
  * de rolbezetting en wat er over jou staat. Twee activiteiten op één dag staan onder elkaar op tijd (AF-8); is er niets
- * gepland, dan een lege staat (AF-1). Wie niet is ingelogd ziet wat er is en waar die naartoe kan (review F1-18).
+ * gepland, dan een lege staat (AF-1). Wie niet is ingelogd gaat meteen naar Inloggen.
  */
 export default async function Startpagina() {
-  if (!(await huidigeAuthGebruiker())) {
-    return (
-      <Schermkader gast titel="Ledenplatform">
-        <Kaart titel="In aanbouw">
-          <p>Dit platform is in aanbouw. Heb je al toegang, log dan in om het programma te bekijken.</p>
-          <p>
-            <Knop href="/inloggen">Inloggen</Knop>
-          </p>
-        </Kaart>
-      </Schermkader>
-    );
-  }
+  if (!(await huidigeAuthGebruiker())) redirect('/inloggen');
 
   // Een sessie zonder lid (bijvoorbeeld een uitgenodigde die nog niet is gekoppeld) heeft hier niets te zien.
   const gebruiker = await huidigeGebruiker();
@@ -83,9 +68,7 @@ export default async function Startpagina() {
   });
   const regels = activiteiten.flatMap((activiteit) => {
     const indeling = indelingen.get(activiteit.id);
-    return indeling
-      ? [maakStatusRegel(activiteit, indeling, gebruiker.lidId, gebruiker.isBeheerder, nu)]
-      : [];
+    return indeling ? [maakStatusRegel(activiteit, indeling, gebruiker, nu)] : [];
   });
 
   return (

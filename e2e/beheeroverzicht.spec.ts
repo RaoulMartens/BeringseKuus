@@ -89,7 +89,8 @@ test('het overzicht zegt per regel wat er te doen is, en verdeelt in aandacht en
   const opOrde = kaart(page, 'Op orde');
   const dienst = aandacht.getByRole('listitem').filter({ hasText: naam('dienst') });
   await expect(dienst).toContainText('1 werker indelen');
-  await expect(dienst).toContainText(', 18:00');
+  // De starttijd, zoals in het programma; niet de verzameltijd (18:00).
+  await expect(dienst).toContainText(', 19:00');
   const concept = aandacht.getByRole('listitem').filter({ hasText: naam('concept') });
   await expect(concept).toContainText(
     'Starttijd, eindtijd, locatie en eindverantwoordelijke invullen · 2 werkers indelen',

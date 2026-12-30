@@ -74,6 +74,11 @@
   color: color-mix(in oklch, var(--thema-primair-tekst), black 20%);
 }
 
+/* Een beheeraccount heeft geen status: een gewone kop, zonder icoon. */
+.beheerder {
+  color: var(--thema-primair-tekst);
+}
+
 .afgemeld .icoon {
   color: var(--thema-primair);
 }

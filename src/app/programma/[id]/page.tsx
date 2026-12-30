@@ -67,10 +67,14 @@ export default async function ActiviteitVoorLid({
   // Een dienst overnemen kan bij een activiteit die nog niet is geweest: het bestuur ook bij een concept en elke rol, een gewoon lid
   // (iemand is ziek) bij een gepubliceerde activiteit, en alleen als hij zelf nog geen plek heeft en niet is afgemeld.
   const komt = !indeling.afgemeld && !indeling.plekken.some((plek) => plek.lidId === gebruiker.lidId);
-  const kanOvernemen = gebruiker.isBeheerder
-    ? activiteit.status !== 'geannuleerd' && activiteit.eindigtOm > nu.toISOString()
-    : activiteit.status === 'gepubliceerd' && activiteit.eindigtOm > nu.toISOString() && komt;
-  const regels = [maakStatusRegel(activiteit, indeling, gebruiker.lidId, gebruiker.isBeheerder, nu)];
+  // Een beheeraccount telt niet mee als lid en kan dus geen dienst overnemen (dienst_overnemen weigert dat ook).
+  const kanOvernemen =
+    !gebruiker.alleenBeheer &&
+    activiteit.eindigtOm > nu.toISOString() &&
+    (gebruiker.isBeheerder
+      ? activiteit.status !== 'geannuleerd'
+      : activiteit.status === 'gepubliceerd' && komt);
+  const regels = [maakStatusRegel(activiteit, indeling, gebruiker, nu)];
 
   return (
     <Schermkader

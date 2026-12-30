@@ -255,14 +255,14 @@ export default async function Beheer({
   if (rijen.length > 0) {
     const { data: tijden, error: tijdFout } = await supabase
       .from('activiteiten')
-      .select('id, verzameltijd, starttijd, afmeld_deadline')
+      .select('id, starttijd, afmeld_deadline')
       .in(
         'id',
         rijen.map((rij) => rij.activiteit_id),
       );
     if (tijdFout) throw new Error(`activiteiten niet te lezen: ${tijdFout.code ?? tijdFout.message}`);
     for (const tijd of tijden) {
-      tijdPerId.set(tijd.id, tijd.verzameltijd ?? tijd.starttijd);
+      tijdPerId.set(tijd.id, tijd.starttijd);
       if (tijd.afmeld_deadline) heeftDeadline.add(tijd.id);
     }
   }

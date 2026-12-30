@@ -37,6 +37,7 @@ function site(
     pagina?: (nonce: string) => Response;
     vastHeaders?: Record<string, string>;
     mijn?: () => Response;
+    voorpagina?: () => Response;
     taak?: () => Response;
     http?: (pad: string) => Response;
   } = {},
@@ -56,11 +57,10 @@ function site(
     const pad = url.slice(SITE.length);
     if (pad === '/BUILD_ID') return Promise.resolve(new Response(buildIds.shift() ?? 'nieuw'));
     teller += 1;
-    if (pad === '/' || pad === '/inloggen') return Promise.resolve(pagina(`nonce${teller}`));
-    if (pad === '/mijn')
-      return Promise.resolve(
-        opties.mijn?.() ?? new Response('', { status: 307, headers: { Location: '/inloggen' } }),
-      );
+    if (pad === '/inloggen') return Promise.resolve(pagina(`nonce${teller}`));
+    const naarInloggen = () => new Response('', { status: 307, headers: { Location: '/inloggen' } });
+    if (pad === '/') return Promise.resolve((opties.voorpagina ?? naarInloggen)());
+    if (pad === '/mijn') return Promise.resolve((opties.mijn ?? naarInloggen)());
     if (pad.startsWith('/_next/static/'))
       return Promise.resolve(new Response('', { headers: opties.vastHeaders ?? VAST }));
     if (pad.startsWith('/__scheduled') && opties.taak) return Promise.resolve(opties.taak());
@@ -130,6 +130,13 @@ describe('controleer-online', () => {
       mijn: () => new Response('', { status: 307, headers: { Location: 'https://elders.invalid/' } }),
     });
     assert.notDeepEqual(await controleerOnline(SITE, 'nieuw', elders, 0), []);
+  });
+
+  it('faalt als de voorpagina een bezoeker zonder sessie niet naar /inloggen stuurt', async () => {
+    const eigenPagina = site({ voorpagina: () => new Response(html('n'), { headers: paginaHeaders('n') }) });
+    const problemen = await controleerOnline(SITE, 'nieuw', eigenPagina, 0);
+    assert.equal(problemen.length, 1);
+    assert.ok(problemen[0]?.startsWith('/: '));
   });
 
   it('faalt als de geplande taak online van buiten te starten is', async () => {

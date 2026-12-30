@@ -23,7 +23,8 @@ import stijl from './jouwstatus.module.css';
 export interface StatusRegel {
   id: string;
   naam: string;
-  soort: 'aanwezig' | 'afgemeld';
+  /** Een beheerder is een account dat alleen beheert: het telt niet mee als lid en heeft dus geen status. */
+  soort: 'aanwezig' | 'afgemeld' | 'beheerder';
   tekst: string;
   /** De activiteit is geweest: dan is er niets meer uit te leggen. */
   geweest?: boolean;
@@ -40,9 +41,11 @@ export interface StatusRegel {
 }
 
 const UITLEG_AANWEZIG = 'Iedereen staat standaard op aanwezig; alleen afmeldingen worden vastgelegd.';
+const UITLEG_BEHEERDER = 'Dit account telt niet mee bij wie er komt.';
 const UITLEG_INTREKKEN = 'Je kunt dit intrekken zolang de activiteit nog niet is geweest.';
 
 function uitlegBij(regel: StatusRegel): string | null {
+  if (regel.soort === 'beheerder') return UITLEG_BEHEERDER;
   if (regel.geweest) return null;
   if (regel.soort === 'aanwezig') return UITLEG_AANWEZIG;
   return regel.intrekActie ? UITLEG_INTREKKEN : null;
@@ -70,12 +73,10 @@ export function Jouwstatus({ regels }: { regels: StatusRegel[] }) {
               className={[stijl.regel, naastElkaar ? stijl.tweeKnoppen : undefined].filter(Boolean).join(' ')}
             >
               {meerdere && <h3 className={stijl.naam}>{regel.naam}</h3>}
-              <p
-                className={[stijl.zin, regel.soort === 'afgemeld' ? stijl.afgemeld : stijl.aanwezig].join(
-                  ' ',
+              <p className={[stijl.zin, stijl[regel.soort]].join(' ')}>
+                {regel.soort !== 'beheerder' && (
+                  <Icoon naam={regel.soort === 'afgemeld' ? 'fout' : 'succes'} className={stijl.icoon} />
                 )}
-              >
-                <Icoon naam={regel.soort === 'afgemeld' ? 'fout' : 'succes'} className={stijl.icoon} />
                 <span>{regel.tekst}</span>
               </p>
               {uitleg && <p className={stijl.uitleg}>{uitleg}</p>}
@@ -121,7 +122,11 @@ export function Jouwstatus({ regels }: { regels: StatusRegel[] }) {
           );
         })}
       </ul>
-      {meerdere && <p className={stijl.uitleg}>{UITLEG_AANWEZIG}</p>}
+      {meerdere && (
+        <p className={stijl.uitleg}>
+          {regels.every((regel) => regel.soort === 'beheerder') ? UITLEG_BEHEERDER : UITLEG_AANWEZIG}
+        </p>
+      )}
     </section>
   );
 }

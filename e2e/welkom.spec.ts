@@ -174,6 +174,34 @@ test('twee activiteiten op één dag staan op tijd onder elkaar, met een regel p
   expect(await geenZijwaartsSchuiven(page)).toBe(false);
 });
 
+test('een beheeraccount staat niet op aanwezig en kan zich niet afmelden', async ({ page }) => {
+  const { lidId } = await logInAlsLid(page);
+  const naam = maakNaam('beheeraccount');
+  const id = maakActiviteit(naam, { dag: `${VANDAAG} + 1`, eindtijd: '23:00' });
+  zetPlek(id, 'werker', maakTestlid('Truus', kenmerk).id);
+  psql(`
+    update public.leden set alleen_beheer = true where id = '${lidId}';
+    update public.leden_prive set is_admin = true, beheerder_sinds = now() where lid_id = '${lidId}';
+  `);
+
+  await page.goto(`/programma/${id}`);
+  const status = page.getByRole('region', { name: 'Jouw status' });
+  await expect(status.getByText('Je kijkt mee als beheerder.')).toBeVisible();
+  await expect(status.getByText('Dit account telt niet mee bij wie er komt.')).toBeVisible();
+  await expect(status.getByText(/op aanwezig/)).toHaveCount(0);
+  await expect(status.getByRole('link', { name: 'Afmelden' })).toHaveCount(0);
+  await expect(status.getByRole('link', { name: 'Deze activiteit beheren' })).toBeVisible();
+  // Een dienst overnemen kan dit account ook niet.
+  await expect(page.getByRole('link', { name: /neem over/i })).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  expect(await geenZijwaartsSchuiven(page)).toBe(false);
+
+  // Ook met het adres van de afmeldpagina niet.
+  await page.goto(`/afmelden/${id}`);
+  await expect(page.getByText('Afmelden is dus niet nodig.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Afmelden bevestigen' })).toHaveCount(0);
+});
+
 test('een afgemeld lid ziet dat; een activiteit zonder indeling, bus en notitie toont alleen wat er is', async ({
   page,
 }) => {

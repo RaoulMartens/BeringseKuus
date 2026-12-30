@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   deadlineTekst,
   deadlineVoorbij,
+  geldendeDeadline,
   leesOndergrensQuery,
   maakAanbod,
   momentTekst,
@@ -83,17 +84,54 @@ describe('momentTekst en deadlineTekst', () => {
     expect(momentTekst('2027-07-01T12:05:00Z')).toBe('1 juli, 14:05');
   });
 
-  it('zegt of de deadline is verstreken; op het moment zelf nog niet (R8)', () => {
-    const deadline = '2027-01-22T11:00:00Z';
-    expect(deadlineTekst(deadline, new Date('2027-01-21T12:00:00Z'))).toBe(
-      '22 januari, 12:00 (nog niet verstreken)',
+  const moment = '2027-01-22T11:00:00Z';
+  const erna = new Date('2027-01-22T11:00:01Z');
+
+  it('zegt een raadslid wat de deadline betekent; op het moment zelf nog vrij (R8)', () => {
+    const vrij = 'Vrij tot 22 januari, 12:00. Daarna alleen als er genoeg mensen overblijven.';
+    expect(deadlineTekst({ soort: 'raad', moment }, new Date('2027-01-21T12:00:00Z'))).toBe(vrij);
+    expect(deadlineTekst({ soort: 'raad', moment }, new Date(moment))).toBe(vrij);
+    expect(deadlineTekst({ soort: 'raad', moment }, erna)).toBe(
+      'De deadline van 22 januari, 12:00 is voorbij. Je kunt je nog afmelden zolang er genoeg mensen overblijven.',
     );
-    expect(deadlineTekst(deadline, new Date(deadline))).toBe('22 januari, 12:00 (nog niet verstreken)');
-    expect(deadlineTekst(deadline, new Date('2027-01-22T11:00:01Z'))).toBe('22 januari, 12:00 (verstreken)');
   });
 
-  it('zegt bij geen deadline dat je je vrij kunt afmelden', () => {
-    expect(deadlineTekst(null, NU)).toContain('vrij afmelden');
+  it('zegt de aanhang dat het na de deadline niet meer zelf kan', () => {
+    expect(deadlineTekst({ soort: 'aanhang', moment }, new Date(moment))).toBe(
+      'Vrij tot 22 januari, 12:00. Daarna kun je je niet meer zelf afmelden.',
+    );
+    expect(deadlineTekst({ soort: 'aanhang', moment }, erna)).toContain('neem dan contact op');
+  });
+});
+
+describe('geldendeDeadline', () => {
+  const activiteit = {
+    afmeldDeadline: '2027-01-22T11:00:00Z',
+    minAanwezigen: 13,
+    raadInDoelgroep: true,
+    afmeldDeadlineAanhang: '2027-01-20T11:00:00Z',
+  };
+  const raad = { inRaad: true, inAanhang: false };
+  const aanhang = { inRaad: false, inAanhang: true };
+
+  it('geeft de Raad de gewone deadline en de aanhang de eigen deadline', () => {
+    expect(geldendeDeadline(raad, activiteit)).toEqual({ soort: 'raad', moment: activiteit.afmeldDeadline });
+    expect(geldendeDeadline(aanhang, activiteit)).toEqual({
+      soort: 'aanhang',
+      moment: activiteit.afmeldDeadlineAanhang,
+    });
+  });
+
+  it('volgt voor wie in beide zit de regels van de Raad', () => {
+    expect(geldendeDeadline({ inRaad: true, inAanhang: true }, activiteit)?.soort).toBe('raad');
+  });
+
+  it('geeft niets als er voor dit lid niets te blokkeren valt', () => {
+    expect(geldendeDeadline({ inRaad: false, inAanhang: false }, activiteit)).toBeNull();
+    expect(geldendeDeadline(raad, { ...activiteit, minAanwezigen: null })).toBeNull();
+    expect(geldendeDeadline(raad, { ...activiteit, raadInDoelgroep: false })).toBeNull();
+    expect(geldendeDeadline(raad, { ...activiteit, afmeldDeadline: null })).toBeNull();
+    expect(geldendeDeadline(aanhang, { ...activiteit, afmeldDeadlineAanhang: null })).toBeNull();
   });
 });
 
