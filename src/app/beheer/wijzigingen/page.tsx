@@ -10,10 +10,12 @@ import { Schermkader } from '@/components/schermkader/schermkader';
 import { eisBeheer } from '@/lib/beheer';
 import { maakSupabase } from '@/lib/supabase/server';
 import {
+  bakActiviteiten,
   doelHref,
   groepeerPerDag,
   leesSoort,
   leesWijzigingen,
+  metBaknaam,
   PER_PAGINA,
   SOORT_LABEL,
   SOORTEN,
@@ -40,9 +42,8 @@ export default async function Wijzigingen({
   const soort = leesSoort(parameters.soort);
   const voor = z.coerce.number().int().min(1).safeParse(parameters.voor);
 
-  const { data, error } = await (
-    await maakSupabase()
-  ).rpc('wijzigingen_lezen', {
+  const supabase = await maakSupabase();
+  const { data, error } = await supabase.rpc('wijzigingen_lezen', {
     p_soort: soort,
     p_voor_id: voor.success ? voor.data : undefined,
     p_aantal: PER_PAGINA,
@@ -54,7 +55,15 @@ export default async function Wijzigingen({
   }
   const alle = leesWijzigingen(data);
   const meer = alle.length > PER_PAGINA;
-  const regels = alle.slice(0, PER_PAGINA);
+  const gelezen = alle.slice(0, PER_PAGINA);
+
+  // Een regel over de bak noemt de activiteit niet: die komt er hier bij. Lukt dat niet, dan blijft de regel leesbaar zonder naam.
+  const metBak = bakActiviteiten(gelezen);
+  const { data: activiteiten } =
+    metBak.length > 0
+      ? await supabase.from('activiteiten').select('id, naam, datum').in('id', metBak)
+      : { data: [] };
+  const regels = gelezen.map((regel) => metBaknaam(regel, activiteiten ?? []));
   const dagen = groepeerPerDag(regels, new Date());
   const laatste = regels[regels.length - 1];
 

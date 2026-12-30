@@ -151,7 +151,7 @@ export function Reeksformulier({
           opties={groepen.map((groep) => ({
             waarde: groep.id,
             label: groep.naam,
-            toelichting: `${groep.leden} leden`,
+            toelichting: groep.leden === 1 ? '1 lid' : `${groep.leden} leden`,
           }))}
           gekozen={waarden ? waarden.groepen : groepenStart.ids}
           alles={{

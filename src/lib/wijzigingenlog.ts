@@ -4,6 +4,8 @@
 
 import { z } from 'zod';
 
+import { plekWoord, rolBij, rolInZin } from './rollen';
+
 export const PER_PAGINA = 50;
 
 export const SOORTEN = ['alles', 'diensten', 'activiteiten', 'afmeldingen', 'leden', 'beheer'] as const;
@@ -41,9 +43,71 @@ const Rij = z.object({
   doel_id: z.uuid().nullable(),
 });
 
-/** Een regel uit de database die technisch is, in woorden (het beheerspoor schrijft de oude en nieuwe tijd van de bevestiging als UTC-tekst). */
+/** De velden van een activiteit zoals het formulier ze noemt; het log bewaart de kolomnaam. */
+const VELD_IN_ZIN: Record<string, string> = {
+  bus_vertrektijd: 'busvertrek',
+  bus_locatie: 'vertrekplaats van de bus',
+  afmeld_deadline: 'afmeld-deadline Raad van Elf',
+  afmeld_deadline_aanhang: 'afmeld-deadline aanhang',
+  min_aanwezigen: 'minimaal aanwezig',
+  extern: 'externe bijeenkomst',
+};
+const veldInZin = (kolom: string): string => VELD_IN_ZIN[kolom] ?? kolom.replaceAll('_', ' ');
+const hoofdletter = (tekst: string): string => tekst.charAt(0).toUpperCase() + tekst.slice(1);
+
+/**
+ * Een regel uit de database die technisch is, in woorden. Het log bewaart de code van een rol ("oud_papier_ophalen"), de kolomnaam van een
+ * veld ("afmeld_deadline") en in het beheerspoor een UTC-tijd. Het log zelf verandert niet: ook oude regels worden zo leesbaar.
+ */
 export function leesbaar(omschrijving: string): string {
-  return /^beheerder_sinds /.test(omschrijving) ? 'Toegang van een beheerder bevestigd' : omschrijving;
+  if (/^beheerder_sinds /.test(omschrijving)) return 'Toegang van een beheerder bevestigd';
+  return omschrijving
+    .replace(
+      /^(.+?) ingedeeld als (.+?) bij /,
+      (_, wie: string, rol: string) => `${wie} ingedeeld ${rolBij(rol)} bij `,
+    )
+    .replace(
+      /^Plek (.+?) (toegevoegd|weggehaald) bij /,
+      (_, rol: string, wat: string) => `${hoofdletter(plekWoord(rol))} ${wat} bij `,
+    )
+    .replace(
+      /^(.+?) nam de dienst (.+?) van /,
+      (_, wie: string, rol: string) => `${wie} nam de dienst ${rolInZin(rol)} van `,
+    )
+    .replace(
+      /^(.+) van (.+?) bij (.+ \(\d{2}-\d{2}-\d{4}\)) af$/,
+      (_, wie: string, rol: string, waar: string) => `${wie} van ${rolInZin(rol)} bij ${waar} af`,
+    )
+    .replace(
+      /( \(\d{2}-\d{2}-\d{4}\)): ([a-z_]+(?:, [a-z_]+)*) gewijzigd$/,
+      (_, datum: string, velden: string) =>
+        `${datum}: ${velden.split(', ').map(veldInZin).join(', ')} gewijzigd`,
+    );
+}
+
+const BAK = /^bak (aan|uit), (\d+) plekken$/;
+
+/** De activiteiten waarvan de naam nodig is: een regel over de bak noemt in het log alleen het aantal plekken. */
+export function bakActiviteiten(regels: Wijziging[]): string[] {
+  const ids = regels.flatMap((r) =>
+    BAK.test(r.omschrijving) && r.doel?.soort === 'activiteit' ? [r.doel.id] : [],
+  );
+  return [...new Set(ids)];
+}
+
+/** "bak aan, 14 plekken" wordt "Bak bijgewerkt bij Bonte Avond (15-01-2027), 14 plekken"; andere regels blijven zoals ze zijn. */
+export function metBaknaam(
+  regel: Wijziging,
+  activiteiten: { id: string; naam: string; datum: string }[],
+): Wijziging {
+  const bak = BAK.exec(regel.omschrijving);
+  if (!bak) return regel;
+  const activiteit = activiteiten.find((a) => a.id === regel.doel?.id);
+  const bij = activiteit
+    ? ` bij ${activiteit.naam} (${activiteit.datum.split('-').reverse().join('-')})`
+    : '';
+  const omschrijving = bak[1] === 'uit' ? `Bak uitgezet${bij}` : `Bak bijgewerkt${bij}, ${bak[2]} plekken`;
+  return { ...regel, omschrijving };
 }
 
 /** Leest het antwoord van wijzigingen_lezen; een regel die niet klopt valt weg. */

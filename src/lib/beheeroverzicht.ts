@@ -37,6 +37,8 @@ export interface OverzichtRij {
   minAanwezigen: number | null;
   /** De activiteit is voor een of meer groepen, niet voor iedereen. */
   alleenGroepen: boolean;
+  /** De namen van die groepen, op volgorde. */
+  groepen: string[];
   /** De verzameltijd, anders de starttijd (HH:MM of HH:MM:SS); leeg als er geen tijd is. */
   tijd: string | null;
 }
@@ -157,6 +159,15 @@ export function dagLabel(datum: string, vandaag: string): string {
   return dagTekst(datum).lang;
 }
 
+/** "alleen Bestuur", "alleen Bestuur en Raad van Elf"; bij meer groepen het aantal, anders loopt de regel over. */
+function voorWie(rij: OverzichtRij): string {
+  if (!rij.alleenGroepen) return '';
+  if (rij.groepen.length === 0) return ' · alleen voor een groep';
+  return rij.groepen.length > 2
+    ? ` · alleen voor ${rij.groepen.length} groepen`
+    : ` · alleen ${rij.groepen.join(' en ')}`;
+}
+
 function maakRegel(rij: OverzichtRij, vandaag: string): OverzichtRegel {
   // Een concept ziet nog niemand: aanwezigen en het minimum zeggen daar niets (UC-004 stap 8).
   const concept = rij.status === 'concept';
@@ -173,9 +184,7 @@ function maakRegel(rij: OverzichtRij, vandaag: string): OverzichtRegel {
     tijd: tijdTekst(rij.tijd),
     status: rij.status,
     taak: taken.length > 0 ? taken.join(' · ') : null,
-    aanwezigheid: concept
-      ? null
-      : `${rij.aanwezigen} aanwezig${rij.alleenGroepen ? ' · alleen voor een groep' : ''}`,
+    aanwezigheid: concept ? null : `${rij.aanwezigen} aanwezig${voorWie(rij)}`,
   };
 }
 
@@ -230,6 +239,7 @@ export function maakRij(
     alleen_groepen: boolean;
   },
   tijd: string | null,
+  groepen: string[] = [],
 ): OverzichtRij[] {
   if (!isActiviteitStatus(rij.status)) return [];
   // De BOB is optioneel (opdrachtgever, 11-12-2026): een lege BOB-plek is geen taak en telt niet mee bij "diensten nog in te delen".
@@ -250,6 +260,7 @@ export function maakRij(
       aanwezigenRaad: rij.aanwezigen_raad,
       minAanwezigen: rij.min_aanwezigen,
       alleenGroepen: rij.alleen_groepen,
+      groepen,
       tijd,
     },
   ];

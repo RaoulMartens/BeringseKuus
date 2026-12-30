@@ -79,6 +79,12 @@ test('een gepubliceerde activiteit bewerken: de eindverantwoordelijke is vast en
     page.getByLabel('Werker 1', { exact: true }).getByRole('option', { name: 'Plek openlaten' }),
   ).toHaveCount(1);
 
+  // Opslaan kan pas als er iets is gewijzigd, en niet meer als je het terugzet.
+  await expect(opslaan(page)).toBeDisabled();
+  await page.getByLabel('Locatie *').fill('Nieuwe zaal');
+  await expect(opslaan(page)).toBeEnabled();
+  await page.getByLabel('Locatie *').fill('Oude zaal');
+  await expect(opslaan(page)).toBeDisabled();
   await page.getByLabel('Locatie *').fill('Nieuwe zaal');
   await kiesLid(page.getByLabel('Werker 2', { exact: true }), bert.naam);
   await opslaan(page).click();
@@ -162,6 +168,8 @@ test('een activiteit die al geweest is: alleen de indeling is nog te wijzigen, d
   await expect(page.getByLabel('Locatie *')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Rolbezetting' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Indeling opslaan' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Indeling opslaan' })).toBeDisabled();
+  await page.getByLabel('Werker 1', { exact: true }).selectOption({ label: 'Plek openlaten' });
   await page.getByRole('button', { name: 'Indeling opslaan' }).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   expect(psql(`select locatie from public.activiteiten where id = '${id}';`).trim()).toBe('Oude zaal');
