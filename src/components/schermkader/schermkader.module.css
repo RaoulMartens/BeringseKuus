@@ -64,3 +64,32 @@
   width: 16px;
   height: 16px;
 }
+
+/* "Naar de inhoud": alleen in beeld als de focus erop staat (met Tab) */
+.naarInhoud {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--neutraal-tekst);
+  color: var(--neutraal-kaart);
+  font: 700 1rem/1.25 var(--font-tekst);
+  text-decoration: none;
+}
+
+.naarInhoud:not(:focus) {
+  transform: translateY(-200%);
+  opacity: 0;
+}
+
+.naarInhoud:focus {
+  outline: 2px solid var(--neutraal-kaart);
+  outline-offset: -5px;
+}
+
+/* de inhoud krijgt de focus van die link; een rand om het hele scherm zegt niets */
+.main:focus {
+  outline: none;
+}

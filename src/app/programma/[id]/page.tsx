@@ -13,12 +13,19 @@ import { overgenomenMelding, overnemenHref } from '@/lib/overnemen';
 import { langeDag } from '@/lib/programma';
 import { huidigeAuthGebruiker } from '@/lib/sessie';
 import { maakSupabase } from '@/lib/supabase/server';
+import { activiteitTitel, leesTabtitel } from '@/lib/tabtitel';
 
 import { Activiteitblok, maakStatusRegel } from '../../activiteitblok';
 import { leesActiviteitVoorLid, leesIndelingen, leesWieKomtEr } from '../../ledenactiviteit';
 import stijl from '../../ledenscherm.module.css';
 
-export const metadata: Metadata = { title: 'Activiteit – Ledenplatform' };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  return leesTabtitel('Activiteit', async () => {
+    const id = z.uuid().safeParse((await params).id);
+    const activiteit = id.success ? await leesActiviteitVoorLid(await maakSupabase(), id.data) : null;
+    return activiteit && activiteitTitel(activiteit);
+  });
+}
 
 /** De dag klein boven de naam in het kopvlak, met een hoofdletter: "Zondag 7 februari". */
 function dagTitel(datum: string): string {

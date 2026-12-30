@@ -53,6 +53,10 @@ export function Kader({
 }: Eigenschappen) {
   return (
     <>
+      {/* De eerste Tab-stop: het menu overslaan (WCAG 2.4.1). Alleen te zien met de focus erop. */}
+      <a href="#inhoud" className={stijl.naarInhoud}>
+        Naar de inhoud
+      </a>
       <Bovenbalk
         merk={VERENIGING.naam}
         logo={VERENIGING.logo}
@@ -60,7 +64,7 @@ export function Kader({
         beheer={beheer}
         gebruiker={gebruiker}
       />
-      <main>
+      <main id="inhoud" tabIndex={-1} className={stijl.main}>
         <WeggooiGrens>
           {/* useSearchParams vraagt om een Suspense-grens; tot de browser het spoor heeft gelezen, staat de vaste link er. */}
           <Suspense fallback={terug ? <VasteTerug terug={terug} klasse={stijl.terug} /> : null}>

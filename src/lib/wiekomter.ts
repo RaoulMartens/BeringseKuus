@@ -37,7 +37,7 @@ function eersteLetter(tekst: string): string {
 /**
  * De initialen: de eerste letter van de voornaam en de eerste letter van de achternaam zonder tussenvoegsel ("Ger van Hout" wordt GH,
  * "Piet Van Test" PT, "Anna Van der Voorbeeld" AV). "IJ" telt als één letter. Twee leden kunnen dezelfde initialen hebben; het
- * bolletje is er niet voor het onderscheid maar voor het overzicht, de naam staat bij hover, focus en voor een schermlezer.
+ * bolletje is er niet voor het onderscheid maar voor het overzicht, de naam staat bij hover, in de namenlijst en voor een schermlezer.
  */
 export function initialen(voornaam: string, achternaam: string): string {
   return eersteLetter(voornaam) + eersteLetter(hoofdwoord(achternaam));

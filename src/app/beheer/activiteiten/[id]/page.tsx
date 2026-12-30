@@ -16,6 +16,7 @@ import { huidigeGebruiker } from '@/lib/gebruiker';
 import { langeDag } from '@/lib/programma';
 import { zelfNietZichtbaarTekst } from '@/lib/publiceren';
 import { maakSupabase } from '@/lib/supabase/server';
+import { activiteitTitel, leesTabtitel } from '@/lib/tabtitel';
 
 import { Activiteitformulier, FORMULIER_ID } from '../activiteitformulier';
 import {
@@ -30,7 +31,13 @@ import {
 
 import stijl from './activiteit.module.css';
 
-export const metadata: Metadata = { title: 'Activiteit – Ledenplatform' };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  return leesTabtitel('Activiteit bewerken', async () => {
+    const id = z.uuid().safeParse((await params).id);
+    const activiteit = id.success ? await leesActiviteit(await maakSupabase(), id.data) : null;
+    return activiteit && `${activiteitTitel(activiteit)} bewerken`;
+  });
+}
 
 export default async function Activiteit({ params }: { params: Promise<{ id: string }> }) {
   await eisBeheer();

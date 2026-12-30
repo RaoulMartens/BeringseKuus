@@ -33,6 +33,13 @@ test.describe('startpagina', () => {
 
   test('is met het toetsenbord te bereiken, met een zichtbare focus', async ({ page }) => {
     await page.goto('/');
+    // De eerste Tab-stop slaat het menu over; daarna gaat Tab verder in de inhoud.
+    await page.keyboard.press('Tab');
+    const naarInhoud = page.getByRole('link', { name: 'Naar de inhoud' });
+    await expect(naarInhoud).toBeFocused();
+    await expect(naarInhoud).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#inhoud')).toBeFocused();
     await page.keyboard.press('Tab');
     const link = page.getByRole('link', { name: 'Inloggen' });
     await expect(link).toBeFocused();

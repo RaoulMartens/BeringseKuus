@@ -70,7 +70,11 @@
   color: var(--neutraal-tekst-zacht);
 }
 
+/* het tikvlak is 44 px hoog; de negatieve marge houdt de regel even hoog */
 .telefoon a {
+  display: inline-block;
+  padding-block: 12px;
+  margin-block: -12px;
   color: inherit;
   text-underline-offset: 3px;
 }
@@ -112,10 +116,40 @@
 }
 
 .overnemen {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   margin-inline-start: auto;
   padding-inline-start: 12px;
   color: var(--neutraal-tekst-zacht);
   text-decoration: underline;
   text-underline-offset: 3px;
   white-space: nowrap;
+}
+
+/* Op een telefoon zijn de regels met "Neem over" 44 px hoog: zo tik je niet per ongeluk de naam erboven of eronder aan. */
+@media (max-width: 700px) {
+  .blok:has(.overnemen) {
+    gap: 0;
+    padding-bottom: 4px;
+  }
+
+  .namen:has(.overnemen) {
+    gap: 0;
+  }
+
+  .namen:has(.overnemen) > .naam,
+  .overnemen {
+    min-height: 44px;
+  }
+
+  /* een naam over twee regels houdt lucht boven en onder */
+  .namen:has(.overnemen) > .naam {
+    box-sizing: border-box;
+    padding-block: 4px;
+  }
+
+  .overnemen {
+    margin-block: -4px;
+  }
 }

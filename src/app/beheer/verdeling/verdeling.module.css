@@ -53,20 +53,23 @@
 
 .tabel {
   width: 100%;
-  margin-top: var(--padding-card);
+  margin-top: calc(
+    var(--padding-card) - 13px
+  ); /* de sorteerknop is 44 px hoog, de tekst staat even hoog als eerst */
   border-collapse: collapse;
   font: 400 var(--maat-tekst-plus)/1.4 var(--font-tekst);
   color: var(--neutraal-tekst);
 }
 
 .tabel th {
-  padding: 0 12px 12px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--neutraal-lijn-sterk);
   text-align: left;
   white-space: nowrap;
 }
 
 .sorteer {
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
