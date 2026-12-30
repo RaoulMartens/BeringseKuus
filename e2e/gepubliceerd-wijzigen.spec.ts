@@ -168,6 +168,8 @@ test('een activiteit die al geweest is: alleen de indeling is nog te wijzigen, d
   await expect(page.getByLabel('Locatie *')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Rolbezetting' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Indeling opslaan' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Indeling opslaan' })).toBeDisabled();
+  await page.getByLabel('Werker 1', { exact: true }).selectOption({ label: 'Plek openlaten' });
   await page.getByRole('button', { name: 'Indeling opslaan' }).click();
   await expect(page).toHaveURL(/\/beheer\?opgeslagen=/);
   expect(psql(`select locatie from public.activiteiten where id = '${id}';`).trim()).toBe('Oude zaal');
