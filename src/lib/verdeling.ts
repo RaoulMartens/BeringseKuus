@@ -25,16 +25,10 @@ export const WERKDIENSTEN: readonly string[] = [
   'werker',
 ];
 
-/**
- * Drankhaler en fotograaf tellen apart (bestuur, 8-12-2026): niet iedereen kan ze doen, dus ze zouden de telling van het gewone werk
- * vertekenen. Het overzicht en de keuzelijsten tonen ze naast het aantal diensten.
- */
-export const APARTE_DIENSTEN: readonly string[] = ['drankhaler', 'fotograaf'];
-
 /** Een bezette plek van een lid bij een activiteit van het seizoen. */
 export interface Dienst {
   lidId: string;
-  /** De rol van de plek; zonder rol telt de plek als gewone dienst. */
+  /** De rol van de plek, voor de uitsplitsing naar drankhaler en fotograaf. */
   rol?: string;
   /** De datum van de activiteit (JJJJ-MM-DD), voor de laatste en volgende dienst in "Diensten en afmeldingen". */
   datum?: string;
@@ -56,7 +50,7 @@ export interface VerdelingRij {
   lidId: string;
   naam: string;
   initialen: string;
-  /** Gewone diensten, zonder drankhaler en fotograaf. */
+  /** Alle werkdiensten, ook drankhaler en fotograaf. */
   aantal: number;
   drankhaler: number;
   fotograaf: number;
@@ -69,11 +63,13 @@ export interface Verdeling {
   nogNiet: number;
 }
 
-/** Het aantal gewone diensten per lid (zonder drankhaler en fotograaf), uit de bezette plekken van het seizoen. */
+/**
+ * Het aantal diensten per lid, uit de bezette plekken van het seizoen. Drankhaler en fotograaf tellen mee (30-12-2026): anders staat iemand
+ * met vier keer drankhaler op 0 terwijl het totaal en de volgende dienst hem wel meetellen. `telApart` geeft de uitsplitsing.
+ */
 export function telDiensten(diensten: readonly Dienst[]): Map<string, number> {
   const telling = new Map<string, number>();
   for (const dienst of diensten) {
-    if (dienst.rol && APARTE_DIENSTEN.includes(dienst.rol)) continue;
     telling.set(dienst.lidId, (telling.get(dienst.lidId) ?? 0) + 1);
   }
   return telling;
@@ -206,7 +202,7 @@ export interface IndeelRij {
   lidId: string;
   naam: string;
   groepen: string[];
-  /** Gewone diensten, zonder drankhaler en fotograaf (die tellen apart). */
+  /** Alle werkdiensten, ook drankhaler en fotograaf (de uitsplitsing staat eronder). */
   diensten: number;
   drankhaler: number;
   fotograaf: number;
@@ -282,4 +278,54 @@ export function sorteerIndeeltabel(
       }
     }
   });
+}
+
+// ===== Eén lid: wat er achter de getallen zit (30-12-2026) =====
+
+/** Een plek of afmelding van een lid bij een activiteit, voor de kaart van het seizoen op de ledenpagina. */
+export interface LidActiviteit {
+  activiteitId: string;
+  naam: string;
+  /** JJJJ-MM-DD. */
+  datum: string;
+  status: 'concept' | 'gepubliceerd';
+}
+
+export interface LidPlek extends LidActiviteit {
+  rol: string;
+}
+
+export interface Seizoensoverzicht {
+  /** Het aantal diensten, gelijk aan de kolom Diensten in de tabel. */
+  aantal: number;
+  /** Diensten vanaf vandaag, de eerste bovenaan. */
+  komend: LidPlek[];
+  /** Diensten van vóór vandaag, de laatste bovenaan. */
+  geweest: LidPlek[];
+  /** Komende plekken die niet als dienst van dit seizoen tellen (BOB, eindverantwoordelijke, de bak, eten verzorgen, een volgend seizoen). */
+  overig: LidPlek[];
+  afgemeld: LidActiviteit[];
+}
+
+/**
+ * De diensten en afmeldingen van één lid. `diensten` zijn de werkdiensten van het seizoen (dezelfde regels als de tabel), `komendePlekken`
+ * alle komende plekken van het lid: wat daarvan niet meetelt staat apart, zodat het niet verdwijnt en de telling klopt.
+ */
+export function maakSeizoensoverzicht(
+  diensten: readonly LidPlek[],
+  komendePlekken: readonly LidPlek[],
+  afgemeld: readonly LidActiviteit[],
+  vandaag: string,
+): Seizoensoverzicht {
+  const opDatum = (a: LidActiviteit, b: LidActiviteit) =>
+    a.datum.localeCompare(b.datum) || a.naam.localeCompare(b.naam, 'nl');
+  const sleutel = (plek: LidPlek) => `${plek.activiteitId}|${plek.rol}`;
+  const geteld = new Set(diensten.map(sleutel));
+  return {
+    aantal: diensten.length,
+    komend: diensten.filter((plek) => plek.datum >= vandaag).sort(opDatum),
+    geweest: diensten.filter((plek) => plek.datum < vandaag).sort((a, b) => opDatum(b, a)),
+    overig: komendePlekken.filter((plek) => !geteld.has(sleutel(plek))).sort(opDatum),
+    afgemeld: [...afgemeld].sort(opDatum),
+  };
 }

@@ -6,6 +6,8 @@ import {
   type Dienst,
   type ExterneAfmelding,
   type ExterneBijeenkomst,
+  type LidActiviteit,
+  type LidPlek,
   type VerdelingLid,
 } from '@/lib/verdeling';
 import type { maakSupabase } from '@/lib/supabase/server';
@@ -126,4 +128,46 @@ export async function leesAfmeldtelling(supabase: Supabase, seizoen: number): Pr
   const telling = new Map<string, number>();
   for (const rij of data) telling.set(rij.lid_id, (telling.get(rij.lid_id) ?? 0) + 1);
   return telling;
+}
+
+/**
+ * De diensten en afmeldingen van één lid in het seizoen, met de activiteit erbij. Dezelfde filters als `leesDiensten` en
+ * `leesAfmeldtelling`, zodat de ledenpagina precies laat zien wat de tabel telt.
+ */
+export async function leesSeizoenVanLid(
+  supabase: Supabase,
+  lidId: string,
+  seizoen: number,
+): Promise<{ diensten: LidPlek[]; afgemeld: LidActiviteit[] }> {
+  const [plekken, afmeldingen] = await Promise.all([
+    supabase
+      .from('rol_slots')
+      .select('rol_type, activiteiten!inner(id, naam, datum, status, seizoen)')
+      .eq('bezetter_id', lidId)
+      .in('rol_type', [...WERKDIENSTEN])
+      .eq('activiteiten.seizoen', seizoen)
+      .in('activiteiten.status', ['concept', 'gepubliceerd'])
+      .limit(500),
+    supabase
+      .from('afmeldingen')
+      .select('activiteiten!inner(id, naam, datum, status, seizoen)')
+      .eq('lid_id', lidId)
+      .eq('activiteiten.seizoen', seizoen)
+      .eq('activiteiten.status', 'gepubliceerd')
+      .limit(500),
+  ]);
+  if (plekken.error)
+    throw new Error(`diensten niet te lezen: ${plekken.error.code ?? plekken.error.message}`);
+  if (afmeldingen.error)
+    throw new Error(`afmeldingen niet te lezen: ${afmeldingen.error.code ?? afmeldingen.error.message}`);
+  const activiteit = (a: { id: string; naam: string; datum: string; status: string }): LidActiviteit => ({
+    activiteitId: a.id,
+    naam: a.naam,
+    datum: a.datum,
+    status: a.status === 'concept' ? 'concept' : 'gepubliceerd',
+  });
+  return {
+    diensten: plekken.data.map((plek) => ({ ...activiteit(plek.activiteiten), rol: plek.rol_type })),
+    afgemeld: afmeldingen.data.map((rij) => activiteit(rij.activiteiten)),
+  };
 }

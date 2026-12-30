@@ -6,6 +6,7 @@ import {
   externStand,
   maakExternOverzicht,
   maakIndeeltabel,
+  maakSeizoensoverzicht,
   maakVerdeling,
   sorteerIndeeltabel,
   telApart,
@@ -29,7 +30,7 @@ describe('telDiensten', () => {
   });
 });
 
-describe('drankhaler en fotograaf apart', () => {
+describe('drankhaler en fotograaf', () => {
   const DIENSTEN = [
     { lidId: 'a', rol: 'tapper' },
     { lidId: 'a', rol: 'drankhaler' },
@@ -37,13 +38,13 @@ describe('drankhaler en fotograaf apart', () => {
     { lidId: 'b', rol: 'fotograaf' },
   ];
 
-  it('telt drankhaler en fotograaf niet mee bij de gewone diensten', () => {
+  it('telt drankhaler en fotograaf mee als dienst', () => {
     const telling = telDiensten(DIENSTEN);
-    expect(telling.get('a')).toBe(1);
-    expect(telling.get('b')).toBeUndefined();
+    expect(telling.get('a')).toBe(3);
+    expect(telling.get('b')).toBe(1);
   });
 
-  it('telt ze wel apart, per lid', () => {
+  it('geeft de uitsplitsing per lid', () => {
     const apart = telApart(DIENSTEN);
     expect(apart.get('a')).toEqual({ drankhaler: 2, fotograaf: 0 });
     expect(apart.get('b')).toEqual({ drankhaler: 0, fotograaf: 1 });
@@ -52,7 +53,7 @@ describe('drankhaler en fotograaf apart', () => {
 
   it('zet ze in de rijen van het overzicht en schrijft ze uit', () => {
     const rij = maakVerdeling(LEDEN, DIENSTEN).rijen.find((r) => r.lidId === 'a');
-    expect(rij).toMatchObject({ aantal: 1, drankhaler: 2, fotograaf: 0 });
+    expect(rij).toMatchObject({ aantal: 3, drankhaler: 2, fotograaf: 0 });
     expect(apartTekst({ drankhaler: 2, fotograaf: 1 })).toBe('2× drankhaler · 1× fotograaf');
     expect(apartTekst({ drankhaler: 0, fotograaf: 0 })).toBe('');
   });
@@ -148,9 +149,9 @@ describe('diensten en afmeldingen', () => {
   const rijen = maakIndeeltabel(leden, diensten, new Map([['c', 2]]), '2027-01-21');
   const rij = (id: string) => rijen.find((r) => r.lidId === id);
 
-  it('telt de diensten zonder drankhaler en fotograaf, en de afmeldingen per lid', () => {
+  it('telt de diensten met drankhaler en fotograaf, en de afmeldingen per lid', () => {
     expect(rij('a')).toMatchObject({ diensten: 4, afgemeld: 0, groepen: ['Dames'] });
-    expect(rij('b')).toMatchObject({ diensten: 0, drankhaler: 1 });
+    expect(rij('b')).toMatchObject({ diensten: 1, drankhaler: 1 });
     expect(rij('c')).toMatchObject({ diensten: 0, afgemeld: 2 });
   });
 
@@ -162,7 +163,7 @@ describe('diensten en afmeldingen', () => {
   });
 
   it('zet de minste diensten eerst, gelijk op naam', () => {
-    expect(rijen.map((r) => r.lidId)).toEqual(['b', 'c', 'd', 'a']);
+    expect(rijen.map((r) => r.lidId)).toEqual(['c', 'd', 'b', 'a']);
   });
 
   it('sorteert op een kolom, beide kanten op', () => {
@@ -173,5 +174,32 @@ describe('diensten en afmeldingen', () => {
   it('zet een lege datum altijd achteraan', () => {
     expect(sorteerIndeeltabel(rijen, 'volgende', true).map((r) => r.lidId)).toEqual(['a', 'b', 'c', 'd']);
     expect(sorteerIndeeltabel(rijen, 'volgende', false).map((r) => r.lidId)).toEqual(['b', 'a', 'c', 'd']);
+  });
+});
+
+describe('het seizoen van één lid', () => {
+  const plek = (activiteitId: string, datum: string, rol: string) =>
+    ({ activiteitId, naam: `Activiteit ${activiteitId}`, datum, rol, status: 'gepubliceerd' }) as const;
+  const diensten = [
+    plek('1', '2027-02-06', 'tapper'),
+    plek('2', '2026-12-05', 'drankhaler'),
+    plek('3', '2027-01-21', 'ober'),
+    plek('4', '2027-01-09', 'tapper'),
+  ];
+  const komendePlekken = [diensten[0]!, diensten[2]!, plek('1', '2027-02-06', 'eindverantwoordelijke')];
+  const overzicht = maakSeizoensoverzicht(diensten, komendePlekken, [], '2027-01-21');
+
+  it('telt hetzelfde als de tabel', () => {
+    expect(overzicht.aantal).toBe(4);
+    expect(overzicht.komend.length + overzicht.geweest.length).toBe(4);
+  });
+
+  it('zet wat komt op volgorde en wat geweest is met de laatste bovenaan; vandaag komt nog', () => {
+    expect(overzicht.komend.map((p) => p.activiteitId)).toEqual(['3', '1']);
+    expect(overzicht.geweest.map((p) => p.activiteitId)).toEqual(['4', '2']);
+  });
+
+  it('houdt een komende plek die niet meetelt apart', () => {
+    expect(overzicht.overig.map((p) => p.rol)).toEqual(['eindverantwoordelijke']);
   });
 });
